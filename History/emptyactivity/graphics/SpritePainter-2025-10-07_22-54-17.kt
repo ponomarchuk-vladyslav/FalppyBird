@@ -1,0 +1,9 @@
+package com.example.emptyactivity.graphics
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
+import com.example.emptyactivity.R
+
+@Composable
+fun ImageSheet(): ImageBitmap = ImageBitmap.imageResource(R.drawable.flappybird)
