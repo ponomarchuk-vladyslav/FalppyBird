@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    Greeting("Android")
+                    Greeting("Android")eeeee // ERROR ON PURPOSE FOR TESTING THE GITHUB ACTIONS
                 }
             }
         }
