@@ -1,6 +1,6 @@
 # Flappy Bird
 
-### Goal
+## Goal
 Flappy bird style game build using Jetpack Compose in Kotlin. The app will showcase modern android UI patterns, while delivering a replayable game (tapping to fly). The purpose of the game is fun, pass hours on it. It's targetted audience... Gamers!
 
 ## Quick-start
