@@ -12,7 +12,16 @@ Flappy bird style game build using Jetpack Compose in Kotlin. The app will showc
 5. Press Run on project
 
 ## Screenshots of application
-- (by Sprint 1): Screenshots from each of the main screens of your application.
+### Landing Page
+<img width="283" height="605" alt="image" src="https://github.com/user-attachments/assets/ccb9ee9f-1db4-4363-8eec-05e4cf232939" />
+
+### Settings Page
+<img width="282" height="600" alt="image" src="https://github.com/user-attachments/assets/b2cb9305-845e-443b-b6d8-f9d09bfa8e0a" />
+
+### Sprite "Gamble" Page
+
+
+### About Us Page
 
 
 ## Team members
