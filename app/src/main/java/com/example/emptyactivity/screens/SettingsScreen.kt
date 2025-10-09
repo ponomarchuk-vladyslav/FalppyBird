@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
+import com.example.emptyactivity.Routes
 import com.example.emptyactivity.sprites.SpriteFactory
 
 @Composable
@@ -77,7 +78,7 @@ fun SettingsScreen(){
             Spacer(modifier = Modifier.height(4.dp))
 
             Button(onClick = {
-                // Gamble Screen
+                nav.navigate(Routes.Gamble)
             } /* You can also set your color or paddings etc */) {
                 Text(
                     "Gamble",
