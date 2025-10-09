@@ -1,4 +1,4 @@
-package com.example.assignment2
+package com.example.emptyactivity.helpers
 
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items

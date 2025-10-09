@@ -1,14 +1,9 @@
-package com.example.assignment2
+package com.example.emptyactivity.screens
 
-import android.R.attr.orientation
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,9 +27,12 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.emptyactivity.helpers.DisplayGivenList
+import com.example.emptyactivity.helpers.rememberMutableStateListOf
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.sprites.SpriteFactory
+import kotlin.collections.iterator
 import kotlin.random.Random
 
 // The dictionary of rarities

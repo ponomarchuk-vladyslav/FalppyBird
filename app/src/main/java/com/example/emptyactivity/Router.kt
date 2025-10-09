@@ -7,7 +7,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.assignment2.GambleScreen
+import com.example.emptyactivity.screens.GambleScreen
 import com.example.emptyactivity.screens.MainScreen
 import com.example.emptyactivity.screens.SettingsScreen
 
