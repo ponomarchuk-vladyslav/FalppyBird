@@ -7,6 +7,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.assignment2.GambleScreen
 import com.example.emptyactivity.screens.MainScreen
 import com.example.emptyactivity.screens.SettingsScreen
 
@@ -28,6 +29,7 @@ fun Router(modifier: Modifier = Modifier){
         NavHost(navController = nav, startDestination = Routes.Main, modifier = modifier.fillMaxSize()){
             composable(Routes.Main){MainScreen()}
             composable(Routes.Settings){ SettingsScreen() }
+            composable(Routes.Gamble) { GambleScreen() }
         }
     }
 }
