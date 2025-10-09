@@ -1,0 +1,58 @@
+package com.example.emptyactivity.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.content.MediaType.Companion.Text
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon.Companion.Text
+import androidx.compose.ui.semantics.SemanticsProperties.Text
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType.Companion.Text
+import androidx.compose.ui.unit.dp
+import com.example.emptyactivity.LocalNavController
+
+@Composable
+fun MainScreen(){
+    val nav = LocalNavController.current
+
+    Box(modifier = Modifier
+        .fillMaxSize()
+        // .clickable{ nav.navigate()} should navigate to the game
+    ){
+        IconButton(onClick = {
+            // Navigate to settings
+        },
+            modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)) {
+            Icon(Icons.Default.Settings, contentDescription = "Settings")
+        }
+
+        Box(modifier = Modifier
+            .align(Alignment.CenterStart)
+            .padding(start = 16.dp)
+            .size(120.dp)){
+            AnimeBird() // Method to animate the bird for like main screen
+        }
+
+        Text(
+            "Tap to start",
+            color = Color.White,
+            fontSize = 32.dp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.align(Alignment.Center).offset(x = 85.dp)
+        )
+    }
+
+
+}

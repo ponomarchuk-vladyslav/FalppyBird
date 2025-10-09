@@ -1,0 +1,15 @@
+package com.example.emptyactivity.sprites
+
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+
+data class Sprite(val offset: IntOffset, val size: IntSize)
+
+object SpriteFactory{
+    val BG_DAY = Sprite(IntOffset(0,0), IntSize(165,250))
+    val BG_NIGHT = Sprite(IntOffset(145,0), IntSize(165,250))
+
+    val FLAPPYBIRD = Sprite(IntOffset(110,380), IntSize(25, 24))
+    val FLAPPYBIRD2 = Sprite(IntOffset(110,405), IntSize(25, 24))
+    val FLAPPYBIRD3 = Sprite(IntOffset(110,425), IntSize(25, 24))
+}
