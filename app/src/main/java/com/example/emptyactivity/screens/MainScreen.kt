@@ -24,10 +24,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.Routes
 
 @Composable
 fun MainScreen() {
-    LocalNavController.current
+    val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
 
     Box(modifier = Modifier
@@ -46,6 +47,7 @@ fun MainScreen() {
 
         IconButton(onClick = {
             // Navigate to settings
+            nav.navigate(Routes.Settings)
         },
             modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)) {
             Icon(Icons.Default.Settings, contentDescription = "Settings")
