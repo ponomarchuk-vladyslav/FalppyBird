@@ -66,6 +66,7 @@ fun SettingsScreen(){
             Spacer(modifier = Modifier.height(6.dp))
             Button(onClick = {
                 // About Us Screen
+                nav.navigate(Routes.AboutUs)
             } /* You can also set your color or paddings etc */) {
                 Text(
                     "About Us",

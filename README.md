@@ -22,9 +22,10 @@ Flappy bird style game build using Jetpack Compose in Kotlin. The app will showc
 <img width="370" height="753" alt="image" src="https://github.com/user-attachments/assets/db4a440e-210b-4736-9066-661e1bd5cc63" />
 
 ### About Us Page
+<img width="250" height="552" alt="image" src="https://github.com/user-attachments/assets/7d118c2a-fdf3-4029-a0c4-31708f24b780" />
 
 
 ## Team members
 Gregory Guzman - gpgmtl@gmail.com  
-Vladyslav Ponomarchuk -  
+Vladyslav Ponomarchuk -  ponomarchukvladyslav@gmail.com
 Tristan Raymond - tristoon11@gmail.com
