@@ -1,0 +1,16 @@
+package com.example.emptyactivity.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.example.emptyactivity.LocalNavController
+
+@Composable
+fun MainScreen(){
+    val nav = LocalNavController.current
+
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .clickable{ nav.navigate()} )
+}
