@@ -1,0 +1,65 @@
+package com.example.emptyactivity.sprites
+
+import android.icu.number.Scale
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
+
+data class Sprite(val offset: IntOffset, val size: IntSize)
+
+data class RenderInfo(val sourceOffset: IntOffset, val sourceSize: IntSize, val drawOffset: IntOffset, val drawSize: IntSize)
+
+object SpriteFactory{
+    val BG_DAY = Sprite(IntOffset(0,0), IntSize(165,250))
+    val BG_NIGHT = Sprite(IntOffset(145,0), IntSize(165,250))
+
+    val FLAPPYBIRD = Sprite(IntOffset(110,380), IntSize(25, 24))
+    val FLAPPYBIRD2 = Sprite(IntOffset(110,405), IntSize(25, 24))
+    val FLAPPYBIRD3 = Sprite(IntOffset(110,425), IntSize(25, 24))
+
+    fun getBackgroundFilLRender(sprite: Sprite, canvasWidth: Float, canvasHeight: Float): RenderInfo{
+        val spriteWidthToHeight = sprite.size.width.toFloat() / sprite.size.height
+        val screenWidthToHeight = canvasWidth / canvasHeight
+        
+        val scale: Float
+        val drawWidth: Int
+        val drawHeight: Int
+        val drawX: Int
+        val drawY: Int
+
+        if (screenWidthToHeight > spriteWidthToHeight){
+            // Canvas wider than the sprite
+            scale =  canvasWidth / sprite.size.width
+            drawWidth = canvasWidth.roundToInt()
+            drawHeight = (sprite.size.height * scale).roundToInt()
+            drawX = 0
+            drawY = ((canvasHeight - drawHeight) / 2).roundToInt()
+        } else {
+            // Canvas taller
+            scale =  screenWidthToHeight / sprite.size.width
+            drawWidth = (sprite.size.width * scale).roundToInt()
+            drawHeight = canvasHeight.roundToInt()
+            drawX = ((canvasWidth - drawWidth) / 2).roundToInt()
+            drawY = 0
+        }
+        return RenderInfo(sourceOffset = sprite.offset, sourceSize = sprite.size, drawOffset = IntOffset(drawX, drawY), drawSize = IntSize(drawWidth, drawHeight))
+    }
+
+    fun DrawScope.renderBackgroundFill(spriteSheet: ImageBitmap, sprite: Sprite){
+        val renderInfo = getBackgroundFilLRender(sprite = sprite, canvasWidth = size.width, canvasHeight = size.height)
+
+        drawImage(image = spriteSheet, srcOffset = renderInfo.sourceOffset, srcSize = renderInfo.sourceSize, dstOffset = renderInfo.drawOffset,  dstSize = renderInfo.drawSize)
+    }
+
+    fun DrawScope.renderBackground(spriteSheet: ImageBitmap, sprite: Sprite, scale: Float = 1.0f){
+        val tileWidth = (sprite.size.width * scale).roundToInt()
+        val tileHeight = (sprite.size.height * scale).roundToInt()
+
+        val horizontalTiles = (size.width / tileWidth).toInt() + 1
+        val verticalTiles = (size.height / tileHeight).toInt() + 1
+
+        for (y )
+    }
+}

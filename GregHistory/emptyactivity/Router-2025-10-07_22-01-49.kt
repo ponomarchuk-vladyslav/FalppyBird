@@ -1,0 +1,25 @@
+package com.example.emptyactivity
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocal
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.navigation.compose.rememberNavController
+import java.lang.reflect.Modifier
+
+val LocalNavController = compositionLocalOf { error("Nav controller missing ") }
+
+object Routes {
+    const val Main = "MainScreenRoute"
+    const val Settings = "SettingsScreenRoute"
+}
+
+@Composable
+fun Router(modifier: Modifier = Modifier){
+    val nav = rememberNavController()
+
+    CompositionLocalProvider(LocalNavController provides nav) {
+        NavHost(navController = nav, startDestination = Routes.Main, modifier = mod)
+    }
+}

@@ -1,0 +1,30 @@
+package com.example.emptyactivity
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.emptyactivity.screens.MainScreen
+
+val LocalNavController = compositionLocalOf<NavHostController> { error("Nav controller missing ") }
+
+object Routes {
+    const val Main = "MainScreenRoute"
+    const val Settings = "SettingsScreenRoute"
+    const val Gamble = "GambleScreenRoute" // feel free to change to whatever
+    const val Game = "GameScreenRoute"
+}
+
+@Composable
+fun Router(modifier: Modifier = Modifier){
+    val nav = rememberNavController()
+
+    CompositionLocalProvider(LocalNavController provides nav) {
+        NavHost(navController = nav, startDestination = Routes.Main, modifier = modifier.fillMaxSize()){
+            composable(Routes.Main){MainScreen()}
+        }
+    }
+}
