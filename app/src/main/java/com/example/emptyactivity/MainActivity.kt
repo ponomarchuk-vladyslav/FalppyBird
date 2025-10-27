@@ -18,9 +18,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             Scaffold {
                     innerPadding ->
-                //Router(modifier = Modifier.padding(innerPadding))
-                RegisterScreen()
-                Column (Modifier.padding(innerPadding)) {  }
+                Router(modifier = Modifier.padding(innerPadding))
             }
         }
     }
