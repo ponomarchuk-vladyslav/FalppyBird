@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.emptyactivity.screens.AboutUsScreen
 import com.example.emptyactivity.screens.GambleScreen
+import com.example.emptyactivity.screens.GameScreen
 import com.example.emptyactivity.screens.MainScreen
 import com.example.emptyactivity.screens.RegisterScreen
 import com.example.emptyactivity.screens.SettingsScreen
@@ -37,6 +38,7 @@ fun Router(modifier: Modifier = Modifier){
             composable(Routes.Gamble) { GambleScreen() }
             composable(Routes.AboutUs) { AboutUsScreen() }
             composable(Routes.Register) { RegisterScreen() }
+            composable(Routes.Game) { GameScreen() }
         }
     }
 }
