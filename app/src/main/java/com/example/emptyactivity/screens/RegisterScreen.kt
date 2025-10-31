@@ -13,6 +13,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,14 +27,21 @@ import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.R
+import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.helpers.InputRowString
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import com.example.emptyactivity.viewModels.AuthViewModel
 
 @ExperimentalMaterial3Api
 @Composable
-fun RegisterScreen() {
+fun RegisterScreen(
+    authViewModel: AuthViewModel = viewModel(factory= AuthViewModelFactory())
+) {
+    val userState = authViewModel.currentUser().collectAsState()
+
     //val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
 
