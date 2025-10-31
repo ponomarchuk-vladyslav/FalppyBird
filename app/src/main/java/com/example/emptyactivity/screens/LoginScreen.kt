@@ -96,6 +96,11 @@ fun LoginScreen() {
                     Text("Register")
                 }
             }
+            Button(onClick = {
+                nav.navigate(Routes.Main)
+            }) {
+                Text("Continue without account")
+            }
         }
     }
 }
