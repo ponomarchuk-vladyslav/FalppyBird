@@ -154,7 +154,7 @@ fun RegisterScreen(
                             "Passwords must be atleast 6 characters long."
                 }
                 else {
-                    authViewModel.setUsername(username)
+                    authViewModel.setUsername(username) //Does not work
 
                     nav.navigate(Routes.Main)
                 }

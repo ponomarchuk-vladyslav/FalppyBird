@@ -33,6 +33,8 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
         try {
             auth.createUserWithEmailAndPassword(email, password).await()
 
+
+
             return true
         } catch (e: Exception) {
             return false
