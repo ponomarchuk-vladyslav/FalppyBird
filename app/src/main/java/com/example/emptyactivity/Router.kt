@@ -10,6 +10,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.emptyactivity.screens.AboutUsScreen
 import com.example.emptyactivity.screens.GambleScreen
+import com.example.emptyactivity.screens.LoginScreen
+import com.example.emptyactivity.screens.GameScreen
 import com.example.emptyactivity.screens.MainScreen
 import com.example.emptyactivity.screens.RegisterScreen
 import com.example.emptyactivity.screens.SettingsScreen
@@ -23,6 +25,7 @@ object Routes {
     const val AboutUs = "AboutUsScreenRoute" // feel free to change to whatever
     const val Game = "GameScreenRoute"
     const val Register = "RegisterScreenRoute"
+    const val Login = "LoginScreenRoute"
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -31,12 +34,14 @@ fun Router(modifier: Modifier = Modifier){
     val nav = rememberNavController()
 
     CompositionLocalProvider(LocalNavController provides nav) {
-        NavHost(navController = nav, startDestination = Routes.Main, modifier = modifier.fillMaxSize()){
+        NavHost(navController = nav, startDestination = Routes.Login, modifier = modifier.fillMaxSize()){
             composable(Routes.Main){MainScreen()}
             composable(Routes.Settings){ SettingsScreen() }
             composable(Routes.Gamble) { GambleScreen() }
             composable(Routes.AboutUs) { AboutUsScreen() }
             composable(Routes.Register) { RegisterScreen() }
+            composable(Routes.Login) { LoginScreen() }
+            composable(Routes.Game) { GameScreen() }
         }
     }
 }
