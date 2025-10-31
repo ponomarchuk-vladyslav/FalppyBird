@@ -88,6 +88,19 @@ fun SettingsScreen(){
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
             }
+
+            Spacer(modifier = Modifier.height(4.dp))
+            
+            Button(onClick = {
+                nav.navigate(Routes.Register)
+            }) {
+                Text(
+                    "Register",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+            }
         }
     }
 }

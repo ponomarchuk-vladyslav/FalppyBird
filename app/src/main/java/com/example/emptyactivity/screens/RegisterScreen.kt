@@ -28,7 +28,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
+import com.example.emptyactivity.Routes
 import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.helpers.InputRowString
 import com.example.emptyactivity.sprites.SpriteFactory
@@ -42,7 +44,7 @@ fun RegisterScreen(
 ) {
     val userState = authViewModel.currentUser().collectAsState()
 
-    //val nav = LocalNavController.current
+    val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
 
     val configuration = LocalConfiguration.current
@@ -51,6 +53,8 @@ fun RegisterScreen(
     var username by remember {mutableStateOf("")}
     var password by remember {mutableStateOf("")}
     var repeatPassword by remember {mutableStateOf("")}
+
+    var errorMessage by remember { mutableStateOf("") }
 
     Box(modifier = Modifier
         .fillMaxSize()
@@ -138,10 +142,27 @@ fun RegisterScreen(
                 }
             }
             Button(onClick = {
+                errorMessage = ""
+
                 // Save login details and send user to the main screen
+                authViewModel.signUp(email, password, repeatPassword)
+
+                if (userState.value == null) {
+                    errorMessage = "Error signing up. " +
+                            "Make sure to enter an email and passwords, " +
+                            "and make sure the password and confirmation password are the same. " +
+                            "Passwords must be atleast 6 characters long."
+                }
+                else {
+                    authViewModel.setUsername(username)
+
+                    nav.navigate(Routes.Main)
+                }
             }) {
                 Text("Register")
             }
+
+            Text(errorMessage, color = Color.Red)
         }
     }
 }

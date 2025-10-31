@@ -33,4 +33,8 @@ class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
             authRepository.delete()
         }
     }
+
+    fun setUsername(username: String) {
+        authRepository.setUsername(username)
+    }
 }

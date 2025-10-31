@@ -59,6 +59,12 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
             auth.currentUser!!.delete()
         }
     }
+
+    override fun setUsername(username: String) {
+        if (auth.currentUser != null) {
+            auth.currentUser.toUser()!!.username = username
+        }
+    }
 }
 
 private fun FirebaseUser?.toUser(): User? {

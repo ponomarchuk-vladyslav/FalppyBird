@@ -13,4 +13,6 @@ interface AuthRepository {
     fun signOut()
 
     suspend fun delete()
+
+    fun setUsername(username: String)
 }
