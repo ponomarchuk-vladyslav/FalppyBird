@@ -65,7 +65,7 @@ fun MainScreen(
         }
 
         Text(
-            text = user.value?.username ?: "",
+            text = (user.value?.email ?: "Not") + " Signed In",
             modifier = Modifier.align(Alignment.TopStart).padding(16.dp)
         )
 

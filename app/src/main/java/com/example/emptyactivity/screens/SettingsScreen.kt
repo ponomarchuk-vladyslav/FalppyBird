@@ -1,5 +1,6 @@
 package com.example.emptyactivity.screens
 
+import android.R.attr.fontWeight
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Canvas
@@ -26,15 +28,20 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
+import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.viewModels.AuthViewModel
 
 @Composable
-fun SettingsScreen(){
+fun SettingsScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())){
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+
+    val userState = authViewModel.currentUser().collectAsState()
 
     Box(modifier = Modifier.fillMaxSize()){
         Canvas(Modifier.fillMaxSize()){
@@ -92,10 +99,17 @@ fun SettingsScreen(){
             Spacer(modifier = Modifier.height(4.dp))
             
             Button(onClick = {
-                nav.navigate(Routes.Register)
+                if (userState.value == null) {
+                    nav.navigate(Routes.Login)
+                }
+                else {
+                    authViewModel.signOut()
+
+                    nav.navigate(Routes.Main)
+                }
             }) {
                 Text(
-                    "Register",
+                    if (userState.value == null) "Login" else "Sign Out",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(vertical = 8.dp)

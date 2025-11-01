@@ -14,6 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,16 +28,19 @@ import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
+import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.helpers.InputRowString
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import com.example.emptyactivity.viewModels.AuthViewModel
 
 @ExperimentalMaterial3Api
 @Composable
-fun LoginScreen() {
+fun LoginScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())) {
     //val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     val nav = LocalNavController.current
@@ -45,6 +49,8 @@ fun LoginScreen() {
     var password by remember {mutableStateOf("")}
     
     val configuration = LocalConfiguration.current
+
+    val userState = authViewModel.currentUser().collectAsState()
 
     var fieldsMod = Modifier.fillMaxWidth()
     when (configuration.orientation) {
@@ -85,6 +91,8 @@ fun LoginScreen() {
             Row (horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(onClick = {
                     // Check login and send user to main screen
+                    authViewModel.signIn(email, password)
+
                     nav.navigate(Routes.Main)
                 }) {
                     Text("Login")
