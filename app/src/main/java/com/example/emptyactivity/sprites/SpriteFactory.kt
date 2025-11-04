@@ -25,6 +25,8 @@ object SpriteFactory{
     val FLAPPYBIRD2 = Sprite(IntOffset(110,405), IntSize(25, 24))
     val FLAPPYBIRD3 = Sprite(IntOffset(110,425), IntSize(25, 24))
 
+    //val PIPE = Sprite(IntOffset(), IntSize())
+
     fun getBackgroundFillRender(sprite: Sprite, canvasWidth: Float, canvasHeight: Float): RenderInfo{
         val spriteWidthToHeight = sprite.size.width.toFloat() / sprite.size.height
         val screenWidthToHeight = canvasWidth / canvasHeight
