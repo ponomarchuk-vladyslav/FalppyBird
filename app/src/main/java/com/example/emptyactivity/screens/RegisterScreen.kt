@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +35,7 @@ import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
 import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.helpers.InputRowString
+import com.example.emptyactivity.sealedClasses.ResultAuth
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.viewModels.AuthViewModel
@@ -44,7 +47,11 @@ fun RegisterScreen(
 ) {
     val userState = authViewModel.currentUser().collectAsState()
 
+    val signUpResult by authViewModel.signUpResult.collectAsState(ResultAuth.Inactive)
+    val snackbarHostState = remember { SnackbarHostState() }
+
     val nav = LocalNavController.current
+
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
 
     val configuration = LocalConfiguration.current
@@ -54,7 +61,30 @@ fun RegisterScreen(
     var password by remember {mutableStateOf("")}
     var repeatPassword by remember {mutableStateOf("")}
 
-    var errorMessage by remember { mutableStateOf("") }
+    LaunchedEffect(signUpResult) {
+        signUpResult?.let {
+            if (it is ResultAuth.Inactive) {
+                return@LaunchedEffect
+            }
+
+            if (it is ResultAuth.InProgress) {
+                snackbarHostState.showSnackbar("Sign-up In Progress")
+                return@LaunchedEffect
+            }
+
+            if (it is ResultAuth.Success && it.data) {
+                snackbarHostState.showSnackbar("Sign-up Successful")
+
+                nav.navigate(Routes.Main)
+            } else if (it is ResultAuth.Failure || it is ResultAuth.Success) {
+                snackbarHostState.showSnackbar("Sign-up Unsuccessful. " +
+                        "Be sure to enter an email and passwords, " +
+                        "and make sure the password and confirmation password " +
+                        "are the same. " +
+                        "Passwords must be atleast 6 characters long.")
+            }
+        }
+    }
 
     Box(modifier = Modifier
         .fillMaxSize()
@@ -142,27 +172,11 @@ fun RegisterScreen(
                 }
             }
             Button(onClick = {
-                errorMessage = ""
-
                 // Save login details and send user to the main screen
                 authViewModel.signUp(email, password, repeatPassword)
-
-                if (userState.value == null) {
-                    errorMessage = "Error signing up. " +
-                            "Make sure to enter an email and passwords, " +
-                            "and make sure the password and confirmation password are the same. " +
-                            "Passwords must be atleast 6 characters long."
-                }
-                else {
-                    authViewModel.setUsername(username) //Does not work
-
-                    nav.navigate(Routes.Main)
-                }
             }) {
                 Text("Register")
             }
-
-            Text(errorMessage, color = Color.Red)
         }
     }
 }
