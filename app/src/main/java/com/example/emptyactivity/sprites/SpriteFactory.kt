@@ -1,5 +1,6 @@
 package com.example.emptyactivity.sprites
 
+import android.R.attr.x
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.IntOffset
@@ -25,7 +26,8 @@ object SpriteFactory{
     val FLAPPYBIRD2 = Sprite(IntOffset(110,405), IntSize(25, 24))
     val FLAPPYBIRD3 = Sprite(IntOffset(110,425), IntSize(25, 24))
 
-    //val PIPE = Sprite(IntOffset(), IntSize())
+    val PIPE_GREEN_TOP = Sprite(IntOffset(56, 323), IntSize(26, 160))
+    val PIPE_GREEN_BOTTOM = Sprite(IntOffset(84, 323), IntSize(26, 160))
 
     fun getBackgroundFillRender(sprite: Sprite, canvasWidth: Float, canvasHeight: Float): RenderInfo{
         val spriteWidthToHeight = sprite.size.width.toFloat() / sprite.size.height
@@ -71,5 +73,9 @@ object SpriteFactory{
             drawImage(image = spriteSheet, srcOffset = sprite.offset, srcSize = sprite.size, dstOffset = IntOffset(x,0),  dstSize = IntSize(tileWidth, tileHeight))
             x+= tileWidth
         }
+    }
+
+    fun DrawScope.renderSpriteWithoutState(spriteSheet: ImageBitmap, sprite: Sprite, x: Int, y: Int, scale: Int = 1) {
+        drawImage(image = spriteSheet, srcOffset = sprite.offset, srcSize = sprite.size, dstOffset = IntOffset(x,y), dstSize = IntSize(sprite.size.width * scale, sprite.size.height * scale))
     }
 }

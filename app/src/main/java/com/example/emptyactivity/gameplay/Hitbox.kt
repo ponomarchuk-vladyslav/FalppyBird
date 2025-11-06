@@ -1,4 +1,28 @@
 package com.example.emptyactivity.gameplay
 
 class Hitbox {
+    var x: Int = 0
+    var y: Int = 0
+    var width: Int = 0
+    var height: Int = 0
+
+    constructor(newX: Int, newY: Int, newWidth: Int, newHeight: Int) {
+        x = newX
+        y = newY
+        width = newWidth
+        height = newHeight
+    }
+
+    fun DidCollide(target: Hitbox): Boolean {
+        return Collision.IsAABBCollision(
+            x,
+            y,
+            width,
+            height,
+            target.x,
+            target.y,
+            target.x,
+            target.y,
+        );
+    }
 }
