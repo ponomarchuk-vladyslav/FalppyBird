@@ -7,16 +7,24 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Canvas
@@ -33,6 +41,7 @@ import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
 import com.example.emptyactivity.factories.AuthViewModelFactory
+import com.example.emptyactivity.sealedClasses.ResultAuth
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.viewModels.AuthViewModel
 
@@ -42,6 +51,32 @@ fun SettingsScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMo
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
 
     val userState = authViewModel.currentUser().collectAsState()
+
+    val signOutResult by authViewModel.signOutResult.collectAsState(ResultAuth.Inactive)
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(signOutResult) {
+        signOutResult?.let {
+            if (it is ResultAuth.Inactive) {
+                return@LaunchedEffect
+            }
+
+            if (it is ResultAuth.InProgress) {
+                snackbarHostState.showSnackbar("Sign-out In Progress")
+
+                return@LaunchedEffect
+            }
+
+            if (it is ResultAuth.Success && it.data) {
+                snackbarHostState.showSnackbar("Sign-out Successful")
+
+                nav.navigate(Routes.Main)
+            } else if (it is ResultAuth.Failure || it is ResultAuth.Success) {
+                //Not sure if it can ge to this point
+                snackbarHostState.showSnackbar("Sign-Out Unsuccessful")
+            }
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()){
         Canvas(Modifier.fillMaxSize()){
@@ -105,7 +140,7 @@ fun SettingsScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMo
                 else {
                     authViewModel.signOut()
 
-                    nav.navigate(Routes.Main)
+                    // Sends to main if it was successful with the signOutResult LaunchedEffect
                 }
             }) {
                 Text(
@@ -115,6 +150,37 @@ fun SettingsScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMo
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
             }
+        }
+
+        // Box to have the snackbar
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(80.dp)
+                .align(Alignment.BottomCenter)
+        ) {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 16.dp),
+                snackbar = { data ->
+                    Snackbar(
+                        dismissAction = {
+                            IconButton(onClick = { data.dismiss() }) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Dismiss"
+                                )
+                            }
+
+                        },
+                        actionOnNewLine = false
+                    ) {
+                        Text(data.visuals.message)
+                    }
+                }
+            )
         }
     }
 }

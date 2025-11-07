@@ -1,5 +1,6 @@
 package com.example.emptyactivity.screens
 
+import android.R.attr.duration
 import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -8,12 +9,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +45,7 @@ import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
 import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.helpers.InputRowString
+import com.example.emptyactivity.sealedClasses.ResultAuth
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.viewModels.AuthViewModel
@@ -51,6 +63,41 @@ fun LoginScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModel
     val configuration = LocalConfiguration.current
 
     val userState = authViewModel.currentUser().collectAsState()
+
+    val signInResult by authViewModel.signInResult.collectAsState(ResultAuth.Inactive)
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(signInResult) {
+        signInResult?.let {
+            if (it is ResultAuth.Inactive) {
+                return@LaunchedEffect
+            }
+
+            if (it is ResultAuth.InProgress) {
+                snackbarHostState.showSnackbar("Sign-in In Progress")
+
+                return@LaunchedEffect
+            }
+
+            if (it is ResultAuth.Success && it.data) {
+                snackbarHostState.showSnackbar(
+                    "Sign-in Successful",
+                    duration = SnackbarDuration.Short
+                )
+
+                nav.navigate(Routes.Main)
+            } else if (it is ResultAuth.Failure || it is ResultAuth.Success) {
+                snackbarHostState.showSnackbar(
+                    // If the result what successful, but there is no data,
+                    // there is no way to know what the error was,
+                    // so for now it will be a string with all the potential errors
+                    // that the user had while signing up
+                    "Sign-in Unsuccessful. " +
+                        "Incorrect password or account does not exist."
+                )
+            }
+        }
+    }
 
     var fieldsMod = Modifier.fillMaxWidth()
     when (configuration.orientation) {
@@ -93,7 +140,7 @@ fun LoginScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModel
                     // Check login and send user to main screen
                     authViewModel.signIn(email, password)
 
-                    nav.navigate(Routes.Main)
+                    // Gets sent to the main screen from the alunched effect of signInResult
                 }) {
                     Text("Login")
                 }
@@ -109,6 +156,37 @@ fun LoginScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModel
             }) {
                 Text("Continue without account")
             }
+        }
+
+        // Box to have the snackbar
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(80.dp)
+                .align(Alignment.BottomCenter)
+        ) {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 16.dp),
+                snackbar = { data ->
+                    Snackbar(
+                        dismissAction = {
+                            IconButton(onClick = { data.dismiss() }) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Dismiss"
+                                )
+                            }
+
+                        },
+                        actionOnNewLine = false
+                    ) {
+                        Text(data.visuals.message)
+                    }
+                }
+            )
         }
     }
 }

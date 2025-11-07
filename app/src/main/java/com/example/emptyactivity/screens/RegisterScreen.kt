@@ -97,6 +97,10 @@ fun RegisterScreen(
                         if (it is ResultAuth.Failure)
                             "${it.exception}"
                         else
+                            // If the result what successful, but there is no data,
+                            // there is no way to know what the error was,
+                            // so for now it will be a big string with all the potential errors
+                            // that the user had while signing up
                             "Make sure the email address is not " +
                                     "badly formatted, the password is " +
                                     "at least 6 characters long and the repeat password " +
@@ -187,6 +191,7 @@ fun RegisterScreen(
             }
         }
 
+        // Box to have the snackbar
         Box(
             modifier = Modifier
                 .fillMaxWidth()
