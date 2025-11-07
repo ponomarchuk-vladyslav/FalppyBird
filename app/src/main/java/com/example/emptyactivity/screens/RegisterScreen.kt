@@ -1,5 +1,6 @@
 package com.example.emptyactivity.screens
 
+import android.R.attr.duration
 import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -7,10 +8,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,7 +67,6 @@ fun RegisterScreen(
     val configuration = LocalConfiguration.current
 
     var email by remember {mutableStateOf("")}
-    var username by remember {mutableStateOf("")}
     var password by remember {mutableStateOf("")}
     var repeatPassword by remember {mutableStateOf("")}
 
@@ -68,20 +77,33 @@ fun RegisterScreen(
             }
 
             if (it is ResultAuth.InProgress) {
-                snackbarHostState.showSnackbar("Sign-up In Progress")
+                snackbarHostState.showSnackbar(
+                    "Sign-up In Progress",
+                    duration = SnackbarDuration.Long
+                )
                 return@LaunchedEffect
             }
 
             if (it is ResultAuth.Success && it.data) {
-                snackbarHostState.showSnackbar("Sign-up Successful")
+                snackbarHostState.showSnackbar(
+                    "Sign-up Successful",
+                    duration = SnackbarDuration.Short
+                )
 
                 nav.navigate(Routes.Main)
             } else if (it is ResultAuth.Failure || it is ResultAuth.Success) {
-                snackbarHostState.showSnackbar("Sign-up Unsuccessful. " +
-                        "Be sure to enter an email and passwords, " +
-                        "and make sure the password and confirmation password " +
-                        "are the same. " +
-                        "Passwords must be atleast 6 characters long.")
+                snackbarHostState.showSnackbar(
+                    "Sign-up Unsuccessful. " +
+                        if (it is ResultAuth.Failure)
+                            "${it.exception}"
+                        else
+                            "Make sure the email address is not " +
+                                    "badly formatted, the password is " +
+                                    "at least 6 characters long and the repeat password " +
+                                    "is the same as the password. Or, the account " +
+                                    "already exists.",
+                    duration = SnackbarDuration.Long
+                )
             }
         }
     }
@@ -111,13 +133,6 @@ fun RegisterScreen(
                                 email = it
                             })
                         InputRowString(
-                            "Username",
-                            "Username",
-                            username,
-                            {
-                                username = it
-                            })
-                        InputRowString(
                             "Password",
                             "Password",
                             password,
@@ -142,13 +157,6 @@ fun RegisterScreen(
                                 email,
                                 {
                                     email = it
-                                })
-                            InputRowString(
-                                "Username",
-                                "Username",
-                                username,
-                                {
-                                    username = it
                                 })
                         }
                         Box(Modifier.width(50.dp))
@@ -177,6 +185,36 @@ fun RegisterScreen(
             }) {
                 Text("Register")
             }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(80.dp)
+                .align(Alignment.BottomCenter)
+        ) {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 16.dp),
+                snackbar = { data ->
+                    Snackbar(
+                        dismissAction = {
+                            IconButton(onClick = { data.dismiss() }) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Dismiss"
+                                )
+                            }
+
+                        },
+                        actionOnNewLine = false
+                    ) {
+                        Text(data.visuals.message)
+                    }
+                }
+            )
         }
     }
 }
