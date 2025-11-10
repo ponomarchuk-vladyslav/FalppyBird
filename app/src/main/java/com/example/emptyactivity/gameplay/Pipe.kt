@@ -6,10 +6,12 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
+import kotlin.ranges.random
 
 class Pipe {
     private var _x: Int = 0
     private var _y: Int = 0
+    private var _yOffset: Int = 0;
     private var _gap: Int = 0
 
     private var _speed: Int = 0
@@ -18,12 +20,16 @@ class Pipe {
 
     var Remove: Boolean = false
 
-    private val SCALE: Int = 9
+    public var SCALE: Int = 9
 
-    constructor(x: Int, y: Int, gap: Int, speed: Int) {
-        _x = x;
-        _y = y;
-        _gap = gap;
+    constructor(speed: Int, screenWidth: Int, screenHeight: Int) {
+        val smallestDimension: Int = if (screenWidth > screenHeight) screenHeight else screenWidth;
+        val largestDimension: Int = if (screenWidth > screenHeight) screenWidth else screenHeight;
+
+        _yOffset = (-200..200).random()
+        _x = largestDimension;
+        _y = (screenHeight / 2) + _yOffset;
+        _gap = smallestDimension / 2;
         _speed = speed;
 
         val topY = (_y - (_gap / 2)) - (SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE)
@@ -35,8 +41,10 @@ class Pipe {
         _bottomHitbox = Hitbox(_x, bottomY, width, height)
     }
 
-    fun update(dt: Float) {
+    fun update(dt: Float, screenWidth: Int, screenHeight: Int) {
         _x -= (_speed.toFloat() * dt).toInt()
+
+        _y = (screenHeight / 2) + _yOffset;
 
         val topY = (_y - (_gap / 2)) - (SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE)
         val bottomY = _y + (_gap / 2)
@@ -46,7 +54,9 @@ class Pipe {
         _topHitbox = Hitbox(_x, topY, width, height)
         _bottomHitbox = Hitbox(_x, bottomY, width, height)
 
-        CheckIfOffScreen()
+        val largestDimension: Int = if (screenWidth > screenHeight) screenWidth else screenHeight;
+
+        CheckIfOffScreen(largestDimension, screenWidth)
     }
 
     fun render(spriteSheet: ImageBitmap): List<DrawScope.() -> Unit> {
@@ -61,8 +71,10 @@ class Pipe {
         }
     }
 
-    fun CheckIfOffScreen() {
-        if (_topHitbox.x + _topHitbox.width < 0 && _bottomHitbox.x + _bottomHitbox.width < 0) {
+    fun CheckIfOffScreen(largestDimension: Int, currentScreenWidth: Int) {
+        val despawnOffset = currentScreenWidth - largestDimension;
+        
+        if (_topHitbox.x + _topHitbox.width < 0 + despawnOffset && _bottomHitbox.x + _bottomHitbox.width < 0 + despawnOffset) {
             Remove = true
         }
     }

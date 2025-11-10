@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.lifecycle.ViewModel
 import com.example.emptyactivity.R
@@ -16,22 +17,24 @@ class GameViewModel: ViewModel() {
     private var _pipes: MutableList<Pipe> = mutableListOf()
 
     var CurrentPipeSpawnDelay: Float = 4f
-    var CurrentPipeGap: Int = 500
     var CurrentPipeSpeed: Int = 250
     private var _pipeSpawnDelay: Float = 0f
     
-    fun update(dt: Float) {
+    fun update(dt: Float, screenX: Int, screenY: Int) {
         _pipes.forEach { pipe ->
-            pipe.update(dt)
+            pipe.SCALE = (screenY / 300).toInt()
+            pipe.update(dt, screenWidth = screenX, screenHeight = screenY)
         }
 
         _pipes = _pipes.filter { pipe ->
             !pipe.Remove
         }.toMutableList()
 
+        val screenYMiddle = screenY / 2
+
         if (_pipeSpawnDelay <= 0f) {
             _pipes.add(
-                Pipe(1200, (700..1700).random(), CurrentPipeGap, speed = CurrentPipeSpeed)
+                Pipe(speed = CurrentPipeSpeed, screenWidth = screenX, screenHeight = screenY)
             )
             _pipeSpawnDelay = CurrentPipeSpawnDelay
         }

@@ -29,6 +29,11 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
      val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
      var thingsToDraw by remember { mutableStateOf(gameViewModel.GetCurrentFrame(spriteSheet)) }
 
+     val displayMetrics = LocalContext.current.resources.displayMetrics
+
+     val width = displayMetrics.widthPixels
+     val height = displayMetrics.heightPixels
+
      LaunchedEffect(Unit) {
          var lastTime = 0L
 
@@ -36,7 +41,7 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
              withFrameNanos { time ->
                  if (lastTime != 0L) {
                      val deltaTime = (time - lastTime) / 1_000_000_000f // seconds
-                     gameViewModel.update(deltaTime)
+                     gameViewModel.update(deltaTime, width, height)
                      thingsToDraw = gameViewModel.GetCurrentFrame(spriteSheet)
                  }
                  lastTime = time
