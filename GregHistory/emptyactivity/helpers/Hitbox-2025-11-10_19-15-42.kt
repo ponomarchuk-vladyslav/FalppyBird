@@ -1,0 +1,12 @@
+package com.example.emptyactivity.helpers
+
+import android.icu.number.IntegerWidth
+import androidx.compose.ui.geometry.Offset
+
+data class Hitbox(val location: Location, var width: Float, var height: Float, val offsetX: Float = 0f, val offsetY: Float = 0f) {
+    val x: Float get() = location.x + offsetX
+    val y: Float get() = location.y + offsetY   
+    
+    fun inters
+
+}
