@@ -43,7 +43,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun MainScreen() {
     val nav = LocalNavController.current
-    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird) // to change into sprites class
 //
 //    val bird = remember { Bird(location = Location(x = 40f, y = 200f)) }
 //
