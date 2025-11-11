@@ -1,11 +1,13 @@
 package com.example.emptyactivity.sprites
 
 import android.R.attr.x
+import android.icu.number.Scale
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.roundToInt
+import kotlin.time.Duration
 
 data class Sprite(val offset: IntOffset, val size: IntSize)
 
@@ -77,5 +79,31 @@ object SpriteFactory{
 
     fun DrawScope.renderSpriteWithoutState(spriteSheet: ImageBitmap, sprite: Sprite, x: Int, y: Int, scale: Int = 1) {
         drawImage(image = spriteSheet, srcOffset = sprite.offset, srcSize = sprite.size, dstOffset = IntOffset(x,y), dstSize = IntSize(sprite.size.width * scale, sprite.size.height * scale))
+    fun DrawScope.renderSprite(spriteSheet: ImageBitmap, sprite: Sprite, x: Float, y: Float, width: Float? = null, height: Float? = null){
+        val drawWidth = width?.roundToInt() ?: sprite.size.width
+        val drawHeight = height?.roundToInt() ?: sprite.size.height
+
+        drawImage(image = spriteSheet, srcOffset = sprite.offset, srcSize = sprite.size, dstOffset = IntOffset(x.roundToInt(), y.roundToInt()), dstSize = IntSize(drawWidth, drawHeight))
+    }
+
+    fun DrawScope.renderAnimatedSprite(spriteSheet: ImageBitmap, frames: List<Sprite>, frameIndex: Int, x: Float, y: Float, scale: Float = 1.0f){
+        val currentFrame = frames[frameIndex %  frames.size]
+        val scaleWidth = (currentFrame.size.width * scale)
+        val scaleHeight = (currentFrame.size.height * scale)
+
+        renderSprite(spriteSheet = spriteSheet, sprite = currentFrame, x = x, y = y, width = scaleWidth, height = scaleHeight)
+    }
+
+    data class AnimationState(val frames: List<Sprite>, var currentFrame: Int = 0, val frameDuration: Long = 100, var lastFrameTime: Long = 0){
+        fun updateFrame(currentTime: Long){
+            if (currentTime - lastFrameTime >= frameDuration){
+                currentFrame = (currentFrame + 1) % frames.size
+                lastFrameTime = currentTime
+            }
+        }
+    }
+
+    fun DrawScope.renderSpriteWithState(spriteSheet: ImageBitmap, animationState: AnimationState, x: Float, y: Float, scale: Float = 1.0f){
+        renderAnimatedSprite(spriteSheet = spriteSheet, frames = animationState.frames, frameIndex = animationState.currentFrame, x = x, y = y, scale = scale)
     }
 }

@@ -1,0 +1,8 @@
+package com.example.emptyactivity.entities
+
+import android.view.Gravity
+import androidx.compose.ui.unit.Velocity
+import com.example.emptyactivity.helpers.Location
+
+data class Bird(val location: Location, var velocity: Float = 0f, val scale: Float = 8.0f, val gravity: Gravity: Float = 0.015f) {
+}

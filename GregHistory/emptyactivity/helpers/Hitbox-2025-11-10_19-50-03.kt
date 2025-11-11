@@ -1,0 +1,16 @@
+package com.example.emptyactivity.helpers
+
+import androidx.compose.ui.graphics.drawscope.DrawScope
+
+data class Hitbox(val location: Location, var width: Float, var height: Float, val offsetX: Float = 0f, val offsetY: Float = 0f) {
+    val x: Float get() = location.x + offsetX
+    val y: Float get() = location.y + offsetY
+
+    fun intersects(other:  Hitbox): Boolean {
+        return x < other.x + other.width && x + width > other.x && y < other.y + other.height && y + height > other.y
+    }
+
+    fun DrawScope.renderDebug(){
+        drawRect(color = Color.Red)
+    }
+}
