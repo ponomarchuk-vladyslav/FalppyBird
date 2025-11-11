@@ -101,11 +101,8 @@ fun RegisterScreen(
                             // there is no way to know what the error was,
                             // so for now it will be a big string with all the potential errors
                             // that the user had while signing up
-                            "Make sure the email address is not " +
-                                    "badly formatted, the password is " +
-                                    "at least 6 characters long and the repeat password " +
-                                    "is the same as the password. Or, the account " +
-                                    "already exists.",
+                            "Make sure the email address is not badly formatted. " +
+                                    "If it is not, the account already exists.",
                     duration = SnackbarDuration.Long
                 )
             }

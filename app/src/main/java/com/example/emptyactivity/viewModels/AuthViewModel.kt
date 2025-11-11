@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
+    val minPasswordLength = 6
 
     private val _signUpResult = MutableStateFlow<ResultAuth<Boolean>?>(ResultAuth.Inactive)
     val signUpResult: StateFlow<ResultAuth<Boolean>?> = _signUpResult
@@ -34,6 +35,21 @@ class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                // Make sure the password is least 6 characters long
+                if (password.length < minPasswordLength) {
+                    throw Exception(
+                        "Password must be at least $minPasswordLength characters long."
+                    )
+                }
+
+                // Make sure the repeat password is the same as the password
+                if (password != confirmPassword) {
+                    throw Exception(
+                        "Repeat password must be the same as the password."
+                    )
+                }
+
+
                 val success = authRepository.signUp(email, password, confirmPassword)
 
                 _signUpResult.value = ResultAuth.Success(success)
