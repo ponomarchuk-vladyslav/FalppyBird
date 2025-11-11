@@ -1,0 +1,28 @@
+package com.example.emptyactivity.entities
+
+
+import com.example.emptyactivity.helpers.Hitbox
+import com.example.emptyactivity.helpers.Location
+import com.example.emptyactivity.helpers.Sprites
+import com.example.emptyactivity.sprites.SpriteFactory
+
+data class Bird(val location: Location, var velocity: Float = 0f, val scale: Float = 8.0f, val gravity: Float = 0.015f, val jumpVelocity: Float = -0.85f,
+    val animationState: SpriteFactory.AnimationState = SpriteFactory.AnimationState(frames = listOf(
+        Sprites.FLAPPYBIRD,
+        Sprites.FLAPPYBIRD2,
+        Sprites.FLAPPYBIRD3), frameDuration = 100))
+    {
+
+    val hitbox: Hitbox = Hitbox(location = location, width = SpriteFactory.FLAPPYBIRD.size.width * scale - 40, height = SpriteFactory.FLAPPYBIRD.size.height * scale - 55)
+        val rotation: Float get() {
+            val maxRotation = 25f
+            val velocityRange = 1.5f
+            return (velocity / velocityRange * maxRotation).coerceIn(-maxRotation, maxRotation)
+        }
+
+        fun update(deltaTime: Long) {
+            velocity += gravity * deltaTime
+            velocity = velocity.coerceIn(-1.2f, 1.5f)
+            location.y
+        }
+    }
