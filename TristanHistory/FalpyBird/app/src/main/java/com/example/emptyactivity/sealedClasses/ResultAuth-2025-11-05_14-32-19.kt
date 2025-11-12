@@ -1,0 +1,5 @@
+package com.example.emptyactivity.sealedClasses
+
+sealed class ResultAuth<out T> {
+    data class Success<out T>
+}

@@ -1,0 +1,10 @@
+package com.example.emptyactivity.interfaces
+
+import com.example.emptyactivity.data.User
+import kotlinx.coroutines.flow.StateFlow
+
+interface AuthRepository {
+    fun currentUser(): StateFlow<User?>
+
+    suspend fun signUp(email: S)
+}
