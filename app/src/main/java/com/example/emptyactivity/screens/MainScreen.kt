@@ -93,7 +93,7 @@ fun MainScreen() {
 
     Box(modifier = Modifier
         .fillMaxSize()
-        // .clickable{ nav.navigate()} should navigate to the game
+        .clickable{ nav.navigate(Routes.Game)}
     ){
         Canvas(Modifier.fillMaxSize()){
             renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT)
