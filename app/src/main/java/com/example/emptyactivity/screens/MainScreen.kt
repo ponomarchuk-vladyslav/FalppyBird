@@ -1,6 +1,8 @@
 package com.example.emptyactivity.screens
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.example.emptyactivity.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +15,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,8 +36,12 @@ import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.Routes
 import com.example.emptyactivity.factories.AuthViewModelFactory
+import com.example.emptyactivity.entities.Bird
+import com.example.emptyactivity.helpers.Location
+import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import kotlinx.coroutines.delay
 import com.example.emptyactivity.viewModels.AuthViewModel
 
 @Composable
@@ -37,13 +49,59 @@ fun MainScreen(
     authViewModel: AuthViewModel = viewModel(factory= AuthViewModelFactory())
 ) {
     val nav = LocalNavController.current
-    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird) // to change into sprites class
+//
+//    val bird = remember { Bird(location = Location(x = 40f, y = 200f)) }
+//
+//    var frameCounter by remember { mutableStateOf(0) }
+//    var lastUpdateTime by remember { mutableStateOf(System.currentTimeMillis()) }
+//
+//    LaunchedEffect(Unit) {
+//        while(true){ // test code do not use this in productionj pls thx ;)
+//            val currentTime = System.currentTimeMillis()
+//            val deltaTime = currentTime - lastUpdateTime
+//
+//            bird.update(deltaTime)
+//            lastUpdateTime = currentTime
+//            frameCounter ++
+//
+//            delay(16)
+//        }
+//    }
+//
+//    Box(modifier = Modifier.fillMaxSize().clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { bird.jump() }){
+//        Canvas(Modifier.fillMaxSize()) {
+//            frameCounter
+//
+//            renderBackgroundFill(spriteSheet = spriteSheet, sprite = Sprites.BG_NIGHT)
+//
+//            with(bird){
+//                render(spriteSheet, debugMode = true)
+//            }
+//        }
+//
+//        IconButton(onClick = {
+//            // Navigate to settings
+//            nav.navigate(Routes.Settings)
+//        },
+//            modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)) {
+//            Icon(Icons.Default.Settings, contentDescription = "Settings")
+//        }
+//
+//        Text(
+//            "Tap to start",
+//            color = Color.White,
+//            fontSize = 28.sp,
+//            fontWeight = FontWeight.Bold,
+//            modifier = Modifier.align(Alignment.Center)
+//        )
+//    }
 
     val user = authViewModel.currentUser().collectAsState()
 
     Box(modifier = Modifier
         .fillMaxSize()
-        // .clickable{ nav.navigate()} should navigate to the game
+        .clickable{ nav.navigate(Routes.Game)}
     ){
         Canvas(Modifier.fillMaxSize()){
             renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT)
