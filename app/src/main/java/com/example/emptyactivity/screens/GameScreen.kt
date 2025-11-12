@@ -52,6 +52,7 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
     Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
         detectTapGestures { 
             // Put the code for the tap here
+            gameViewModel.HandleScreenTap()
         }
     }) {
         // Render the game here
