@@ -15,6 +15,9 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -37,6 +40,7 @@ import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -71,13 +75,25 @@ fun LibraryScreen() {
             renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT)
         }
 
-        Column (Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                "Library",
-                color = Color.White,
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Bold
-            )
+        Column (Modifier.fillMaxSize()) {
+            Box {
+                IconButton(onClick = {
+                    nav.popBackStack()
+                }, modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
+                    Icon(
+                        Icons.Default.ArrowBack,
+                        contentDescription = "Back"
+                    )
+                }
+                Text(
+                    "Library",
+                    color = Color.White,
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp),
+                    textAlign = TextAlign.Center
+                )
+            }
             LazyVerticalGrid(GridCells.Fixed(4),
                 modifier = Modifier.fillMaxSize()) {
                 items(skinsList) { item ->
@@ -91,11 +107,15 @@ fun LibraryScreen() {
 @Composable
 fun LibraryGridCell(image: Painter, status: SkinStatus = SkinStatus.LOCKED) {
     var color: Color = Color.Transparent;
+    var mod1: Modifier = Modifier.alpha(0f);
+    var mod2: Modifier = Modifier.alpha(0f);
 
     if (status == SkinStatus.LOCKED) {
         color = Color.Black
+        mod1 = Modifier.alpha(0.8f)
     } else if (status == SkinStatus.SELECTED) {
         color = Color.White
+        mod2 = Modifier.alpha(0.8f)
     }
     
     Card(
@@ -114,18 +134,31 @@ fun LibraryGridCell(image: Painter, status: SkinStatus = SkinStatus.LOCKED) {
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize().padding(2.dp)
             )
+
+            Card(
+                Modifier
+                    .aspectRatio(1f)
+                    .fillMaxSize()
+                    .alpha(0.5f),
+                colors = CardDefaults.cardColors(
+                    containerColor = color
+                )) {}
+
+            Image(
+                imageVector = Icons.Default.Lock,
+                contentDescription = "",
+                contentScale = ContentScale.Fit,
+                modifier = mod1.fillMaxSize().padding(12.dp)
+            )
+
+            Image(
+                imageVector = Icons.Default.Check,
+                contentDescription = "",
+                contentScale = ContentScale.Fit,
+                modifier = mod2.fillMaxSize().padding(12.dp)
+            )
         }
     }
-
-    Card(
-        Modifier
-            .aspectRatio(1f)
-            .fillMaxSize()
-            .padding(5.dp)
-            .alpha(0.5f),
-        colors = CardDefaults.cardColors(
-            containerColor = color
-        )) {}
     
 }
 
