@@ -1,0 +1,106 @@
+package com.example.emptyactivity.screens
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.emptyactivity.LocalNavController
+import com.example.emptyactivity.R
+import com.example.emptyactivity.helpers.Sprites
+import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+
+data class LeaderboardEntry(val rank: Int, val playerName: String, val score: Int)
+
+@Composable
+fun LeaderboardScreen(){
+    val nav = LocalNavController.current
+    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+
+    val leaderboardData = remember {
+        listOf(
+            LeaderboardEntry(1, "Ian", 1920),
+            LeaderboardEntry(2, "Vik", 1819),
+            LeaderboardEntry(3, "Talib", 1492),
+            LeaderboardEntry(4, "Taylor", 1491),
+            LeaderboardEntry(5, "SemiPro", 1322),
+            LeaderboardEntry(6, "SoCool", 956),
+            LeaderboardEntry(7, "Aref", 762),
+            LeaderboardEntry(8, "Mia", 632),
+            LeaderboardEntry(9, "Jhin", 444),
+            LeaderboardEntry(10, "NoobGamer", 20),
+        )
+    }
+
+    Box(modifier = Modifier.fillMaxSize()){
+        Canvas(Modifier.fillMaxSize()){
+            renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = Sprites.BG_NIGHT)
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        IconButton(onClick = {nav.popBackStack()}) {
+            Icon(imageVector = Icons.Filled.ArrowBack,
+                contentDescription = "Back",
+                tint = Color.White,
+                modifier = Modifier.size(32.dp))
+        }
+
+        Text(text = "Leaderboard", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+        Spacer(modifier = Modifier.height(16.dp))
+        
+        Card(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFD700)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+            ){
+            Column(modifier = Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally){
+                Text(text = "🏆${leaderboardData.firstOrNull()?.rank ?: "-"}: ${leaderboardData.firstOrNull()?.playerName ?: "---"} | ${leaderboardData.firstOrNull()?.score ?: "---"}", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+            }
+        }
+        Spacer(modifier = Modifier.padding(8.dp))
+
+        Card(modifier = Modifier.fillMaxWidth().weight(1f), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.95f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)){
+            LazyColumn(modifier = Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.spacedBy(space = 8.dp)) {
+                itemsIndexed(leaderboardData){
+                    index, entry -> LeaderBoardItem(entry = entry)
+                }
+            }
+        }
+        Text(text = "🏆${leaderboardData.firstOrNull()?.rank ?: "-"}: ${leaderboardData.firstOrNull()?.playerName ?: "---"} | ${leaderboardData.firstOrNull()?.score ?: "---"}", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+    }
+}
+
+@Composable
+fun LeaderboardEntry(entry: LeaderboardEntry){
+    val bgColor = when (entry.rank){
+        1 -> Color()
+        2 -> Color()
+        3 -> Color()
+    }
+}

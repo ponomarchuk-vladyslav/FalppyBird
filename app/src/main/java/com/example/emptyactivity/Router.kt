@@ -10,8 +10,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.emptyactivity.screens.AboutUsScreen
 import com.example.emptyactivity.screens.GambleScreen
+import com.example.emptyactivity.screens.GameOverScreen
 import com.example.emptyactivity.screens.LoginScreen
 import com.example.emptyactivity.screens.GameScreen
+import com.example.emptyactivity.screens.LeaderboardScreen
 import com.example.emptyactivity.screens.MainScreen
 import com.example.emptyactivity.screens.RegisterScreen
 import com.example.emptyactivity.screens.SettingsScreen
@@ -26,6 +28,8 @@ object Routes {
     const val Game = "GameScreenRoute"
     const val Register = "RegisterScreenRoute"
     const val Login = "LoginScreenRoute"
+    const val GameOver = "GameOverScreenRoute"
+    const val Leaderboard = "LeaderboardScreen"
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -42,6 +46,8 @@ fun Router(modifier: Modifier = Modifier){
             composable(Routes.Register) { RegisterScreen() }
             composable(Routes.Login) { LoginScreen() }
             composable(Routes.Game) { GameScreen() }
+            composable(Routes.GameOver) { GameOverScreen() }
+            composable(Routes.Leaderboard) { LeaderboardScreen() }
         }
     }
 }

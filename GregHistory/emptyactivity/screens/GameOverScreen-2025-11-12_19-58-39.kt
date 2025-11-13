@@ -1,0 +1,20 @@
+package com.example.emptyactivity.screens
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
+import com.example.emptyactivity.LocalNavController
+import com.example.emptyactivity.R
+
+@Composable
+fun GameOverScreen(score: Int = 0){
+    val nav = LocalNavController.current
+    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+
+    val highScore = 0
+    val isNewHighScore = score > highScore
+
+    var showContent by remember { mutableStateOf() }
+}

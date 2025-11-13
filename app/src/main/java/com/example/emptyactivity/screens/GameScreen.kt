@@ -1,4 +1,4 @@
- package com.example.emptyactivity.screens
+package com.example.emptyactivity.screens
 
 import android.R.attr.x
 import android.graphics.Canvas
@@ -18,39 +18,49 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
+import com.example.emptyactivity.Routes
 import com.example.emptyactivity.gameplay.GameViewModel
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
 
- @Composable
+@Composable
 fun GameScreen(gameViewModel: GameViewModel = viewModel()) {
-     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
-     var thingsToDraw by remember { mutableStateOf(gameViewModel.GetCurrentFrame(spriteSheet)) }
+    val nav = LocalNavController.current
+    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+    var thingsToDraw by remember { mutableStateOf(gameViewModel.GetCurrentFrame(spriteSheet)) }
 
-     val displayMetrics = LocalContext.current.resources.displayMetrics
+    val displayMetrics = LocalContext.current.resources.displayMetrics
 
-     val width = displayMetrics.widthPixels
-     val height = displayMetrics.heightPixels
+    val width = displayMetrics.widthPixels
+    val height = displayMetrics.heightPixels
 
-     LaunchedEffect(Unit) {
-         var lastTime = 0L
+    LaunchedEffect(Unit) {
+        gameViewModel.resetGame()
+        gameViewModel.onGameOver = { score ->
+            nav.navigate(Routes.GameOver)
+        }
+    }
 
-         while (true) {
-             withFrameNanos { time ->
-                 if (lastTime != 0L) {
-                     val deltaTime = (time - lastTime) / 1_000_000_000f // seconds
-                     gameViewModel.update(deltaTime, width, height)
-                     thingsToDraw = gameViewModel.GetCurrentFrame(spriteSheet)
-                 }
-                 lastTime = time
-             }
-         }
-     }
-    
+    LaunchedEffect(Unit) {
+        var lastTime = 0L
+
+        while (true) {
+            withFrameNanos { time ->
+                if (lastTime != 0L) {
+                    val deltaTime = (time - lastTime) / 1_000_000_000f // seconds
+                    gameViewModel.update(deltaTime, width, height)
+                    thingsToDraw = gameViewModel.GetCurrentFrame(spriteSheet)
+                }
+                lastTime = time
+            }
+        }
+    }
+
     Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
-        detectTapGestures { 
+        detectTapGestures {
             // Put the code for the tap here
             gameViewModel.HandleScreenTap()
         }
