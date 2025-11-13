@@ -1,0 +1,11 @@
+package com.example.emptyactivity
+
+import android.app.Application
+
+class MyApp: Application() {
+    companion object {
+        lateinit var appModule: AppModule
+    }
+    
+    
+}

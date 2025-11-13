@@ -1,0 +1,8 @@
+[versions]
+kotlin = "2.2.21"
+compose-compiler = "1.5.15"
+
+[plugins]
+org-jetbrains-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
