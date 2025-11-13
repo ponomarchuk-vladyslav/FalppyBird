@@ -53,14 +53,14 @@ fun ContactScreen() {
 
         Column(modifier = Modifier.padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                "Register new Account",
+                "Contact Us",
                 color = Color.White,
                 fontSize = 30.sp,
                 fontWeight = FontWeight.Bold
             )
             when (configuration.orientation) {
                 Configuration.ORIENTATION_PORTRAIT -> {
-                    Column(Modifier.padding(top = 20.dp, bottom = 20.dp)) {
+                    Column(Modifier.padding(top = 20.dp, bottom = 20.dp).weight(0.5f)) {
                         InputRowString(
                             "Email",
                             "i.e. joe@bob.com",
@@ -81,11 +81,10 @@ fun ContactScreen() {
                             message,
                             {
                                 message = it
-                            },
-                            true)
+                            })
                     }
                 } else -> {
-                Row (Modifier.padding(top = 20.dp, bottom = 20.dp),
+                Row (Modifier.padding(top = 20.dp, bottom = 20.dp).weight(0.5f),
                     horizontalArrangement = Arrangement.Absolute.SpaceBetween) {
                     Column (Modifier.weight(0.5f)) {
                         InputRowString(
@@ -111,16 +110,14 @@ fun ContactScreen() {
                             message,
                             {
                                 message = it
-                            },
-                            true)
+                            })
                     }
                 }
             }
             }
             Button(onClick = {
-                // Save login details and send user to the main screen
             }) {
-                Text("Register")
+                Text("Send")
             }
         }
     }
