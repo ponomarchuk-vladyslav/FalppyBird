@@ -95,7 +95,7 @@ fun RegisterScreen(
                 snackbarHostState.showSnackbar(
                     "Sign-up Unsuccessful. " +
                         if (it is ResultAuth.Failure)
-                            "${it.exception}"
+                            "${it.exception.message}"
                         else
                             // If the result what successful, but there is no data,
                             // there is no way to know what the error was,
