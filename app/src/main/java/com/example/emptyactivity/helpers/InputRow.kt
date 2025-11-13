@@ -3,6 +3,7 @@ package com.example.emptyactivity.helpers
 import android.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -22,7 +23,13 @@ import androidx.compose.ui.unit.sp
 
 @ExperimentalMaterial3Api
 @Composable
-fun InputRowString(title: String, textFieldText: String, dataField: String, updateDataField: (String) -> Unit) {
+fun InputRowString(title: String, textFieldText: String, dataField: String, updateDataField: (String) -> Unit, fillMaxHeight: Boolean = false) {
+    var mod: Modifier = Modifier
+
+    if (fillMaxHeight) {
+        //mod = mod.fillMaxHeight()
+    }
+    
     Row (Modifier.padding(2.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Text(
             title,
@@ -36,7 +43,7 @@ fun InputRowString(title: String, textFieldText: String, dataField: String, upda
             label = { Text(textFieldText) },
             textStyle = TextStyle(textAlign = TextAlign.Justify),
             shape = RectangleShape,
-            modifier = Modifier.padding(start = 10.dp).width(280.dp)
+            modifier = mod.padding(start = 10.dp).width(280.dp)
         )
     }
 }
