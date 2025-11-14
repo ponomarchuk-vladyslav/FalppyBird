@@ -8,15 +8,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,8 +31,10 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.helpers.InputRowString
 import com.example.emptyactivity.sprites.SpriteFactory
@@ -35,14 +43,14 @@ import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizonta
 @ExperimentalMaterial3Api
 @Composable
 fun ContactScreen() {
-    //val nav = LocalNavController.current
+    val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
 
     val configuration = LocalConfiguration.current
 
-    var email by remember {mutableStateOf("")}
-    var phoneNumber by remember {mutableStateOf("")}
-    var message by remember {mutableStateOf("")}
+    var email by rememberSaveable {mutableStateOf("")}
+    var phoneNumber by rememberSaveable {mutableStateOf("")}
+    var message by rememberSaveable {mutableStateOf("")}
 
     Box(modifier = Modifier
         .fillMaxSize()
@@ -52,12 +60,24 @@ fun ContactScreen() {
         }
 
         Column(modifier = Modifier.padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                "Contact Us",
-                color = Color.White,
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Bold
-            )
+            Box {
+                IconButton(onClick = {
+                    nav.popBackStack()
+                }, modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
+                    Icon(
+                        Icons.Default.ArrowBack,
+                        contentDescription = "Back"
+                    )
+                }
+                Text(
+                    "Contact Us",
+                    color = Color.White,
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp),
+                    textAlign = TextAlign.Center
+                )
+            }
             when (configuration.orientation) {
                 Configuration.ORIENTATION_PORTRAIT -> {
                     Column(Modifier.padding(top = 20.dp, bottom = 20.dp).weight(0.5f)) {

@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,10 +40,10 @@ fun RegisterScreen() {
 
     val configuration = LocalConfiguration.current
 
-    var email by remember {mutableStateOf("")}
-    var username by remember {mutableStateOf("")}
-    var password by remember {mutableStateOf("")}
-    var repeatPassword by remember {mutableStateOf("")}
+    var email by rememberSaveable {mutableStateOf("")}
+    var username by rememberSaveable {mutableStateOf("")}
+    var password by rememberSaveable {mutableStateOf("")}
+    var repeatPassword by rememberSaveable {mutableStateOf("")}
 
     Box(modifier = Modifier
         .fillMaxSize()
