@@ -77,8 +77,8 @@ fun Router(modifier: Modifier = Modifier){
                 route = "${Routes.Leaderboard}?placement={placement}",
                 deepLinks = listOf(navDeepLink {uriPattern = "falppybird://leaderboard?placement={placement}"}),
                 arguments = listOf(navArgument("placement") {
-                    type = NavType.IntType
-                    defaultValue = 0
+                    type = NavType.StringType
+                    defaultValue = ""
                     nullable = false
                 })
             ) {

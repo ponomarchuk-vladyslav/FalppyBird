@@ -1,6 +1,7 @@
 package com.example.emptyactivity.screens
 
 import android.app.Activity
+import android.content.Intent
 import android.view.RoundedCorner
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -43,6 +44,7 @@ import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import kotlin.apply
 
 data class LeaderboardEntry(val rank: Int, val playerName: String, val score: Int)
 
@@ -77,7 +79,20 @@ fun LeaderboardScreen(placement: String? = null){
 
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        IconButton(onClick = {nav.popBackStack()}) {
+        IconButton(onClick = {
+            if (placement == null) {
+                val resultIntent = activity.intent
+
+                resultIntent.putExtra("leaderboardResult", "---")
+
+                localContext.setResult(Activity.RESULT_OK, resultIntent)
+
+                localContext.finish()
+            }
+            else {
+                nav.popBackStack()
+            }
+        }) {
             Icon(imageVector = Icons.Filled.ArrowBack,
                 contentDescription = "Back",
                 tint = Color.White,
@@ -86,6 +101,22 @@ fun LeaderboardScreen(placement: String? = null){
 
         Text(text = "Leaderboard", fontSize = 46.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center)
         Spacer(modifier = Modifier.height(16.dp))
+
+        if (placement != null) {
+            Button(
+                onClick = {
+                    val resultIntent = Intent().apply {
+                        putExtra("leaderboardResult", leaderboardData[placement.toInt()].score.toString())
+                    }
+
+                    activity.setResult(Activity.RESULT_OK, resultIntent)
+
+                    activity.finish()
+                }
+            ) {
+                Text("Get Placement #${placement} highscore")
+            }
+        }
         
         Card(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFD700)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
@@ -118,22 +149,6 @@ fun LeaderboardScreen(placement: String? = null){
                         LeaderboardItem(entry = entry)
                     }
                 }
-            }
-        }
-
-        if (placement != null) {
-            Button(
-                onClick = {
-                    val resultIntent = activity.intent
-
-                    resultIntent.putExtra("leaderboardResult", leaderboardData[placement.toInt()].score)
-
-                    localContext.setResult(Activity.RESULT_OK, resultIntent)
-
-                    localContext.finish()
-                }
-            ) {
-                Text("Get Placement #${placement}")
             }
         }
     }
