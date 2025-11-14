@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1036216143177",
+    "project_id": "falpybird",
+    "storage_bucket": "falpybird.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1036216143177:android:82eac01c6c8bdd8d01de98",
+        "android_client_info": {
+          "package_name": "com.example.emptyactivity"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBqjG__XPwqI7jCC14IGh0RB8-3zdQuqpk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

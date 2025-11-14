@@ -1,0 +1,49 @@
+package com.example.emptyactivity.viewModels
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.emptyactivity.data.User
+import com.example.emptyactivity.interfaces.AuthRepository
+import com.example.emptyactivity.sealedClasses.ResultAuth
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
+
+    private val _signUpResult = MutableStateFlow<ResultAuth<Boolean>?>(ResultAuth.Inactive)
+    val signUpResult: StateFlow<ResultAuth<Boolean>?> = _signUpResult
+
+    fun currentUser(): StateFlow<User?> {
+        return authRepository.currentUser()
+    }
+
+    fun signUp(email: String, password: String, confirmPassword: String) {
+        _signUpResult.value = ResultAuth
+        
+        viewModelScope.launch(Dispatchers.IO) {
+            authRepository.signUp(email, password, confirmPassword)
+        }
+    }
+
+    fun signIn(email: String, password: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            authRepository.signIn(email, password)
+        }
+    }
+
+    fun signOut() {
+        authRepository.signOut()
+    }
+
+    fun delete() {
+        viewModelScope.launch(Dispatchers.IO) {
+            authRepository.delete()
+        }
+    }
+
+    fun setUsername(username: String) {
+        authRepository.setUsername(username)
+    }
+}

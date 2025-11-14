@@ -1,0 +1,64 @@
+package com.example.emptyactivity.viewModels
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.emptyactivity.data.User
+import com.example.emptyactivity.interfaces.AuthRepository
+import com.example.emptyactivity.sealedClasses.ResultAuth
+import com.google.firebase.auth.FirebaseAuthException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
+
+    private val _signUpResult = MutableStateFlow<ResultAuth<Boolean>?>(ResultAuth.Inactive)
+    val signUpResult: StateFlow<ResultAuth<Boolean>?> = _signUpResult
+
+    private val _signInResult = MutableStateFlow<ResultAuth<Boolean>?>(ResultAuth.Inactive)
+    val signInResult: StateFlow<ResultAuth<Boolean>?> = _signInResult
+
+    private val _signOutResult = MutableStateFlow<ResultAuth<Boolean>?>(ResultAuth.Inactive)
+    val signOutResult: StateFlow<ResultAuth<Boolean>?> = _signInResult
+
+    fun currentUser(): StateFlow<User?> {
+        return authRepository.currentUser()
+    }
+
+    fun signUp(email: String, password: String, confirmPassword: String) {
+        _signUpResult.value = ResultAuth.InProgress
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val success = authRepository.signUp(email, password, confirmPassword)
+
+                _signUpResult.value = ResultAuth.Success(success)
+            } catch (e: FirebaseAuthException) {
+                _signUpResult.value = ResultAuth.Failure(e)
+            } finally {
+
+            }
+        }
+    }
+
+    fun signIn(email: String, password: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            authRepository.signIn(email, password)
+        }
+    }
+
+    fun signOut() {
+        authRepository.signOut()
+    }
+
+    fun delete() {
+        viewModelScope.launch(Dispatchers.IO) {
+            authRepository.delete()
+        }
+    }
+
+    fun setUsername(username: String) {
+        authRepository.setUsername(username)
+    }
+}

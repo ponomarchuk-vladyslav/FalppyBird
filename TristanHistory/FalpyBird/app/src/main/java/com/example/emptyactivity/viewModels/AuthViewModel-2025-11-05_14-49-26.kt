@@ -1,0 +1,93 @@
+package com.example.emptyactivity.viewModels
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.emptyactivity.data.User
+import com.example.emptyactivity.interfaces.AuthRepository
+import com.example.emptyactivity.sealedClasses.ResultAuth
+import com.google.firebase.auth.FirebaseAuthException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
+
+    private val _signUpResult = MutableStateFlow<ResultAuth<Boolean>?>(ResultAuth.Inactive)
+    val signUpResult: StateFlow<ResultAuth<Boolean>?> = _signUpResult
+
+    private val _signInResult = MutableStateFlow<ResultAuth<Boolean>?>(ResultAuth.Inactive)
+    val signInResult: StateFlow<ResultAuth<Boolean>?> = _signInResult
+
+    private val _signOutResult = MutableStateFlow<ResultAuth<Boolean>?>(ResultAuth.Inactive)
+    val signOutResult: StateFlow<ResultAuth<Boolean>?> = _signOutResult
+
+    private val _deleteAccountResult = MutableStateFlow<ResultAuth<Boolean>?>(ResultAuth.Inactive)
+    val deleteAccountResult: StateFlow<ResultAuth<Boolean>?> = _deleteAccountResult
+
+    fun currentUser(): StateFlow<User?> {
+        return authRepository.currentUser()
+    }
+
+    fun signUp(email: String, password: String, confirmPassword: String) {
+        _signUpResult.value = ResultAuth.InProgress
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val success = authRepository.signUp(email, password, confirmPassword)
+
+                _signUpResult.value = ResultAuth.Success(success)
+
+            } catch (e: FirebaseAuthException) {
+                _signUpResult.value = ResultAuth.Failure(e)
+
+            } finally {
+                _signInResult.value = ResultAuth.Inactive
+                _signOutResult.value = ResultAuth.Inactive
+                _deleteAccountResult.value = ResultAuth.Inactive
+            }
+        }
+    }
+
+    fun signIn(email: String, password: String) {
+        _signInResult.value = ResultAuth.InProgress
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val success = authRepository.signIn(email, password)
+
+                _signInResult.value = ResultAuth.Success(success)
+
+            } catch(e: FirebaseAuthException) {
+                _signInResult.value = ResultAuth.Failure(e)
+
+            } finally {
+                _signUpResult.value = ResultAuth.Inactive
+                _signOutResult.value = ResultAuth.Inactive
+                _deleteAccountResult.value = ResultAuth.Inactive
+            }
+        }
+    }
+
+    fun signOut() {
+        _signOutResult.value = ResultAuth.InProgress
+
+        try {
+            authRepository.signOut()
+
+            _signOutResult.value = ResultAuth.
+        } catch(e: FirebaseAuthException) {
+
+        }
+    }
+
+    fun delete() {
+        viewModelScope.launch(Dispatchers.IO) {
+            authRepository.delete()
+        }
+    }
+
+    fun setUsername(username: String) {
+        authRepository.setUsername(username)
+    }
+}
