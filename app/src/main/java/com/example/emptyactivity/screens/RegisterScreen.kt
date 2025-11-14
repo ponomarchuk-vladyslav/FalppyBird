@@ -29,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,7 +96,7 @@ fun RegisterScreen(
                 snackbarHostState.showSnackbar(
                     "Sign-up Unsuccessful. " +
                         if (it is ResultAuth.Failure)
-                            "${it.exception}"
+                            "${it.exception.message}"
                         else
                             // If the result what successful, but there is no data,
                             // there is no way to know what the error was,

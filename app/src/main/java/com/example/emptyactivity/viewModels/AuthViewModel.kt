@@ -35,16 +35,26 @@ class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                // Make sure all fields are filled
+                if (email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
+                    throw FirebaseAuthException(
+                        "CUSTOM_ERROR_EMPTY_FIELDS",
+                        "All fields must have a value."
+                    )
+                }
+
                 // Make sure the password is least 6 characters long
                 if (password.length < minPasswordLength) {
-                    throw Exception(
-                        "Password must be at least $minPasswordLength characters long."
+                    throw FirebaseAuthException(
+                         "CUSTOM_ERROR_PASSWORD_LENGTH",
+                         "Password must be at least $minPasswordLength characters long."
                     )
                 }
 
                 // Make sure the repeat password is the same as the password
                 if (password != confirmPassword) {
-                    throw Exception(
+                    throw FirebaseAuthException(
+                        "CUSTOM_ERROR_NOT_SAME_PASSWORD",
                         "Repeat password must be the same as the password."
                     )
                 }
