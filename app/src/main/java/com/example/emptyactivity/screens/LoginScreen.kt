@@ -103,7 +103,7 @@ fun LoginScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModel
                         putExtra("loginResult", "Login Successful for $prefilledUsername!")
                     }
                     activity.setResult(Activity.RESULT_OK, resultIntent)
-                    activity.finish()
+                    // activity.finish()
                 } else {
                     nav.navigate(Routes.Main)
                 }
