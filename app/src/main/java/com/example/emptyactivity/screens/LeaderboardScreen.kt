@@ -1,5 +1,6 @@
 package com.example.emptyactivity.screens
 
+import android.app.Activity
 import android.view.RoundedCorner
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -19,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -30,11 +32,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.ComponentActivity
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.helpers.Sprites
@@ -43,9 +47,13 @@ import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizonta
 data class LeaderboardEntry(val rank: Int, val playerName: String, val score: Int)
 
 @Composable
-fun LeaderboardScreen(){
+fun LeaderboardScreen(placement: String? = null){
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+
+    val localContext = LocalContext.current
+
+    val activity = localContext as ComponentActivity
 
     val leaderboardData = remember {
         listOf(
@@ -110,6 +118,22 @@ fun LeaderboardScreen(){
                         LeaderboardItem(entry = entry)
                     }
                 }
+            }
+        }
+
+        if (placement != null) {
+            Button(
+                onClick = {
+                    val resultIntent = activity.intent
+
+                    resultIntent.putExtra("leaderboardResult", leaderboardData[placement.toInt()].score)
+
+                    localContext.setResult(Activity.RESULT_OK, resultIntent)
+
+                    localContext.finish()
+                }
+            ) {
+                Text("Get Placement #${placement}")
             }
         }
     }

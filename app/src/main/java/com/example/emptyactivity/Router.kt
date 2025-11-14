@@ -73,7 +73,19 @@ fun Router(modifier: Modifier = Modifier){
             }
             composable(Routes.Game) { GameScreen() }
             composable(Routes.GameOver) { GameOverScreen() }
-            composable(Routes.Leaderboard) { LeaderboardScreen() }
+            composable(
+                route = "${Routes.Leaderboard}?placement={placement}",
+                deepLinks = listOf(navDeepLink {uriPattern = "falppybird://leaderboard?placement={placement}"}),
+                arguments = listOf(navArgument("placement") {
+                    type = NavType.IntType
+                    defaultValue = 0
+                    nullable = false
+                })
+            ) {
+                backStackEntry -> LeaderboardScreen(
+                backStackEntry.arguments?.getString("placement")
+                )
+            }
             composable(Routes.Library) { LibraryScreen() }
             composable(Routes.Contact) { ContactScreen() }
         }
