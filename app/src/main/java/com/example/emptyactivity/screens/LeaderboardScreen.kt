@@ -1,5 +1,8 @@
 package com.example.emptyactivity.screens
 
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
 import android.view.RoundedCorner
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -19,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -30,22 +34,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.ComponentActivity
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import kotlin.apply
 
 data class LeaderboardEntry(val rank: Int, val playerName: String, val score: Int)
 
+@SuppressLint("RestrictedApi")
 @Composable
-fun LeaderboardScreen(){
+fun LeaderboardScreen(placement: String? = null){
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+
+    val localContext = LocalContext.current
+
+    val activity = localContext as ComponentActivity
 
     val leaderboardData = remember {
         listOf(
@@ -69,7 +81,20 @@ fun LeaderboardScreen(){
 
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        IconButton(onClick = {nav.popBackStack()}) {
+        IconButton(onClick = {
+            if (placement == null) {
+                val resultIntent = activity.intent
+
+                resultIntent.putExtra("leaderboardResult", "---")
+
+                localContext.setResult(Activity.RESULT_OK, resultIntent)
+
+                localContext.finish()
+            }
+            else {
+                nav.popBackStack()
+            }
+        }) {
             Icon(imageVector = Icons.Filled.ArrowBack,
                 contentDescription = "Back",
                 tint = Color.White,
@@ -78,6 +103,22 @@ fun LeaderboardScreen(){
 
         Text(text = "Leaderboard", fontSize = 46.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center)
         Spacer(modifier = Modifier.height(16.dp))
+
+        if (placement != null) {
+            Button(
+                onClick = {
+                    val resultIntent = Intent().apply {
+                        putExtra("leaderboardResult", leaderboardData[placement.toInt() - 1].score.toString())
+                    }
+
+                    activity.setResult(Activity.RESULT_OK, resultIntent)
+
+                    activity.finish()
+                }
+            ) {
+                Text("Get Placement #${placement} highscore")
+            }
+        }
         
         Card(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFD700)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
