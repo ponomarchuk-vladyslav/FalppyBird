@@ -1,5 +1,6 @@
 package com.example.emptyactivity.screens
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.view.RoundedCorner
@@ -48,6 +49,7 @@ import kotlin.apply
 
 data class LeaderboardEntry(val rank: Int, val playerName: String, val score: Int)
 
+@SuppressLint("RestrictedApi")
 @Composable
 fun LeaderboardScreen(placement: String? = null){
     val nav = LocalNavController.current
