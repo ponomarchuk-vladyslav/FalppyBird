@@ -32,6 +32,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,8 +66,8 @@ fun LoginScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModel
     val localContext = LocalContext.current
     val activity = localContext as? ComponentActivity
 
-    var email by remember {mutableStateOf(prefilledUsername ?: "")}
-    var password by remember {mutableStateOf(prefilledPassword ?: "")}
+    var email by rememberSaveable {mutableStateOf(prefilledUsername ?: "")}
+    var password by rememberSaveable {mutableStateOf(prefilledPassword ?: "")}
     
     val configuration = LocalConfiguration.current
 
