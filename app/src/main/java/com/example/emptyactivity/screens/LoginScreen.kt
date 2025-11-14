@@ -1,6 +1,9 @@
 package com.example.emptyactivity.screens
 
 import android.R.attr.duration
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
 import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -35,10 +38,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.ComponentActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
@@ -50,15 +55,18 @@ import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.viewModels.AuthViewModel
 
+@SuppressLint("RestrictedApi")
 @ExperimentalMaterial3Api
 @Composable
-fun LoginScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())) {
+fun LoginScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory()), prefilledUsername: String? = null, prefilledPassword: String? = null) {
     //val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     val nav = LocalNavController.current
+    val localContext = LocalContext.current
+    val activity = localContext as? ComponentActivity
 
-    var email by remember {mutableStateOf("")}
-    var password by remember {mutableStateOf("")}
+    var email by remember {mutableStateOf(prefilledUsername ?: "")}
+    var password by remember {mutableStateOf(prefilledPassword ?: "")}
     
     val configuration = LocalConfiguration.current
 
@@ -67,6 +75,11 @@ fun LoginScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModel
     val signInResult by authViewModel.signInResult.collectAsState(ResultAuth.Inactive)
     val snackbarHostState = remember { SnackbarHostState() }
 
+    LaunchedEffect(prefilledUsername, prefilledPassword) {
+        if(prefilledUsername?.isNotBlank() == true && prefilledPassword?.isNotBlank() == true){
+            authViewModel.signIn(prefilledUsername, prefilledPassword)
+        }
+    }
     LaunchedEffect(signInResult) {
         signInResult?.let {
             if (it is ResultAuth.Inactive) {
@@ -85,16 +98,34 @@ fun LoginScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModel
                     duration = SnackbarDuration.Short
                 )
 
-                nav.navigate(Routes.Main)
+                if(prefilledUsername?.isNotBlank() == true && activity != null){
+                    val resultIntent = Intent().apply {
+                        putExtra("loginResult", "Login Successful for $prefilledUsername!")
+                    }
+                    activity.setResult(Activity.RESULT_OK, resultIntent)
+                    activity.finish()
+                } else {
+                    nav.navigate(Routes.Main)
+                }
             } else if (it is ResultAuth.Failure || it is ResultAuth.Success) {
+                val errorMessage = "Sign-in Unsuccessful. " +
+                        "Incorrect password or account does not exist."
                 snackbarHostState.showSnackbar(
                     // If the result what successful, but there is no data,
                     // there is no way to know what the error was,
                     // so for now it will be a string with all the potential errors
                     // that the user had while signing up
-                    "Sign-in Unsuccessful. " +
-                        "Incorrect password or account does not exist."
+                    errorMessage
                 )
+
+                if (prefilledUsername?.isNotBlank() == true && activity != null) {
+                    val resultIntent = Intent().apply {
+                        putExtra("loginResult", "Login Failed: $errorMessage")
+                    }
+
+                    activity.setResult(Activity.RESULT_OK, resultIntent)
+                    activity.finish()
+                }
             }
         }
     }

@@ -5,9 +5,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
 import com.example.emptyactivity.screens.AboutUsScreen
 import com.example.emptyactivity.screens.GambleScreen
 import com.example.emptyactivity.screens.GameOverScreen
@@ -44,10 +47,29 @@ fun Router(modifier: Modifier = Modifier){
             composable(Routes.Gamble) { GambleScreen() }
             composable(Routes.AboutUs) { AboutUsScreen() }
             composable(Routes.Register) { RegisterScreen() }
-            composable(Routes.Login) { LoginScreen() }
+//            composable(Routes.Login) { LoginScreen() }
+            composable (
+                route = "${Routes.Login}?username={username}&password={password}",
+                deepLinks = listOf(navDeepLink { uriPattern = "falppybird://game?username={username}&password={password}" }),
+                arguments = listOf(navArgument("username"){
+                    type = NavType.StringType
+                    defaultValue = ""
+                    nullable = true
+                },
+                    navArgument("password"){
+                        type = NavType.StringType
+                        defaultValue = ""
+                        nullable = true
+                    })
+            ) {
+                    backStackEntry -> LoginScreen(
+                        prefilledUsername = backStackEntry.arguments?.getString("username"),
+                        prefilledPassword = backStackEntry.arguments?.getString("password")
+                    )
+            }
             composable(Routes.Game) { GameScreen() }
             composable(Routes.GameOver) { GameOverScreen() }
             composable(Routes.Leaderboard) { LeaderboardScreen() }
+            }
         }
     }
-}
