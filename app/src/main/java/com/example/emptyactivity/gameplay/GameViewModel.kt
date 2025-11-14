@@ -78,15 +78,19 @@ class GameViewModel: ViewModel() {
     }
 
     fun CheckBirdCollision() {
+        if (_isGameOver) return
         _pipes.forEach { pipe ->
             if (pipe.CheckIfCollides(_bird.hitbox)) {
+                _isGameOver = true
                 onGameOver?.invoke(_score)
             }
         }
     }
 
     fun CheckIfBirdOutOfBounds(screenHeight: Int) {
+        if (_isGameOver) return
         if (_bird.hitbox.y < 0 || _bird.hitbox.y + _bird.hitbox.height > screenHeight) {
+            _isGameOver = true
             onGameOver?.invoke(_score)
         }
     }
@@ -94,7 +98,9 @@ class GameViewModel: ViewModel() {
     fun resetGame(){
         _bird = Bird(Location(0f, 0f))
         _pipes.clear()
+        _isGameOver = false
         _pipes
+        _score = 0
     }
 
 }
