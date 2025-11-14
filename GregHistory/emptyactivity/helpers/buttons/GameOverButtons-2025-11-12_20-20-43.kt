@@ -1,0 +1,45 @@
+package com.example.emptyactivity.helpers.buttons
+
+import android.graphics.drawable.Icon
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import java.security.CryptoPrimitive
+
+@Composable
+fun GameOverButtons(onMenuClick: () -> Unit, onRetryClick: () -> Unit, modifier: Modifier = Modifier){
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        GameButton(
+            icon = "🏠",
+            label = "Go to menu",
+            onClick = onMenuClick
+        )
+
+        GameButton(
+            icon = "🔄",
+            label = "New Game",
+            isPrimary = true,
+            onClick = onRetryClick
+        )
+    }
+}
+
+
+@Composable
+private fun GameButton(icon: String, label: String, isPrimary: Boolean = false, onClick: () -> Unit){
+    var isPressed by remember { mutableStateOf(false) }
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable{
+        isPressed = true
+        onClick()
+    })
+}

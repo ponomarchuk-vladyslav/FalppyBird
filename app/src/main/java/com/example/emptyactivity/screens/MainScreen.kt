@@ -1,5 +1,6 @@
 package com.example.emptyactivity.screens
 
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -10,11 +11,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,23 +35,19 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.Routes
-import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.entities.Bird
 import com.example.emptyactivity.helpers.Location
 import com.example.emptyactivity.helpers.Sprites
+import com.example.emptyactivity.items.Coins
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import kotlinx.coroutines.delay
-import com.example.emptyactivity.viewModels.AuthViewModel
 
 @Composable
-fun MainScreen(
-    authViewModel: AuthViewModel = viewModel(factory= AuthViewModelFactory())
-) {
+fun MainScreen() {
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird) // to change into sprites class
 //
@@ -97,8 +97,6 @@ fun MainScreen(
 //        )
 //    }
 
-    val user = authViewModel.currentUser().collectAsState()
-
     Box(modifier = Modifier
         .fillMaxSize()
         .clickable{ nav.navigate(Routes.Game)}
@@ -122,10 +120,9 @@ fun MainScreen(
             Icon(Icons.Default.Settings, contentDescription = "Settings")
         }
 
-        Text(
-            text = (user.value?.email ?: "Not") + " Signed In",
-            modifier = Modifier.align(Alignment.TopStart).padding(16.dp)
-        )
+        Card(modifier = Modifier.align(Alignment.TopStart).padding(16.dp)){
+            Coins(amount = 12555, animate = true)
+        }
 
         Box(modifier = Modifier
             .align(Alignment.CenterStart)
@@ -145,5 +142,15 @@ fun MainScreen(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.align(Alignment.Center)
         )
+
+        Box(
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp).size(64.dp).clickable(indication = null, interactionSource = remember { MutableInteractionSource() }
+            ) { nav.navigate(Routes.Leaderboard) }) {
+            Text(
+                text = "🏆",
+                fontSize = 48.sp,
+                modifier = Modifier.align(Alignment.Center)
+            )
+        }
     }
 }

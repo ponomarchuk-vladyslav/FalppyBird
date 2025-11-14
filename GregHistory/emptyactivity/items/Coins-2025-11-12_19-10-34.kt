@@ -1,0 +1,39 @@
+package com.example.emptyactivity.items
+
+import android.R.attr.value
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@Composable
+fun Coins(amount: Int, label: String? = null, showPlugSign: Boolean = false, animate: Boolean = false, fontSize: TextUnit = 24.sp, modifier: Modifier = Modifier){
+    val displayAmount by if (animate){
+        animateIntAsState(targetValue = value, animationSpec = tween(durationMillis = 800), label = "coins_aniamtion")
+    } else {
+        remember { mutableStateOf(amount) }
+    }
+
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically){
+        Text(text = "", fontSize = fontSize * 1.3f, modifier = Modifier.padding(end = 8.dp))
+    }
+
+    Text(text = buildString {
+        if (showPlugSign && displayAmount > 0) append("+")
+        append(displayAmount)
+    }, fontSize = fontSize, fontWeight = FontWeight.Bold, color = 0xFFFB000)
+}
+
+@Composable
+fun CompactCoinsDisplay(amount: Int, modifier: Modifier)
