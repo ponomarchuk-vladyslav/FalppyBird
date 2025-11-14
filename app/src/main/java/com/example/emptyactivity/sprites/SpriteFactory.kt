@@ -1,9 +1,13 @@
 package com.example.emptyactivity.sprites
 
 import android.R.attr.x
+import android.R.attr.y
 import android.icu.number.Scale
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.roundToInt
@@ -24,9 +28,9 @@ object SpriteFactory {
     val BG_DAY = Sprite(IntOffset(DAY_X + 1, 1), IntSize(BG_W - 2, BG_H - 2))
     val BG_NIGHT = Sprite(IntOffset(NIGHT_X + 1,1), IntSize(BG_W - 2,BG_H - 2))
 
-    val FLAPPYBIRD = Sprite(IntOffset(110,380), IntSize(25, 24))
-    val FLAPPYBIRD2 = Sprite(IntOffset(110,405), IntSize(25, 24))
-    val FLAPPYBIRD3 = Sprite(IntOffset(110,425), IntSize(25, 24))
+    val FLAPPYBIRD = Sprite(IntOffset(110,380), IntSize(25, 13))
+    val FLAPPYBIRD2 = Sprite(IntOffset(110,405), IntSize(25, 13))
+    val FLAPPYBIRD3 = Sprite(IntOffset(110,425), IntSize(25, 13))
 
     val PIPE_GREEN_TOP = Sprite(IntOffset(56, 323), IntSize(26, 160))
     val PIPE_GREEN_BOTTOM = Sprite(IntOffset(84, 323), IntSize(26, 160))
@@ -57,6 +61,12 @@ object SpriteFactory {
             drawY = 0
         }
         return RenderInfo(sourceOffset = sprite.offset, sourceSize = sprite.size, drawOffset = IntOffset(drawX, drawY), drawSize = IntSize(drawWidth, drawHeight))
+    }
+
+    fun getPainterForSprite(spriteSheet: ImageBitmap, sprite: Sprite): Painter {
+        return BitmapPainter(image = spriteSheet,
+            srcOffset = sprite.offset,
+            srcSize = sprite.size)
     }
 
     fun DrawScope.renderBackgroundFill(spriteSheet: ImageBitmap, sprite: Sprite){
