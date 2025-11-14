@@ -1,5 +1,6 @@
 package com.example.emptyactivity.screens
 
+import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -36,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +60,7 @@ import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizonta
 fun LibraryScreen() {
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+    val configuration = LocalConfiguration.current
 
     val skinsList: List<Pair<Painter, SkinStatus>> = listOf(
         Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.LOCKED),
@@ -69,6 +72,14 @@ fun LibraryScreen() {
         Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.UNLOCKED),
         Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.SELECTED),
     )
+
+    var columns = GridCells.Fixed(4)
+
+    when (configuration.orientation) {
+        Configuration.ORIENTATION_LANDSCAPE -> {
+            columns = GridCells.Fixed(6)
+        }
+    }
 
     Box (modifier = Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()){
@@ -94,7 +105,7 @@ fun LibraryScreen() {
                     textAlign = TextAlign.Center
                 )
             }
-            LazyVerticalGrid(GridCells.Fixed(4),
+            LazyVerticalGrid(columns,
                 modifier = Modifier.fillMaxSize()) {
                 items(skinsList) { item ->
                     LibraryGridCell(item.first, item.second)

@@ -36,7 +36,7 @@ fun Router(modifier: Modifier = Modifier){
     val nav = rememberNavController()
 
     CompositionLocalProvider(LocalNavController provides nav) {
-        NavHost(navController = nav, startDestination = Routes.Library, modifier = modifier.fillMaxSize()){
+        NavHost(navController = nav, startDestination = Routes.Login, modifier = modifier.fillMaxSize()){
             composable(Routes.Main){MainScreen()}
             composable(Routes.Settings){ SettingsScreen() }
             composable(Routes.Gamble) { GambleScreen() }
