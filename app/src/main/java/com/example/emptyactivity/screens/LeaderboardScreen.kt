@@ -106,7 +106,7 @@ fun LeaderboardScreen(placement: String? = null){
             Button(
                 onClick = {
                     val resultIntent = Intent().apply {
-                        putExtra("leaderboardResult", leaderboardData[placement.toInt()].score.toString())
+                        putExtra("leaderboardResult", leaderboardData[placement.toInt() - 1].score.toString())
                     }
 
                     activity.setResult(Activity.RESULT_OK, resultIntent)
