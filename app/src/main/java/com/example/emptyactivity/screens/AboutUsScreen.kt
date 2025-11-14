@@ -28,6 +28,9 @@ import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.Routes
 
+data class TeamMember(val name: String, val role: String, val emoji: String)
+data class Achievement(val title: String, val description: String, val icon: String)
+
 @Composable
 fun AboutUsScreen() {
     val nav = LocalNavController.current
