@@ -4,11 +4,15 @@ import androidx.compose.animation.core.animate
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import com.example.emptyactivity.R
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
@@ -127,7 +131,8 @@ fun MainScreen() {
         Box(modifier = Modifier
             .align(Alignment.CenterStart)
             .padding(start = 10.dp)
-            .size(80.dp)){
+            .width(80.dp)
+            .height(40.dp)){
             //AnimateBird() // Method to animate the bird for like main screen
             Canvas(Modifier.fillMaxSize()){
                 val flappyBird = SpriteFactory.FLAPPYBIRD
@@ -143,14 +148,35 @@ fun MainScreen() {
             modifier = Modifier.align(Alignment.Center)
         )
 
-        Box(
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp).size(64.dp).clickable(indication = null, interactionSource = remember { MutableInteractionSource() }
-            ) { nav.navigate(Routes.Leaderboard) }) {
-            Text(
-                text = "🏆",
-                fontSize = 48.sp,
-                modifier = Modifier.align(Alignment.Center)
-            )
+        Row (horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)) {
+            Box(
+                modifier = Modifier.size(64.dp).clickable(indication = null, interactionSource = remember { MutableInteractionSource() }
+                ) { nav.navigate(Routes.Leaderboard) }) {
+                Text(
+                    text = "🏆",
+                    fontSize = 48.sp,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+
+            Box(
+                modifier = Modifier.size(64.dp).clickable(indication = null, interactionSource = remember { MutableInteractionSource() }
+                ) { nav.navigate(Routes.Library) }) {
+                Text(
+                    text = "\uD83D\uDCD6",
+                    fontSize = 48.sp,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+            Box(
+                modifier = Modifier.size(64.dp).clickable(indication = null, interactionSource = remember { MutableInteractionSource() }
+                ) { nav.navigate(Routes.Contact) }) {
+                Text(
+                    text = "☎\uFE0F",
+                    fontSize = 48.sp,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
         }
     }
 }
