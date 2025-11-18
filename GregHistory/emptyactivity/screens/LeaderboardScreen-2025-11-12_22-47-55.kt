@@ -1,0 +1,39 @@
+package com.example.emptyactivity.screens
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
+import androidx.navigation.NavController
+import com.example.emptyactivity.LocalNavController
+import com.example.emptyactivity.R
+
+data class LeaderboardEntry(val rank: Int, val playerName: String, val score: Int)
+
+@Composable
+fun LeaderboardScreen(){
+    val nav = LocalNavController.current
+    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+
+    val leaderboardDate = remember {
+        listOf(
+            LeaderboardEntry(1, "Ian", 1920),
+            LeaderboardEntry(2, "Vik", 1819),
+            LeaderboardEntry(3, "Talib", 1492),
+            LeaderboardEntry(4, "Taylor", 1491),
+            LeaderboardEntry(5, "SemiPro", 1322),
+            LeaderboardEntry(6, "SoCool", 956),
+            LeaderboardEntry(7, "Aref", 762),
+            LeaderboardEntry(8, "Mia", 632),
+            LeaderboardEntry(9, "Jhin", 444),
+            LeaderboardEntry(10, "NoobGamer", 20),
+        )
+    }
+
+    Box(modifier = Modifier.fillMaxSize()){
+        
+    }
+}

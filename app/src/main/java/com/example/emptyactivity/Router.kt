@@ -5,14 +5,19 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
 import com.example.emptyactivity.screens.AboutUsScreen
 import com.example.emptyactivity.screens.ContactScreen
 import com.example.emptyactivity.screens.GambleScreen
+import com.example.emptyactivity.screens.GameOverScreen
 import com.example.emptyactivity.screens.LoginScreen
 import com.example.emptyactivity.screens.GameScreen
+import com.example.emptyactivity.screens.LeaderboardScreen
 import com.example.emptyactivity.screens.LibraryScreen
 import com.example.emptyactivity.screens.MainScreen
 import com.example.emptyactivity.screens.RegisterScreen
@@ -28,6 +33,8 @@ object Routes {
     const val Game = "GameScreenRoute"
     const val Register = "RegisterScreenRoute"
     const val Login = "LoginScreenRoute"
+    const val GameOver = "GameOverScreenRoute"
+    const val Leaderboard = "LeaderboardScreen"
     const val Library = "LibraryScreen"
     const val Contact = "ContactScreenRoute"
 }
@@ -44,8 +51,41 @@ fun Router(modifier: Modifier = Modifier){
             composable(Routes.Gamble) { GambleScreen() }
             composable(Routes.AboutUs) { AboutUsScreen() }
             composable(Routes.Register) { RegisterScreen() }
-            composable(Routes.Login) { LoginScreen() }
+//            composable(Routes.Login) { LoginScreen() }
+            composable (
+                route = "${Routes.Login}?username={username}&password={password}",
+                deepLinks = listOf(navDeepLink { uriPattern = "falppybird://game?username={username}&password={password}" }),
+                arguments = listOf(navArgument("username"){
+                    type = NavType.StringType
+                    defaultValue = ""
+                    nullable = true
+                },
+                    navArgument("password"){
+                        type = NavType.StringType
+                        defaultValue = ""
+                        nullable = true
+                    })
+            ) {
+                    backStackEntry -> LoginScreen(
+                        prefilledUsername = backStackEntry.arguments?.getString("username"),
+                        prefilledPassword = backStackEntry.arguments?.getString("password")
+                    )
+            }
             composable(Routes.Game) { GameScreen() }
+            composable(Routes.GameOver) { GameOverScreen() }
+            composable(
+                route = "${Routes.Leaderboard}?placement={placement}",
+                deepLinks = listOf(navDeepLink {uriPattern = "falppybird://leaderboard?placement={placement}"}),
+                arguments = listOf(navArgument("placement") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                    nullable = false
+                })
+            ) {
+                backStackEntry -> LeaderboardScreen(
+                backStackEntry.arguments?.getString("placement")
+                )
+            }
             composable(Routes.Library) { LibraryScreen() }
             composable(Routes.Contact) { ContactScreen() }
         }

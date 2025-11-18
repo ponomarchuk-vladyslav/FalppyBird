@@ -20,17 +20,22 @@ class GameViewModel: ViewModel() {
     private var _pipes: MutableList<Pipe> = mutableListOf()
     private var _bird: Bird = Bird(Location(0f, 0f))
 
-    var CurrentPipeSpawnDelay: Float = 4f
-    var CurrentPipeSpeed: Int = 250
+    var CurrentPipeSpawnDelay: Float = 2f
+    var CurrentPipeSpeed: Int = 300
     private var _pipeSpawnDelay: Float = 0f
-    
+
+    private var _isGameOver: Boolean = false
+    private var _score: Int = 0
+    var onGameOver: ((score: Int) -> Unit)? = null
+
     fun update(dt: Float, screenX: Int, screenY: Int) {
         if (_bird.location.x == 0f && _bird.location.y == 0f) {
             _bird = Bird(Location(200f, (screenY / 2).toFloat()), gravity = 150f, jumpVelocity = -250f)
+            _isGameOver = false
         } else {
             _bird.update(dt)
         }
-        
+
         _pipes.forEach { pipe ->
             pipe.SCALE = (screenY / 300).toInt()
             pipe.update(dt, screenWidth = screenX, screenHeight = screenY)
@@ -57,14 +62,14 @@ class GameViewModel: ViewModel() {
         var output = mutableListOf<DrawScope.() -> Unit>()
 
         output.add { renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT) }
-        _pipes.forEach { pipe -> 
+        _pipes.forEach { pipe ->
             output += pipe.render(spriteSheet)
         }
 
         _bird.render(spriteSheet).forEach { thing ->
             output += thing
         }
-        
+
         return output
     }
 
@@ -73,16 +78,29 @@ class GameViewModel: ViewModel() {
     }
 
     fun CheckBirdCollision() {
-        _pipes.forEach { pipe -> 
+        if (_isGameOver) return
+        _pipes.forEach { pipe ->
             if (pipe.CheckIfCollides(_bird.hitbox)) {
-                _bird = Bird(Location(0f, 0f))
+                _isGameOver = true
+                onGameOver?.invoke(_score)
             }
         }
     }
 
     fun CheckIfBirdOutOfBounds(screenHeight: Int) {
+        if (_isGameOver) return
         if (_bird.hitbox.y < 0 || _bird.hitbox.y + _bird.hitbox.height > screenHeight) {
-            _bird = Bird(Location(0f, 0f))
+            _isGameOver = true
+            onGameOver?.invoke(_score)
         }
     }
+
+    fun resetGame(){
+        _bird = Bird(Location(0f, 0f))
+        _pipes.clear()
+        _isGameOver = false
+        _pipes
+        _score = 0
+    }
+
 }

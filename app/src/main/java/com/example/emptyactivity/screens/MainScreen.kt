@@ -1,15 +1,24 @@
 package com.example.emptyactivity.screens
 
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import com.example.emptyactivity.R
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -39,6 +48,7 @@ import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.entities.Bird
 import com.example.emptyactivity.helpers.Location
 import com.example.emptyactivity.helpers.Sprites
+import com.example.emptyactivity.items.Coins
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import kotlinx.coroutines.delay
@@ -97,8 +107,6 @@ fun MainScreen(
 //        )
 //    }
 
-    val user = authViewModel.currentUser().collectAsState()
-
     Box(modifier = Modifier
         .fillMaxSize()
         .clickable{ nav.navigate(Routes.Game)}
@@ -122,15 +130,15 @@ fun MainScreen(
             Icon(Icons.Default.Settings, contentDescription = "Settings")
         }
 
-        Text(
-            text = (user.value?.username ?: "Not") + " Signed In",
-            modifier = Modifier.align(Alignment.TopStart).padding(16.dp)
-        )
+        Card(modifier = Modifier.align(Alignment.TopStart).padding(16.dp)){
+            Coins(amount = 12555, animate = true)
+        }
 
         Box(modifier = Modifier
             .align(Alignment.CenterStart)
             .padding(start = 10.dp)
-            .size(80.dp)){
+            .width(80.dp)
+            .height(40.dp)){
             //AnimateBird() // Method to animate the bird for like main screen
             Canvas(Modifier.fillMaxSize()){
                 val flappyBird = SpriteFactory.FLAPPYBIRD
@@ -145,5 +153,36 @@ fun MainScreen(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.align(Alignment.Center)
         )
+
+        Row (horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)) {
+            Box(
+                modifier = Modifier.size(64.dp).clickable(indication = null, interactionSource = remember { MutableInteractionSource() }
+                ) { nav.navigate(Routes.Leaderboard) }) {
+                Text(
+                    text = "🏆",
+                    fontSize = 48.sp,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+
+            Box(
+                modifier = Modifier.size(64.dp).clickable(indication = null, interactionSource = remember { MutableInteractionSource() }
+                ) { nav.navigate(Routes.Library) }) {
+                Text(
+                    text = "\uD83D\uDCD6",
+                    fontSize = 48.sp,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+            Box(
+                modifier = Modifier.size(64.dp).clickable(indication = null, interactionSource = remember { MutableInteractionSource() }
+                ) { nav.navigate(Routes.Contact) }) {
+                Text(
+                    text = "☎\uFE0F",
+                    fontSize = 48.sp,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+        }
     }
 }
