@@ -143,4 +143,8 @@ class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
 
         authRepository.setUsername(username)
     }
+
+    fun setUserAnonymous() {
+        authRepository.setUserAnonymous()
+    }
 }

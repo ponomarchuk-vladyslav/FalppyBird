@@ -108,6 +108,13 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
         }
     }
 
+    // Function to set a user as anonymous, which means that they will get an "Anonymous" default
+    // value for their username. This function is used when someone wants to play the game
+    // without logging in.
+    override fun setUserAnonymous() {
+        currentUserStateFlow.value = User()
+    }
+
     // Database interaction made with help from AI
     private fun loadOrCreateDatabaseUser() {
         // Get the user's ID from the realtime database
