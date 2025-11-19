@@ -2,8 +2,14 @@ package com.example.emptyactivity.repositories
 
 import com.example.emptyactivity.data.User
 import com.example.emptyactivity.interfaces.AuthRepository
+import com.google.firebase.Firebase
+import com.google.firebase.FirebaseException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.tasks.await
@@ -33,7 +39,7 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
         try {
             auth.createUserWithEmailAndPassword(email, password).await()
 
-
+            this.loadOrCreateDatabaseUser()
 
             return true
         } catch (e: Exception) {
@@ -45,6 +51,8 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
         try {
             auth.signInWithEmailAndPassword(email, password).await()
 
+            this.loadOrCreateDatabaseUser()
+
             return true
         }
         catch (e: Exception) {
@@ -53,19 +61,102 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
     }
 
     override fun signOut() {
+        // Reset the current user flow
+        currentUserStateFlow.value = User()
+        
         return auth.signOut()
     }
 
+    // Database interaction made with help from AI
     override suspend fun delete() {
+        // Get the user's id
+        val userId = auth.currentUser?.uid
+
+        if (userId != null) {
+            // delete the user from the database
+            FirebaseDatabase
+                .getInstance()
+                .getReference("users")
+                .child(userId)
+                .removeValue()
+                .await()
+        }
+
+        // Delete from the authenticator
+        auth.currentUser?.delete()?.await()
+
+        // Reset the current user flow
+        currentUserStateFlow.value = User()
+    }
+
+    // Database interaction made with help from AI
+    override fun setUsername(username: String) {
         if (auth.currentUser != null) {
-            auth.currentUser!!.delete()
+            // Get the current user's id
+            val userId = auth.currentUser?.uid ?: return
+
+            // Update the database with the new username
+            FirebaseDatabase
+                .getInstance()
+                .getReference("users")
+                .child(userId)
+                .child("username")
+                .setValue(username)
+
+            // Set the username for the current user flow
+            currentUserStateFlow.value = currentUserStateFlow.value?.copy(username = username)
         }
     }
 
-    override fun setUsername(username: String) {
-        if (auth.currentUser != null) {
-            auth.currentUser.toUser()!!.username = username
-        }
+    // Function to set a user as anonymous, which means that they will get an "Anonymous" default
+    // value for their username. This function is used when someone wants to play the game
+    // without logging in.
+    override fun setUserAnonymous() {
+        currentUserStateFlow.value = User()
+    }
+
+    // Database interaction made with help from AI
+    private fun loadOrCreateDatabaseUser() {
+        // Get the user's ID from the realtime database
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+
+        // Get a reference to the user using the ID
+        val userRef = FirebaseDatabase
+            .getInstance()
+            .getReference("users")
+            .child(userId!!)
+
+        // If the user has data in the database, load it, else, create a new entry in the database
+        userRef.addListenerForSingleValueEvent(object: ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                // If user has data
+                if (snapshot.exists()) {
+                    // Get the users data
+                    val userData = snapshot.getValue(User::class.java)
+
+                    // Make the current user flow have the users data
+                    currentUserStateFlow.value = userData
+
+                    // If the user does not exist
+                } else {
+                    // Create the new user
+                    val newUser = User(email = auth.currentUser?.email ?: "")
+
+                    // Add the new user to the database
+                    userRef.setValue(newUser).addOnCompleteListener { task ->
+                        // If it worked
+                        if (task.isSuccessful) {
+                            // Set the current user flow to the new user
+                            currentUserStateFlow.value = newUser
+                        }
+                    }
+                }
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                print(error.message)
+            }
+        })
     }
 }
 

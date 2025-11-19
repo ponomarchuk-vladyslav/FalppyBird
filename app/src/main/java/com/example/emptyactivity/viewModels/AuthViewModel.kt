@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.emptyactivity.data.User
 import com.example.emptyactivity.interfaces.AuthRepository
 import com.example.emptyactivity.sealedClasses.ResultAuth
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.database.FirebaseDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -134,6 +136,15 @@ class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
     }
 
     fun setUsername(username: String) {
+        // Do not set the username if it is an empty field
+        if (username.isEmpty()) {
+            return
+        }
+
         authRepository.setUsername(username)
+    }
+
+    fun setUserAnonymous() {
+        authRepository.setUserAnonymous()
     }
 }

@@ -15,4 +15,6 @@ interface AuthRepository {
     suspend fun delete()
 
     fun setUsername(username: String)
+
+    fun setUserAnonymous()
 }

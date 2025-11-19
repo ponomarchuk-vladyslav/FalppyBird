@@ -49,6 +49,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
+import com.example.emptyactivity.data.User
 import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.helpers.InputRowString
 import com.example.emptyactivity.sealedClasses.ResultAuth
@@ -184,6 +185,10 @@ fun LoginScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModel
                 }
             }
             Button(onClick = {
+                // If the user continues without an account, set the user flow to a new
+                // user, but do not save any data to the database
+                authViewModel.setUserAnonymous()
+
                 nav.navigate(Routes.Main)
             }) {
                 Text("Continue without account")
