@@ -1,13 +1,12 @@
 package com.example.emptyactivity.gameplay.viewmodels
 
-import android.icu.number.Scale
 import androidx.lifecycle.ViewModel
 
-class GameOverViewModel: ViewModel() {
+class GameScoreViewModel: ViewModel() {
     var currentScore: Int = 0
         private  set
 
-    var highScore: Int = 68
+    var highScore: Int = 0
         private set
 
     fun setCurrentScore(score: Int){

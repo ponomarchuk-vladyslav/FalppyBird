@@ -26,6 +26,9 @@ class GameViewModel: ViewModel() {
 
     private var _isGameOver: Boolean = false
     private var _score: Int = 0
+
+    val Score: Int
+        get() = _score
     var onGameOver: ((score: Int) -> Unit)? = null
 
     fun update(dt: Float, screenX: Int, screenY: Int) {
@@ -39,6 +42,11 @@ class GameViewModel: ViewModel() {
         _pipes.forEach { pipe ->
             pipe.SCALE = (screenY / 300).toInt()
             pipe.update(dt, screenWidth = screenX, screenHeight = screenY)
+
+            if(pipe.RightSideBorderX < _bird.location.x && !pipe.Passed) {
+                _score += 1
+                pipe.Passed = true
+            }
         }
 
         _pipes = _pipes.filter { pipe ->

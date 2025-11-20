@@ -25,6 +25,8 @@ class Pipe {
     private var _bottomHitbox: Hitbox = Hitbox(_location, 0f, 0f)
 
     var Remove: Boolean = false
+    var Passed: Boolean = false
+    var RightSideBorderX: Float = 0f
 
     // Scale up the pipes (sprites) by this much
     public var SCALE: Int = 9
@@ -74,7 +76,9 @@ class Pipe {
         val width = SpriteFactory.PIPE_GREEN_TOP.size.width * SCALE
         val height = SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE
 
-        // Updates the hitboxes
+        RightSideBorderX = _location.x + width
+
+                // Updates the hitboxes
         _topHitbox = Hitbox(topLocation, width.toFloat(), height.toFloat())
         _bottomHitbox = Hitbox(bottomLocation, width.toFloat(), height.toFloat())
 
