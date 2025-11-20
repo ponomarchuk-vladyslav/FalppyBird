@@ -1,23 +1,13 @@
 package com.example.emptyactivity.screens
 
-import android.graphics.Paint
-import android.widget.Space
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,14 +28,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
-import com.example.emptyactivity.gameplay.viewmodels.GameOverViewModel
+import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
 import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.helpers.buttons.GameOverButtons
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import kotlinx.coroutines.delay
 
 @Composable
-fun GameOverScreen(score: Int = 0, viewModel: GameOverViewModel = viewModel()){
+fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel()){
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     var showContent by remember { mutableStateOf(false) }

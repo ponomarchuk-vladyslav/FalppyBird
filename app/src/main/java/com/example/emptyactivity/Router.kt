@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -11,6 +12,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import com.example.emptyactivity.gameplay.GameViewModel
+import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
 import com.example.emptyactivity.screens.AboutUsScreen
 import com.example.emptyactivity.screens.ContactScreen
 import com.example.emptyactivity.screens.GambleScreen
@@ -43,6 +46,8 @@ object Routes {
 @Composable
 fun Router(modifier: Modifier = Modifier){
     val nav = rememberNavController()
+    val gameViewModel: GameViewModel = viewModel()
+    val gameScoreViewModel: GameScoreViewModel = viewModel()
 
     CompositionLocalProvider(LocalNavController provides nav) {
         NavHost(navController = nav, startDestination = Routes.Login, modifier = modifier.fillMaxSize()){
@@ -71,8 +76,13 @@ fun Router(modifier: Modifier = Modifier){
                         prefilledPassword = backStackEntry.arguments?.getString("password")
                     )
             }
-            composable(Routes.Game) { GameScreen() }
-            composable(Routes.GameOver) { GameOverScreen() }
+            composable(Routes.Game) { GameScreen(
+                gameViewModel = gameViewModel,
+                gameScoreViewModel = gameScoreViewModel
+            ) }
+            composable(Routes.GameOver) { GameOverScreen(
+                viewModel = gameScoreViewModel
+            ) }
             composable(
                 route = "${Routes.Leaderboard}?placement={placement}",
                 deepLinks = listOf(navDeepLink {uriPattern = "falppybird://leaderboard?placement={placement}"}),
