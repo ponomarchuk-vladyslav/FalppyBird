@@ -1,0 +1,106 @@
+package com.example.emptyactivity.screens
+
+import android.content.res.Configuration
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.emptyactivity.LocalNavController
+import com.example.emptyactivity.R
+import com.example.emptyactivity.Routes
+import com.example.emptyactivity.helpers.InputRowString
+import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+
+@ExperimentalMaterial3Api
+@Composable
+fun LoginScreen() {
+    //val nav = LocalNavController.current
+    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+    val nav = LocalNavController.current
+
+    var email by rememberSaveable {mutableStateOf("")}
+    var password by remember {mutableStateOf("")}
+    
+    val configuration = LocalConfiguration.current
+
+    var fieldsMod = Modifier.fillMaxWidth()
+    when (configuration.orientation) {
+        Configuration.ORIENTATION_LANDSCAPE -> {
+            fieldsMod = Modifier.fillMaxWidth(0.5f)
+        }
+    }
+    Box(modifier = Modifier
+        .fillMaxSize()
+    ){
+        Canvas(Modifier.fillMaxSize()){
+            renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT)
+        }
+
+        Column(modifier = Modifier.fillMaxWidth().padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                "Login",
+                color = Color.White,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Column(fieldsMod.padding(top = 20.dp, bottom = 20.dp)) {
+                InputRowString(
+                    "Email",
+                    "i.e. joe@bob.com",
+                    email,
+                    {
+                        email = it
+                    })
+                InputRowString(
+                    "Password",
+                    "Password",
+                    password,
+                    {
+                        password = it
+                    })
+            }
+            Row (horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = {
+                    // Check login and send user to main screen
+                    nav.navigate(Routes.Main)
+                }) {
+                    Text("Login")
+                }
+                Button(onClick = {
+                    // Send user to register screen
+                    nav.navigate(Routes.Register)
+                }) {
+                    Text("Register")
+                }
+            }
+            Button(onClick = {
+                nav.navigate(Routes.Main)
+            }) {
+                Text("Continue without account")
+            }
+        }
+    }
+}

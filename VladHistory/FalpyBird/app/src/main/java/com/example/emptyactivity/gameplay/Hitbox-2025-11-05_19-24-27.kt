@@ -1,0 +1,7 @@
+package com.example.emptyactivity.gameplay
+
+class Hitbox {
+    var x: Int = 0
+    var y: Int = 0
+    var width: I
+}

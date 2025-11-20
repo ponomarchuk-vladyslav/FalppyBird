@@ -1,0 +1,55 @@
+package com.example.emptyactivity.gameplay
+
+class Timer {
+    var tasks: MutableList<Task> = mutableListOf<Task>()
+    
+    constructor() {
+    }
+
+    fun update(dt: Float) {
+        removeFinishedTasks();
+        updateTasks();
+    }
+
+    fun A
+}
+
+class Task {
+    var Action: () -> Unit = {};
+    var Interval: Float = 0f;
+    var IntervalTimer: Float = 0f;
+    var TotalTime: Float = 0f;
+    var Duration: Float = 0f;
+    var Callback: () -> Unit = {}
+    var IsDone: Boolean = false;
+    
+    constructor(
+        action: () -> Unit,
+        interval: Float,
+        duration: Float,
+        callback: () -> Unit
+    ) {
+        Action = action;
+        Interval = interval;
+        Duration = duration
+        Callback = callback;
+        
+    }
+
+    fun update(dt: Float) {
+        IntervalTimer += dt;
+        TotalTime += dt;
+
+        if (Interval == 0f) {
+            Action(TotalTime);
+        } else if (IntervalTimer >= Interval) {
+            Action();
+            IntervalTimer = 0f;
+        }
+
+        if (Duration != 0f && TotalTime >= Duration) {
+            Callback();
+            IsDone = true;
+        }
+    }
+}

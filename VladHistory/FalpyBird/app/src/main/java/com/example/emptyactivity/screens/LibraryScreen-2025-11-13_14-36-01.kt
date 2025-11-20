@@ -1,0 +1,124 @@
+package com.example.emptyactivity.screens
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardDefaults.cardColors
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.emptyactivity.LocalNavController
+import com.example.emptyactivity.R
+import com.example.emptyactivity.helpers.DisplayGivenList
+import com.example.emptyactivity.helpers.rememberMutableStateListOf
+import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+
+@Composable
+fun LibraryScreen() {
+    val nav = LocalNavController.current
+    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+
+    val skinsList: List<Painter> = listOf(
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD),
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.PIPE_GREEN_TOP),
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD),
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD),
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD),
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD),
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD),
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD),
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD),
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD),
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD),
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD),
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD),
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD),
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD),
+        SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD),
+        
+    )
+
+    Box (modifier = Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()){
+            renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT)
+        }
+
+        Column (Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                "Library",
+                color = Color.White,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold
+            )
+            LazyVerticalGrid(GridCells.Fixed(4),
+                modifier = Modifier.fillMaxSize()) {
+                items(skinsList) { item ->
+                    LibraryGridCell(item)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun LibraryGridCell(image: Painter, status: ) {
+    Card(
+        Modifier
+            .aspectRatio(1f)
+            .fillMaxSize()
+            .padding(5.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White.copy(alpha = 0.3f)
+        )
+    ) {
+        Box (contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = image,
+                contentDescription = "",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize().padding(2.dp)
+            )
+        }
+    }
+}
+
+enum class SkinStatus(val displayName: String, val status: Int, val chance: Float) {
+    COMMON("Common", Color(0xFF808080), 0.60f),
+    RARE("Rare", Color(0xFF4169E1), 0.30f),
+    EPIC("Epic", Color(0xFF9370DB), 0.08f),
+    LEGENDARY("Legendary", Color(0xFFFFD700), 0.02f)
+}

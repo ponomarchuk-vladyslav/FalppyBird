@@ -1,0 +1,43 @@
+package com.example.emptyactivity.gameplay
+
+import android.R.attr.x
+import android.R.attr.y
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
+
+class Pipe {
+    private var _x: Int = 0
+    private var _y: Int = 0
+    private var _gap: Int = 0
+
+    private var _speed: Int = 0
+    private var _topHitbox: Hitbox = Hitbox(0, 0, 0, 0)
+    private var _bottomHitbox: Hitbox = Hitbox(0, 0, 0, 0)
+
+    constructor(x: Int, y: Int, gap: Int, speed: Int) {
+        _x = x;
+        _y = y;
+        _gap = gap;
+        _speed = speed;
+
+        _topHitbox = Hitbox
+    }
+
+    fun update(dt: Float) {
+        _x -= (_speed.toFloat() * dt).toInt()
+    }
+
+    fun render(spriteSheet: ImageBitmap): List<DrawScope.() -> Unit> {
+        val topY = (_y - (_gap / 2)) - (SpriteFactory.PIPE_GREEN_TOP.size.height * 9)
+        val bottomY = _y + (_gap / 2)
+
+        val x = _x - (SpriteFactory.PIPE_GREEN_TOP.size.width / 2)
+        
+        return listOf() {
+            renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_TOP, x, topY, 9)
+            renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_BOTTOM, x, bottomY, 9)
+        }
+    }
+}

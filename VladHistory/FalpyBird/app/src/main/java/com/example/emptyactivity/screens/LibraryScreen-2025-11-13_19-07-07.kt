@@ -1,0 +1,171 @@
+package com.example.emptyactivity.screens
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardDefaults.cardColors
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.emptyactivity.LocalNavController
+import com.example.emptyactivity.R
+import com.example.emptyactivity.helpers.DisplayGivenList
+import com.example.emptyactivity.helpers.rememberMutableStateListOf
+import com.example.emptyactivity.screens.EPIC
+import com.example.emptyactivity.screens.LEGENDARY
+import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+
+@Composable
+fun LibraryScreen() {
+    val nav = LocalNavController.current
+    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+    val configuration = LocalConfiguration.current
+
+    val skinsList: List<Pair<Painter, SkinStatus>> = listOf(
+        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.LOCKED),
+        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.LOCKED),
+        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.LOCKED),
+        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.LOCKED),
+        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.UNLOCKED),
+        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.UNLOCKED),
+        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.UNLOCKED),
+        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.SELECTED),
+    )
+
+    Box (modifier = Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()){
+            renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT)
+        }
+
+        Column (Modifier.fillMaxSize()) {
+            Box {
+                IconButton(onClick = {
+                    nav.popBackStack()
+                }, modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
+                    Icon(
+                        Icons.Default.ArrowBack,
+                        contentDescription = "Back"
+                    )
+                }
+                Text(
+                    "Library",
+                    color = Color.White,
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp),
+                    textAlign = TextAlign.Center
+                )
+            }
+            LazyVerticalGrid(GridCells.Fixed(4),
+                modifier = Modifier.fillMaxSize()) {
+                items(skinsList) { item ->
+                    LibraryGridCell(item.first, item.second)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun LibraryGridCell(image: Painter, status: SkinStatus = SkinStatus.LOCKED) {
+    var color: Color = Color.Transparent;
+    var mod1: Modifier = Modifier.alpha(0f);
+    var mod2: Modifier = Modifier.alpha(0f);
+
+    if (status == SkinStatus.LOCKED) {
+        color = Color.Black
+        mod1 = Modifier.alpha(0.8f)
+    } else if (status == SkinStatus.SELECTED) {
+        color = Color.White
+        mod2 = Modifier.alpha(0.8f)
+    }
+    
+    Card(
+        Modifier
+            .aspectRatio(1f)
+            .fillMaxSize()
+            .padding(5.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White.copy(alpha = 0.3f)
+        )
+    ) {
+        Box (contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = image,
+                contentDescription = "",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize().padding(2.dp)
+            )
+
+            Card(
+                Modifier
+                    .aspectRatio(1f)
+                    .fillMaxSize()
+                    .alpha(0.5f),
+                colors = CardDefaults.cardColors(
+                    containerColor = color
+                )) {}
+
+            Image(
+                imageVector = Icons.Default.Lock,
+                contentDescription = "",
+                contentScale = ContentScale.Fit,
+                modifier = mod1.fillMaxSize().padding(12.dp)
+            )
+
+            Image(
+                imageVector = Icons.Default.Check,
+                contentDescription = "",
+                contentScale = ContentScale.Fit,
+                modifier = mod2.fillMaxSize().padding(12.dp)
+            )
+        }
+    }
+    
+}
+
+enum class SkinStatus(val displayName: String, val status: Int) {
+    LOCKED("Locked", 0),
+    UNLOCKED("Unlocked", 1),
+    SELECTED("Selected", 1)
+}

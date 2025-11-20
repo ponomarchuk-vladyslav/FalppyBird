@@ -1,0 +1,24 @@
+package com.example.emptyactivity.gameplay
+
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
+
+class Pipe {
+    private var _x: Int = 0
+    private var _y: Int = 0
+    private var _gap: Int = 0
+
+    fun render(spriteSheet: ImageBitmap): List<DrawScope.() -> Unit> {
+        val topY = (_y - (_gap / 2)) - (SpriteFactory.PIPE_GREEN_TOP.size.height * 9)
+        val bottomY = _y + (_gap / 2)
+
+        val x = _x - (SpriteFactory.PIPE_GREEN_TOP.size.width / 2)
+        
+        return listOf() {
+            renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_TOP, x, topY, 9)
+            renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_BOTTOM, _x, bottomY, 9)
+        }
+    }
+}

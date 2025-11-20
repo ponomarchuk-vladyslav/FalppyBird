@@ -1,0 +1,103 @@
+package com.example.emptyactivity.gameplay
+
+import android.R.attr.x
+import android.R.attr.y
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import com.example.emptyactivity.helpers.Hitbox
+import com.example.emptyactivity.helpers.Location
+import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
+import kotlin.ranges.random
+
+// A pipe object. Effectively two pipes, one on top of another, with a gap between them, going from the right to left of the screen at a given speed.
+class Pipe {
+    private var _location: Location = Location(0f, 0f)
+    // How much is the middle point of the gap between the two pipes offset from the vertical middle of the screen.
+    private var _yOffset: Int = 0;
+    // The gap between the top and bottom pipe (they're part of this object anyways)
+    private var _gap: Int = 0
+
+    private var _speed: Int = 0
+    // The hitbox of the top pipe
+    private var _topHitbox: Hitbox = Hitbox(_location, 0f, 0f)
+    // The hitbox of the bottom pipe
+    private var _bottomHitbox: Hitbox = Hitbox(_location, 0f, 0f)
+
+    var Remove: Boolean = false
+
+    // Scale up the pipes (sprites) by this much
+    public var SCALE: Int = 9
+
+    // Constructor with the speed of the pipe and the screen height and width
+    constructor(speed: Int, screenWidth: Int, screenHeight: Int) {
+        // Largest and smallest values for the screen dimensions
+        val smallestDimension: Int = if (screenWidth > screenHeight) screenHeight else screenWidth;
+        val largestDimension: Int = if (screenWidth > screenHeight) screenWidth else screenHeight;
+
+        // Give the pipes a random offset from the vertical middle of the screen
+        _yOffset = (-200..200).random();
+        // Spawn the pipe at the edge of the landscape width, that way if the pipe is created in portrait mode and the screen is rotated, it won't end up being awkwardly moved.
+        // The y is the middle between the pipes, set it to the screen middle with the offset
+        _location.setPosition(largestDimension.toFloat(), ((screenHeight / 2) + _yOffset).toFloat());
+        
+        _gap = smallestDimension / 2;
+        _speed = speed;
+
+        // the y of the top pipe
+        val topLocation = Location
+        val topY = (_location.y - (_gap / 2)) - (SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE)
+        // the y of the bottom pipe
+        val bottomY = _location.y + (_gap / 2)
+        // the width and height of both pipes
+        val width = SpriteFactory.PIPE_GREEN_TOP.size.width * SCALE
+        val height = SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE
+
+        _topHitbox = Hitbox(_location, width.toFloat(), height.toFloat())
+        _bottomHitbox = Hitbox(_location, bottomY, width, height)
+    }
+
+    // Updates the pipe with the given delta time (fraction of a second per each frame) and screen dimensions
+    fun update(dt: Float, screenWidth: Int, screenHeight: Int) {
+        // Moves the pipes from right to left
+        _x -= (_speed.toFloat() * dt).toInt()
+
+        // Updates the y of the pipe using the screen height (in case the screen rotated)
+        _y = (screenHeight / 2) + _yOffset;
+
+        // Updates the y of the top and bottom pipe, along with dimensions
+        val topY = (_y - (_gap / 2)) - (SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE)
+        val bottomY = _y + (_gap / 2)
+        val width = SpriteFactory.PIPE_GREEN_TOP.size.width * SCALE
+        val height = SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE
+
+        // Updates the hitboxes
+        _topHitbox = Hitbox(_x, topY, width, height)
+        _bottomHitbox = Hitbox(_x, bottomY, width, height)
+
+        val largestDimension: Int = if (screenWidth > screenHeight) screenWidth else screenHeight;
+
+        // Checks if the pipes need to be removed.
+        CheckIfOffScreen(largestDimension, screenWidth)
+    }
+
+    fun render(spriteSheet: ImageBitmap): List<DrawScope.() -> Unit> {
+        val topY = (_y - (_gap / 2)) - (SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE)
+        val bottomY = _y + (_gap / 2)
+
+        val x = _x - (SpriteFactory.PIPE_GREEN_TOP.size.width / 2)
+        
+        return listOf() {
+            renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_TOP, x, topY, SCALE)
+            renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_BOTTOM, x, bottomY, SCALE)
+        }
+    }
+
+    // Check if the pipes are out of bounds (on the left side).
+    fun CheckIfOffScreen(largestDimension: Int, currentScreenWidth: Int) {
+
+        if (_topHitbox.x + _topHitbox.width < 0 && _bottomHitbox.x + _bottomHitbox.width < 0) {
+            Remove = true
+        }
+    }
+}

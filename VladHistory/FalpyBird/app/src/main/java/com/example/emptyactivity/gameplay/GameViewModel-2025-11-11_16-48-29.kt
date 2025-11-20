@@ -1,0 +1,60 @@
+package com.example.emptyactivity.gameplay
+
+import android.content.Context
+import android.graphics.BitmapFactory
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.imageResource
+import androidx.lifecycle.ViewModel
+import com.example.emptyactivity.R
+import com.example.emptyactivity.entities.Bird
+import com.example.emptyactivity.helpers.Location
+import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import kotlin.collections.plusAssign
+
+class GameViewModel: ViewModel() {
+    private var _pipes: MutableList<Pipe> = mutableListOf()
+    private var _bird: Bird? = null
+
+    var CurrentPipeSpawnDelay: Float = 4f
+    var CurrentPipeSpeed: Int = 250
+    private var _pipeSpawnDelay: Float = 0f
+    
+    fun update(dt: Float, screenX: Int, screenY: Int) {
+        if (_bird == null) {
+            _bird = Bird(Location(200f, scr))
+        }
+        
+        _pipes.forEach { pipe ->
+            pipe.SCALE = (screenY / 300).toInt()
+            pipe.update(dt, screenWidth = screenX, screenHeight = screenY)
+        }
+
+        _pipes = _pipes.filter { pipe ->
+            !pipe.Remove
+        }.toMutableList()
+
+        if (_pipeSpawnDelay <= 0f) {
+            _pipes.add(
+                Pipe(speed = CurrentPipeSpeed, screenWidth = screenX, screenHeight = screenY)
+            )
+            _pipeSpawnDelay = CurrentPipeSpawnDelay
+        }
+
+        _pipeSpawnDelay -= dt;
+    }
+
+    fun GetCurrentFrame(spriteSheet: ImageBitmap): List<DrawScope.() -> Unit> {
+        var output = mutableListOf<DrawScope.() -> Unit>()
+
+        output.add { renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT) }
+        _pipes.forEach { pipe -> 
+            output += pipe.render(spriteSheet)
+        }
+        
+        return output
+    }
+}

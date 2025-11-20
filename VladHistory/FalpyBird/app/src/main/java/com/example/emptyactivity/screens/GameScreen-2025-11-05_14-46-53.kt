@@ -1,0 +1,28 @@
+ package com.example.emptyactivity.screens
+
+import android.graphics.Canvas
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import com.example.emptyactivity.gameplay.GameViewModel
+import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+
+@Composable
+fun GameScreen(gameViewModel: GameViewModel = vi) {
+    LaunchedEffect(Unit) {
+        
+    }
+    
+    Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
+        detectTapGestures { 
+            // Put the code for the tap here
+        }
+    }) {
+        // Render the game here
+    }
+}

@@ -1,0 +1,35 @@
+package com.example.emptyactivity.gameplay
+
+class Timer {
+    val tasks: MutableList<>
+    
+    constructor() {
+    }
+}
+
+class Task {
+    var Action: () -> Unit = {};
+    var Interval: Float = 0f;
+    var IntervalTimer: Float = 0f;
+    var TotalTime: Int = 0;
+    var Duration: Int = 0;
+    var Callback: () -> Unit = {}
+    var IsDone: Boolean = false;
+    
+    constructor(
+        action: () -> Unit,
+        interval: Int,
+        duration: Int,
+        callback: () -> Unit
+    ) {
+        Action = action;
+        Interval = interval;
+        Duration = duration
+        Callback = callback;
+        
+    }
+
+    fun update(dt: Float) {
+        this.
+    }
+}

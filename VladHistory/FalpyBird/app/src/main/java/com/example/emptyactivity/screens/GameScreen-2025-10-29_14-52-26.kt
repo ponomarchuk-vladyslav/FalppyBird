@@ -1,0 +1,19 @@
+package com.example.emptyactivity.screens
+
+import android.graphics.Canvas
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+
+@Composable
+fun GameScreen() {
+    Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
+        detect
+    }) {
+        // Render the game here
+    }
+}
