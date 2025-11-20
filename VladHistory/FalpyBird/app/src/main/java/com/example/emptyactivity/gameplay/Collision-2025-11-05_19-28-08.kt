@@ -1,0 +1,35 @@
+package com.example.emptyactivity.gameplay
+
+class Collision {
+    fun GetCollisionDirection (x1, y1, width1, height1, x2, y2, width2, height2) {
+        const entityBottom = y2 + height2;
+        const thisBottom = y1 + height1;
+        const entityRight = x2 + width2;
+        const thisRight = x1 + width1;
+
+        const bottomCollisionDistance = thisBottom - y2;
+        const topCollisionDistance = entityBottom - y1;
+        const leftCollisionDistance = entityRight - x1;
+        const rightCollisionDistance = thisRight - x2;
+
+        if (topCollisionDistance < bottomCollisionDistance &&
+            topCollisionDistance < leftCollisionDistance &&
+            topCollisionDistance < rightCollisionDistance) {
+            return 0;
+        }
+        if (bottomCollisionDistance < topCollisionDistance &&
+            bottomCollisionDistance < leftCollisionDistance &&
+            bottomCollisionDistance < rightCollisionDistance) {
+            return 1;
+        }
+        if (leftCollisionDistance < rightCollisionDistance &&
+            leftCollisionDistance < topCollisionDistance &&
+            leftCollisionDistance < bottomCollisionDistance) {
+            return 2;
+        }
+        if (rightCollisionDistance < leftCollisionDistance &&
+            rightCollisionDistance < topCollisionDistance &&
+            rightCollisionDistance < bottomCollisionDistance) {
+            return 3;
+        }
+}

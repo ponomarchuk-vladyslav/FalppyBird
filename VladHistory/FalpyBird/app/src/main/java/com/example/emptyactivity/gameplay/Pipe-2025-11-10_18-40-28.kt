@@ -1,0 +1,89 @@
+package com.example.emptyactivity.gameplay
+
+import android.R.attr.x
+import android.R.attr.y
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
+import kotlin.ranges.random
+
+class Pipe {
+    private var _x: Int = 0
+    private var _y: Int = 0
+    // How much is the middle point of the gap between the two pipes offset from the vertical middle of the screen.
+    private var _yOffset: Int = 0;
+    // The gap between the top and bottom pipe (they're part of this object anyways)
+    private var _gap: Int = 0
+
+    private var _speed: Int = 0
+    // The hitbox of the top pipe
+    private var _topHitbox: Hitbox = Hitbox(0, 0, 0, 0)
+    // The hitbox of the bottom pipe
+    private var _bottomHitbox: Hitbox = Hitbox(0, 0, 0, 0)
+
+    var Remove: Boolean = false
+
+    // Scale up the pipes (sprites) by this much
+    public var SCALE: Int = 9
+
+    // Constructor with the speed of the pipe and the screen height and width
+    constructor(speed: Int, screenWidth: Int, screenHeight: Int) {
+        // Largest and smallest values for the screen dimensions
+        val smallestDimension: Int = if (screenWidth > screenHeight) screenHeight else screenWidth;
+        val largestDimension: Int = if (screenWidth > screenHeight) screenWidth else screenHeight;
+
+        // Give the
+        _yOffset = (-200..200).random()
+        _x = largestDimension;
+        _y = (screenHeight / 2) + _yOffset;
+        _gap = smallestDimension / 2;
+        _speed = speed;
+
+        val topY = (_y - (_gap / 2)) - (SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE)
+        val bottomY = _y + (_gap / 2)
+        val width = SpriteFactory.PIPE_GREEN_TOP.size.width * SCALE
+        val height = SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE
+
+        _topHitbox = Hitbox(_x, topY, width, height)
+        _bottomHitbox = Hitbox(_x, bottomY, width, height)
+    }
+
+    fun update(dt: Float, screenWidth: Int, screenHeight: Int) {
+        _x -= (_speed.toFloat() * dt).toInt()
+
+        _y = (screenHeight / 2) + _yOffset;
+
+        val topY = (_y - (_gap / 2)) - (SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE)
+        val bottomY = _y + (_gap / 2)
+        val width = SpriteFactory.PIPE_GREEN_TOP.size.width * SCALE
+        val height = SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE
+
+        _topHitbox = Hitbox(_x, topY, width, height)
+        _bottomHitbox = Hitbox(_x, bottomY, width, height)
+
+        val largestDimension: Int = if (screenWidth > screenHeight) screenWidth else screenHeight;
+
+        CheckIfOffScreen(largestDimension, screenWidth)
+    }
+
+    fun render(spriteSheet: ImageBitmap): List<DrawScope.() -> Unit> {
+        val topY = (_y - (_gap / 2)) - (SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE)
+        val bottomY = _y + (_gap / 2)
+
+        val x = _x - (SpriteFactory.PIPE_GREEN_TOP.size.width / 2)
+        
+        return listOf() {
+            renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_TOP, x, topY, SCALE)
+            renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_BOTTOM, x, bottomY, SCALE)
+        }
+    }
+
+    fun CheckIfOffScreen(largestDimension: Int, currentScreenWidth: Int) {
+        val despawnOffset = currentScreenWidth - largestDimension;
+        
+        if (_topHitbox.x + _topHitbox.width < 0 + despawnOffset && _bottomHitbox.x + _bottomHitbox.width < 0 + despawnOffset) {
+            Remove = true
+        }
+    }
+}

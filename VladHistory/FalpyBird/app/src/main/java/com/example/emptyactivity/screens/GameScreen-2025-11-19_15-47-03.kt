@@ -1,0 +1,79 @@
+package com.example.emptyactivity.screens
+
+import android.R.attr.x
+import android.graphics.Canvas
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.imageResource
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.emptyactivity.LocalNavController
+import com.example.emptyactivity.R
+import com.example.emptyactivity.Routes
+import com.example.emptyactivity.gameplay.GameViewModel
+import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
+import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
+
+@Composable
+fun GameScreen(gameViewModel: GameViewModel = viewModel(), gameScoreViewModel: GameScoreViewModel = viewM) {
+    val nav = LocalNavController.current
+    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+    var thingsToDraw by remember { mutableStateOf(gameViewModel.GetCurrentFrame(spriteSheet)) }
+    var score by remember { mutableStateOf(gameViewModel.Score) }
+
+    val displayMetrics = LocalContext.current.resources.displayMetrics
+
+    val width = displayMetrics.widthPixels
+    val height = displayMetrics.heightPixels
+
+    LaunchedEffect(Unit) {
+        gameViewModel.resetGame()
+        gameViewModel.onGameOver = { score ->
+            nav.navigate(Routes.GameOver)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        var lastTime = 0L
+
+        while (true) {
+            withFrameNanos { time ->
+                if (lastTime != 0L) {
+                    val deltaTime = (time - lastTime) / 1_000_000_000f // seconds
+                    gameViewModel.update(deltaTime, width, height)
+                    thingsToDraw = gameViewModel.GetCurrentFrame(spriteSheet)
+                    score = gameViewModel.Score
+                }
+                lastTime = time
+            }
+        }
+    }
+
+    Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
+        detectTapGestures {
+            // Put the code for the tap here
+            gameViewModel.HandleScreenTap()
+        }
+    }) {
+        // Render the game here
+        thingsToDraw.forEach { thing ->
+            thing(this)
+        }
+    }
+
+    Text("$score")
+}

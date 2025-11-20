@@ -1,0 +1,8 @@
+package com.example.emptyactivity.gameplay
+
+import androidx.lifecycle.ViewModel
+
+class GameViewModel: ViewModel() {
+    private 
+    
+}

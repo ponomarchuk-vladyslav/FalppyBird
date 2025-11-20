@@ -1,0 +1,18 @@
+package com.example.emptyactivity.gameplay
+
+import androidx.compose.ui.graphics.ImageBitmap
+import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
+
+class Pipe {
+    private var _x: Int = 0
+    private var _y: Int = 0
+    private var _gap: Int = 0
+
+    fun render(spriteSheet: ImageBitmap): List {
+        return listOf() {
+            renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_TOP, 10, 10, 9)
+            renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_BOTTOM, 250, 10, 9)
+        }
+    }
+}
