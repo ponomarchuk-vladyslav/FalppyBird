@@ -93,7 +93,7 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
     override fun setUsername(username: String) {
         if (auth.currentUser != null) {
             // Get the current user's id
-            val userId = auth.currentUser?.uid ?: return
+            val userId = auth.currentUser!!.uid
 
             // Update the database with the new username
             FirebaseDatabase
@@ -113,6 +113,24 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
     // without logging in.
     override fun setUserAnonymous() {
         currentUserStateFlow.value = User()
+    }
+
+    override fun updateHighScore(highScore: Int) {
+        if (auth.currentUser != null) {
+            // Get the current user's id
+            val userId = auth.currentUser!!.uid
+
+            // Update the database with the new highscore
+            FirebaseDatabase
+                .getInstance()
+                .getReference("users")
+                .child(userId)
+                .child("highScore")
+                .setValue(highScore)
+
+            // Set the high score for the current user flow
+            currentUserStateFlow.value = currentUserStateFlow.value?.copy(highScore = highScore)
+        }
     }
 
     // Database interaction made with help from AI

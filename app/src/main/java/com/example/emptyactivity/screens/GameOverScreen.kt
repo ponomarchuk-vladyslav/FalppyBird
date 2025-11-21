@@ -28,14 +28,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
+import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
 import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.helpers.buttons.GameOverButtons
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import com.example.emptyactivity.viewModels.AuthViewModel
 import kotlinx.coroutines.delay
 
 @Composable
-fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel()){
+fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel(), authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())){
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     var showContent by remember { mutableStateOf(false) }
@@ -48,6 +50,14 @@ fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel()){
             viewModel.setCurrentScore(score)
         }
     }
+
+    // Not sure where else this would go for now.
+    // I tried adding the authViewModel to the GameScoreViewModel to do this call in there,
+    // but it calls a composable function, so it can not be called there.
+    // I also tried having this in the above LaunchedEffect, but that did not work either.
+    // The check to see if the user is logged in is already
+    // in this method at the repository level.
+    authViewModel.updateHighScore(viewModel.highScore)
 
     val scale by animateFloatAsState(
         targetValue = if (showContent) 1f else 0.8f,
