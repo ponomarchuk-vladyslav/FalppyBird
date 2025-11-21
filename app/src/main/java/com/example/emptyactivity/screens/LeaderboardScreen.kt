@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -29,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,17 +42,26 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ComponentActivity
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
+import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import com.example.emptyactivity.viewModels.AuthViewModel
+import com.example.emptyactivity.data.User
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 import kotlin.apply
+import kotlin.jvm.java
 
-data class LeaderboardEntry(val rank: Int, val playerName: String, val score: Int)
+data class LeaderboardEntry(val rank: Int, var playerName: String, var score: Int)
 
 @SuppressLint("RestrictedApi")
 @Composable
-fun LeaderboardScreen(placement: String? = null){
+fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())){
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
 
@@ -59,20 +69,65 @@ fun LeaderboardScreen(placement: String? = null){
 
     val activity = localContext as ComponentActivity
 
-    val leaderboardData = remember {
-        listOf(
-            LeaderboardEntry(1, "Ian", 1920),
-            LeaderboardEntry(2, "Vik", 1819),
-            LeaderboardEntry(3, "Talib", 1492),
-            LeaderboardEntry(4, "Taylor", 1491),
-            LeaderboardEntry(5, "SemiPro", 1322),
-            LeaderboardEntry(6, "SoCool", 956),
-            LeaderboardEntry(7, "Aref", 762),
-            LeaderboardEntry(8, "Mia", 632),
-            LeaderboardEntry(9, "Jhin", 444),
-            LeaderboardEntry(10, "NoobGamer", 20),
+    var leaderboardData = remember {
+        mutableStateListOf(
+            LeaderboardEntry(1, "Ian", 10),
+            LeaderboardEntry(2, "Vik", 9),
+            LeaderboardEntry(3, "Talib", 8),
+            LeaderboardEntry(4, "Taylor", 7),
+            LeaderboardEntry(5, "SemiPro", 6),
+            LeaderboardEntry(6, "SoCool", 5),
+            LeaderboardEntry(7, "Aref", 4),
+            LeaderboardEntry(8, "Mia", 3),
+            LeaderboardEntry(9, "Jhin", 2),
+            LeaderboardEntry(10, "NoobGamer", 1),
         )
     }
+
+    val usersRef = FirebaseDatabase
+        .getInstance()
+        .getReference("users")
+
+    usersRef.addListenerForSingleValueEvent(object: ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            // For each user
+            snapshot.children.forEach { databaseUser ->
+                // Get the user data into a User object
+                val user = databaseUser.getValue(User::class.java)
+
+                // Variable used to shift the placements if needed
+                var previous: LeaderboardEntry? = null
+
+                // Go through the leaderboard entries
+                leaderboardData.forEach { leaderboardUser ->
+                    if (previous != null) {
+                        previous = switchEntries(previous, leaderboardUser)
+
+                        // Continue through the loop
+                        return@forEach
+                    }
+
+                    // If the database user's score is higher than the leaderboard user's score
+                    if (user!!.highScore > leaderboardUser.score) {
+                        // Set the leaderboard user as the previous user
+                        previous = leaderboardUser.copy()
+
+                        leaderboardUser.playerName = user.username
+                        leaderboardUser.score = user.highScore
+                    }
+                }
+
+                println("LEADERBOARD: " + leaderboardData.toList())
+            }
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            TODO("Not yet implemented")
+        }
+
+    })
+
+
 
     Box(modifier = Modifier.fillMaxSize()){
         Canvas(Modifier.fillMaxSize()){
@@ -147,7 +202,7 @@ fun LeaderboardScreen(placement: String? = null){
                     modifier = Modifier.fillMaxSize().padding(8.dp),
                     verticalArrangement = Arrangement.spacedBy(space = 8.dp)
                 ) {
-                    itemsIndexed(leaderboardData) { index, entry ->
+                    items(leaderboardData) { entry ->
                         LeaderboardItem(entry = entry)
                     }
                 }
@@ -168,4 +223,18 @@ fun LeaderboardItem(entry: LeaderboardEntry){
             Text(text = "${entry.rank} | ${entry.playerName} | ${entry.score}", fontSize = 20.sp, fontWeight = FontWeight.Medium, color = Color.Black, modifier = Modifier.fillMaxWidth().padding(16.dp),
                 textAlign = TextAlign.Center)
     }
+}
+
+// Helper function to switch 2 entries' name and score
+// Returns the first entry with the second entry's data
+private fun switchEntries(entry1: LeaderboardEntry, entry2: LeaderboardEntry): LeaderboardEntry {
+    val helper = entry2.copy()
+
+    entry2.playerName = entry1.playerName
+    entry2.score = entry1.score
+
+    entry1.playerName = helper.playerName
+    entry1.score = helper.score
+
+    return entry1
 }
