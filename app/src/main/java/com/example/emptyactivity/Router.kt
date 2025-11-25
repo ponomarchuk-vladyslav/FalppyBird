@@ -88,8 +88,8 @@ fun Router(modifier: Modifier = Modifier){
                 deepLinks = listOf(navDeepLink {uriPattern = "falppybird://leaderboard?placement={placement}"}),
                 arguments = listOf(navArgument("placement") {
                     type = NavType.StringType
-                    defaultValue = ""
-                    nullable = false
+                    defaultValue = null
+                    nullable = true
                 })
             ) {
                 backStackEntry -> LeaderboardScreen(

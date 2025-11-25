@@ -69,7 +69,7 @@ fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = 
 
     val activity = localContext as ComponentActivity
 
-    var leaderboardData = remember {
+    val leaderboardData = remember {
         mutableStateListOf(
             LeaderboardEntry(1, "Ian", 10),
             LeaderboardEntry(2, "Vik", 9),
@@ -116,8 +116,6 @@ fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = 
                         leaderboardUser.score = user.highScore
                     }
                 }
-
-                println("LEADERBOARD: " + leaderboardData.toList())
             }
         }
 
