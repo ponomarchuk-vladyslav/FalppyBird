@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -57,7 +58,7 @@ import com.google.firebase.database.ValueEventListener
 import kotlin.apply
 import kotlin.jvm.java
 
-data class LeaderboardEntry(val rank: Int, var playerName: String, var score: Int)
+data class LeaderboardEntry(val rank: Int, val playerName: String, val score: Int)
 
 @SuppressLint("RestrictedApi")
 @Composable
@@ -69,7 +70,7 @@ fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = 
 
     val activity = localContext as ComponentActivity
 
-    val leaderboardData = remember {
+    var leaderboardData = remember {
         mutableStateListOf(
             LeaderboardEntry(1, "Ian", 10),
             LeaderboardEntry(2, "Vik", 9),
@@ -98,29 +99,43 @@ fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = 
                 // Variable used to shift the placements if needed
                 var previous: LeaderboardEntry? = null
 
-                // Go through the leaderboard entries
-                leaderboardData.forEach { leaderboardUser ->
+                // Go through the leaderboard entries, could not be a foreach because
+                // it does not allow you to edit the entry you are at (leaderboardUser)
+                // Had help from AI to remember that you need to replace the entire object
+                // in the snapshotStateList to actually trigger recomposition, not just
+                // replacing values inside it.
+                for (i in 0..9) {
+                    // Could not have a variable for leaderboardData[i] because
+                    // variable = leaderboardData[i] makes a COPY of the object, not a
+                    // reference to it. Had help from AI to figure this out.
+
                     if (previous != null) {
-                        previous = switchEntries(previous, leaderboardUser)
+                        // Helper variable to store user data before swapping entries
+                        val helper = leaderboardData[i].copy()
+
+                        // Swap the current position with the previous position on the leaderboard
+                        leaderboardData[i] = LeaderboardEntry(helper.rank, previous.playerName, previous.score)
+
+                        previous = LeaderboardEntry(previous.rank, helper.playerName, helper.score)
 
                         // Continue through the loop
-                        return@forEach
+                        continue
                     }
 
                     // If the database user's score is higher than the leaderboard user's score
-                    if (user!!.highScore > leaderboardUser.score) {
+                    if (user!!.highScore > leaderboardData[i].score) {
                         // Set the leaderboard user as the previous user
-                        previous = leaderboardUser.copy()
+                        previous = leaderboardData[i].copy()
 
-                        leaderboardUser.playerName = user.username
-                        leaderboardUser.score = user.highScore
+                        // Set the user data into the current leaderboard user
+                        leaderboardData[i] = LeaderboardEntry(leaderboardData[i].rank, user.username, user.highScore)
                     }
                 }
             }
         }
 
         override fun onCancelled(error: DatabaseError) {
-            TODO("Not yet implemented")
+            println("DATABASE ERROR OCCURRED: ${error.message}")
         }
 
     })
@@ -221,18 +236,4 @@ fun LeaderboardItem(entry: LeaderboardEntry){
             Text(text = "${entry.rank} | ${entry.playerName} | ${entry.score}", fontSize = 20.sp, fontWeight = FontWeight.Medium, color = Color.Black, modifier = Modifier.fillMaxWidth().padding(16.dp),
                 textAlign = TextAlign.Center)
     }
-}
-
-// Helper function to switch 2 entries' name and score
-// Returns the first entry with the second entry's data
-private fun switchEntries(entry1: LeaderboardEntry, entry2: LeaderboardEntry): LeaderboardEntry {
-    val helper = entry2.copy()
-
-    entry2.playerName = entry1.playerName
-    entry2.score = entry1.score
-
-    entry1.playerName = helper.playerName
-    entry1.score = helper.score
-
-    return entry1
 }
