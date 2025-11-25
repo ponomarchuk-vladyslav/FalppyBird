@@ -140,7 +140,7 @@ fun SettingsScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMo
                 )
             }
 
-            if (userState.value != null && userState.value!!.username == "Anonymous") {
+            if (userState.value != null && userState.value!!.email != "" && userState.value!!.username == "Anonymous") {
                 Spacer(modifier = Modifier.height(4.dp))
 
                 InputRowString(

@@ -12,6 +12,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import com.example.emptyactivity.factories.AuthViewModelFactory
+import com.example.emptyactivity.factories.GameScoreViewModelFactory
 import com.example.emptyactivity.gameplay.GameViewModel
 import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
 import com.example.emptyactivity.screens.AboutUsScreen
@@ -25,6 +27,8 @@ import com.example.emptyactivity.screens.LibraryScreen
 import com.example.emptyactivity.screens.MainScreen
 import com.example.emptyactivity.screens.RegisterScreen
 import com.example.emptyactivity.screens.SettingsScreen
+import com.example.emptyactivity.viewModels.AuthViewModel
+import androidx.compose.runtime.collectAsState
 
 val LocalNavController = compositionLocalOf<NavHostController> { error("Nav controller missing ") }
 
@@ -47,7 +51,18 @@ object Routes {
 fun Router(modifier: Modifier = Modifier){
     val nav = rememberNavController()
     val gameViewModel: GameViewModel = viewModel()
-    val gameScoreViewModel: GameScoreViewModel = viewModel()
+
+    // To get the score for the user from the database and loading it into the
+    // gameScoreViewModel, I need the user from the authViewModel. But,
+    // I can't use the viewModel() function to get the view model directly inside GameScoreViewModel,
+    // because it is a composable function, so instead, I made a factory that accepts a user,
+    // and to pass it to the factory, I get the authViewModel with the viewModel factory, where
+    // I get the current user flow, then I collectAsState the user.
+    val authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())
+    val user = authViewModel.currentUser().collectAsState().value
+    val gameScoreViewModel: GameScoreViewModel = viewModel(
+        factory = GameScoreViewModelFactory(user = user)
+    )
 
     CompositionLocalProvider(LocalNavController provides nav) {
         NavHost(navController = nav, startDestination = Routes.Login, modifier = modifier.fillMaxSize()){

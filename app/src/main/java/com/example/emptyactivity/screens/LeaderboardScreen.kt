@@ -150,7 +150,7 @@ fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = 
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         IconButton(onClick = {
-            if (placement == null) {
+            if (placement != null) {
                 val resultIntent = activity.intent
 
                 resultIntent.putExtra("leaderboardResult", "---")

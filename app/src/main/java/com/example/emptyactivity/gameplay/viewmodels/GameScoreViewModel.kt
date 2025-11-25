@@ -1,12 +1,14 @@
 package com.example.emptyactivity.gameplay.viewmodels
 
 import androidx.lifecycle.ViewModel
+import com.example.emptyactivity.data.User
+import com.example.emptyactivity.viewModels.AuthViewModel
 
-class GameScoreViewModel: ViewModel() {
+class GameScoreViewModel(user: User?): ViewModel() {
     var currentScore: Int = 0
         private  set
 
-    var highScore: Int = 0
+    var highScore: Int = user?.highScore ?: 0
         private set
 
     fun setCurrentScore(score: Int){
@@ -19,5 +21,9 @@ class GameScoreViewModel: ViewModel() {
 
     fun resetScore() {
         currentScore = 0
+    }
+
+    fun updateHighScore(newHighScore: Int) {
+        highScore = newHighScore
     }
 }
