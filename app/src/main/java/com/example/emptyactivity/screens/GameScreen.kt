@@ -16,6 +16,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,14 +37,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
+import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.gameplay.GameViewModel
 import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
+import com.example.emptyactivity.viewModels.AuthViewModel
 
 @Composable
-fun GameScreen(gameViewModel: GameViewModel = viewModel(), gameScoreViewModel: GameScoreViewModel = viewModel()) {
+fun GameScreen(gameViewModel: GameViewModel = viewModel(), gameScoreViewModel: GameScoreViewModel = viewModel(), authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())) {
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     var thingsToDraw by remember { mutableStateOf(gameViewModel.GetCurrentFrame(spriteSheet)) }
@@ -53,6 +56,10 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel(), gameScoreViewModel: G
 
     val width = displayMetrics.widthPixels
     val height = displayMetrics.heightPixels
+
+    // Once you get to this screen, load the player's high score if they have one, else set to 0
+    val userHighScore = authViewModel.currentUser().collectAsState().value?.highScore ?: 0
+    gameScoreViewModel.updateHighScore(userHighScore)
 
     LaunchedEffect(Unit) {
         gameViewModel.resetGame()
