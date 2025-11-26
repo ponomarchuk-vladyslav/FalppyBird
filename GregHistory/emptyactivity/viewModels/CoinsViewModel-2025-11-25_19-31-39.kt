@@ -1,0 +1,15 @@
+package com.example.emptyactivity.viewModels
+
+import androidx.lifecycle.ViewModel
+import com.example.emptyactivity.interfaces.AuthRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+class CoinsViewModel(private  val authRepository: AuthRepository) : ViewModel() {
+    // Actual coin balance from database/user state
+    private val _coins = MutableStateFlow(0)
+    val coins: StateFlow<Int> = _coins
+
+    // Coins to animate
+    private val _targetCoins = MutableStateFlow
+}
