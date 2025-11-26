@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.LocalCoinsViewModel
+import com.example.emptyactivity.LocalGameScoreViewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
@@ -43,15 +44,16 @@ import com.example.emptyactivity.viewModels.CoinsViewModel
 import kotlinx.coroutines.delay
 
 @Composable
-fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel(), authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())){
+fun GameOverScreen(score: Int = 0){
     val nav = LocalNavController.current
     val coinsViewModel = LocalCoinsViewModel.current
+    val gameScoreViewModel = LocalGameScoreViewModel.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     var showContent by remember { mutableStateOf(false) }
     var coinsRewarded by remember { mutableStateOf(false) }
 
-    val coinsReward = remember(viewModel.currentScore){
-        calculateCoinReward(viewModel.currentScore)
+    val coinsReward = remember(gameScoreViewModel.currentScore){
+        calculateCoinReward(gameScoreViewModel.currentScore)
     }
 
     LaunchedEffect(Unit) {
@@ -59,7 +61,7 @@ fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel(), 
         showContent = true
 
         if (score > 0){
-            viewModel.setCurrentScore(score)
+            gameScoreViewModel.setCurrentScore(score)
         }
 
         delay(100)
@@ -68,14 +70,6 @@ fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel(), 
             coinsRewarded = true
         }
     }
-
-    // Not sure where else this would go for now.
-    // I tried adding the authViewModel to the GameScoreViewModel to do this call in there,
-    // but it calls a composable function, so it can not be called there.
-    // I also tried having this in the above LaunchedEffect, but that did not work either.
-    // The check to see if the user is logged in is already
-    // in this method at the repository level.
-    authViewModel.updateHighScore(viewModel.highScore)
 
     val scale by animateFloatAsState(
         targetValue = if (showContent) 1f else 0.8f,
@@ -100,8 +94,8 @@ fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel(), 
 
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
 
-                Text(text = "Score: ${viewModel.currentScore}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.Black.copy(alpha = 0.6f), textAlign = TextAlign.Center)
-                Text(text = "High Score: ${viewModel.highScore}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.Black.copy(alpha = 0.6f), textAlign = TextAlign.Center)
+                Text(text = "Score: ${gameScoreViewModel.currentScore}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.Black.copy(alpha = 0.6f), textAlign = TextAlign.Center)
+                Text(text = "High Score: ${gameScoreViewModel.highScore}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.Black.copy(alpha = 0.6f), textAlign = TextAlign.Center)
             }
 
             if (coinsReward > 0){
@@ -114,7 +108,7 @@ fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel(), 
                 }
             },
                 onRetryClick = {
-                    viewModel.resetScore()
+                    gameScoreViewModel.resetScore()
                     nav.navigate(Routes.Game){
                         popUpTo(Routes.Game) { inclusive = true }
                     }

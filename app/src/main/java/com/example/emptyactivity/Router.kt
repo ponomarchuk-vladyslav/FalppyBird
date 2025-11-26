@@ -29,10 +29,13 @@ import com.example.emptyactivity.screens.RegisterScreen
 import com.example.emptyactivity.screens.SettingsScreen
 import com.example.emptyactivity.viewModels.AuthViewModel
 import androidx.compose.runtime.collectAsState
+import com.example.emptyactivity.factories.GameScoreViewModelFactory
 import com.example.emptyactivity.viewModels.CoinsViewModel
 
 val LocalNavController = compositionLocalOf<NavHostController> { error("Nav controller missing ") }
 val LocalCoinsViewModel = compositionLocalOf<CoinsViewModel> { error("CoinsViewModel is missing")}
+
+val LocalGameScoreViewModel = compositionLocalOf<GameScoreViewModel> { error("GameScoreViewModel is missing")}
 
 object Routes {
     const val Main = "MainScreenRoute"
@@ -53,10 +56,10 @@ object Routes {
 fun Router(modifier: Modifier = Modifier){
     val nav = rememberNavController()
     val gameViewModel: GameViewModel = viewModel()
-    val gameScoreViewModel: GameScoreViewModel = viewModel()
+    val gameScoreViewModel: GameScoreViewModel = viewModel(factory = GameScoreViewModelFactory())
     val coinsViewModel: CoinsViewModel = viewModel(factory = CoinsViewModelFactory())
 
-    CompositionLocalProvider(LocalNavController provides nav, LocalCoinsViewModel provides coinsViewModel) {
+    CompositionLocalProvider(LocalNavController provides nav, LocalCoinsViewModel provides coinsViewModel, LocalGameScoreViewModel provides gameScoreViewModel) {
         NavHost(navController = nav, startDestination = Routes.Login, modifier = modifier.fillMaxSize()){
             composable(Routes.Main){MainScreen()}
             composable(Routes.Settings){ SettingsScreen() }
@@ -84,12 +87,9 @@ fun Router(modifier: Modifier = Modifier){
                     )
             }
             composable(Routes.Game) { GameScreen(
-                gameViewModel = gameViewModel,
-                gameScoreViewModel = gameScoreViewModel
+                gameViewModel = gameViewModel
             ) }
-            composable(Routes.GameOver) { GameOverScreen(
-                viewModel = gameScoreViewModel
-            ) }
+            composable(Routes.GameOver) { GameOverScreen() }
             composable(
                 route = "${Routes.Leaderboard}?placement={placement}",
                 deepLinks = listOf(navDeepLink {uriPattern = "falppybird://leaderboard?placement={placement}"}),

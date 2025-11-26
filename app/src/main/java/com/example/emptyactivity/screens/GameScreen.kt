@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.emptyactivity.LocalGameScoreViewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
@@ -46,20 +47,18 @@ import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
 import com.example.emptyactivity.viewModels.AuthViewModel
 
 @Composable
-fun GameScreen(gameViewModel: GameViewModel = viewModel(), gameScoreViewModel: GameScoreViewModel = viewModel(), authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())) {
+fun GameScreen(gameViewModel: GameViewModel = viewModel(), authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())) {
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     var thingsToDraw by remember { mutableStateOf(gameViewModel.GetCurrentFrame(spriteSheet)) }
     var scoreText by remember { mutableStateOf("") }
 
+    val gameScoreViewModel = LocalGameScoreViewModel.current
+
     val displayMetrics = LocalContext.current.resources.displayMetrics
 
     val width = displayMetrics.widthPixels
     val height = displayMetrics.heightPixels
-
-    // Once you get to this screen, load the player's high score if they have one, else set to 0
-    val userHighScore = authViewModel.currentUser().collectAsState().value?.highScore ?: 0
-    gameScoreViewModel.updateHighScore(userHighScore)
 
     LaunchedEffect(Unit) {
         gameViewModel.resetGame()
