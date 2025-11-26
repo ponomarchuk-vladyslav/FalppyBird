@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -13,6 +14,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import com.example.emptyactivity.factories.CoinsViewModelFactory
+import com.example.emptyactivity.factories.SoundViewModelFactory
 import com.example.emptyactivity.gameplay.GameViewModel
 import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
 import com.example.emptyactivity.screens.AboutUsScreen
@@ -27,6 +29,7 @@ import com.example.emptyactivity.screens.MainScreen
 import com.example.emptyactivity.screens.RegisterScreen
 import com.example.emptyactivity.screens.SettingsScreen
 import com.example.emptyactivity.viewModels.CoinsViewModel
+import com.example.emptyactivity.viewModels.SoundViewModel
 
 val LocalNavController = compositionLocalOf<NavHostController> { error("Nav controller missing ") }
 val LocalCoinsViewModel = compositionLocalOf<CoinsViewModel> { error("CoinsViewModel is missing")}
@@ -49,14 +52,16 @@ object Routes {
 @Composable
 fun Router(modifier: Modifier = Modifier){
     val nav = rememberNavController()
+    val context = LocalContext.current
     val gameViewModel: GameViewModel = viewModel()
     val gameScoreViewModel: GameScoreViewModel = viewModel()
     val coinsViewModel: CoinsViewModel = viewModel(factory = CoinsViewModelFactory())
+    val soundViewModel: SoundViewModel = viewModel(factory = SoundViewModelFactory(context))
 
     CompositionLocalProvider(LocalNavController provides nav, LocalCoinsViewModel provides coinsViewModel) {
         NavHost(navController = nav, startDestination = Routes.Login, modifier = modifier.fillMaxSize()){
             composable(Routes.Main){MainScreen()}
-            composable(Routes.Settings){ SettingsScreen() }
+            composable(Routes.Settings){ SettingsScreen(soundViewModel = soundViewModel) }
             composable(Routes.Gamble) { GambleScreen() }
             composable(Routes.AboutUs) { AboutUsScreen() }
             composable(Routes.Register) { RegisterScreen() }

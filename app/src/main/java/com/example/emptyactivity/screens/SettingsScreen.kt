@@ -51,15 +51,19 @@ import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
 import com.example.emptyactivity.factories.AuthViewModelFactory
+import com.example.emptyactivity.factories.SoundViewModelFactory
 import com.example.emptyactivity.helpers.InputRowString
 import com.example.emptyactivity.sealedClasses.ResultAuth
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.viewModels.AuthViewModel
 import kotlin.math.roundToInt
+import com.example.emptyactivity.viewModels.SoundViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())){
+fun SettingsScreen(
+    authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory()),
+    soundViewModel: SoundViewModel = viewModel(factory = SoundViewModelFactory(LocalContext.current))){
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
 
@@ -69,22 +73,6 @@ fun SettingsScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMo
 
     val signOutResult by authViewModel.signOutResult.collectAsState(ResultAuth.Inactive)
     val snackbarHostState = remember { SnackbarHostState() }
-
-    var soundVolume by remember { mutableFloatStateOf(0f) }
-    var musicVolume by remember { mutableFloatStateOf(0f) }
-
-    val context = LocalContext.current
-    val test = remember { MediaPlayer.create(context, R.raw.background_music) }
-
-    DisposableEffect(test) {
-        test.isLooping = true
-        test.start()
-
-        onDispose {
-            test.stop()
-            test.release()
-        }
-    }
 
     LaunchedEffect(signOutResult) {
         signOutResult?.let {
@@ -140,28 +128,27 @@ fun SettingsScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMo
             Row {
                 Text("Sound:")
                 Slider(
-                    value = soundVolume,
+                    value = soundViewModel.SoundsVolume,
                     onValueChange = {
-                        soundVolume = it
+                        soundViewModel.setSoundVolume(it)
                         //test.setVolume(soundVolume, soundVolume)
                     },
                     steps = 9,
                     modifier = Modifier.weight(0.5f)
                 )
-                Text("${(soundVolume * 100).roundToInt()}%")
+                Text("${(soundViewModel.SoundsVolume * 100).roundToInt()}%")
             }
             Row {
                 Text("Music")
                 Slider(
-                    value = musicVolume,
+                    value = soundViewModel.MusicVolume,
                     onValueChange = {
-                        musicVolume = it
-                        test.setVolume(musicVolume, musicVolume)
+                        soundViewModel.setMusicVolume(it)
                     },
                     steps = 9,
                     modifier = Modifier.weight(0.5f)
                 )
-                Text("${(musicVolume * 100).roundToInt()}%")
+                Text("${(soundViewModel.MusicVolume * 100).roundToInt()}%")
             }
             Spacer(modifier = Modifier.height(6.dp))
             Button(onClick = {

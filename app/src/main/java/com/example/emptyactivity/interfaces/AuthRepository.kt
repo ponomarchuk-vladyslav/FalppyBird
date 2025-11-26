@@ -19,4 +19,7 @@ interface AuthRepository {
     fun setUserAnonymous()
 
     fun updateCoins(amount: Int)
+
+    fun updateSoundVolume(volume: Float)
+    fun updateMusicVolume(volume: Float)
 }

@@ -6,5 +6,7 @@ data class User(
     var highScore: Int = 0,
     var coins: Int = 0,
     var currentSkin: Int = 0,
-    var unlockedSkins: List<Int> = listOf(0)
+    var unlockedSkins: List<Int> = listOf(0),
+    var soundVolume: Float = 1f,
+    var musicVolume: Float = 1f
 )
