@@ -1,5 +1,6 @@
 package com.example.emptyactivity.screens
 
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,22 +27,32 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.emptyactivity.LocalCoinsViewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
 import com.example.emptyactivity.factories.AuthViewModelFactory
+import com.example.emptyactivity.factories.CoinsViewModelFactory
 import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
 import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.helpers.buttons.GameOverButtons
+import com.example.emptyactivity.items.CoinsWithViewModel
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.viewModels.AuthViewModel
+import com.example.emptyactivity.viewModels.CoinsViewModel
 import kotlinx.coroutines.delay
 
 @Composable
 fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel(), authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())){
     val nav = LocalNavController.current
+    val coinsViewModel = LocalCoinsViewModel.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     var showContent by remember { mutableStateOf(false) }
+    var coinsRewarded by remember { mutableStateOf(false) }
+
+    val coinsReward = remember(viewModel.currentScore){
+        calculateCoinReward(viewModel.currentScore)
+    }
 
     LaunchedEffect(Unit) {
         delay(100)
@@ -48,6 +60,12 @@ fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel(), 
 
         if (score > 0){
             viewModel.setCurrentScore(score)
+        }
+
+        delay(100)
+        if (!coinsRewarded && coinsReward > 0){
+            coinsViewModel.addCoins(coinsReward)
+            coinsRewarded = true
         }
     }
 
@@ -70,6 +88,11 @@ fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel(), 
             renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = Sprites.BG_NIGHT)
         }
 
+        // Display coins in the top corner with aniamtion!
+        Card(modifier = Modifier.align(Alignment.TopStart).padding(16.dp)){
+            CoinsWithViewModel(coinsViewModel = coinsViewModel, animate = true, animationDuration = 800)
+        }
+
         Column(modifier = Modifier.fillMaxSize().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(vertical = 16.dp)){
                 Text(text = "Game Over", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center)
@@ -80,6 +103,11 @@ fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel(), 
                 Text(text = "Score: ${viewModel.currentScore}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.Black.copy(alpha = 0.6f), textAlign = TextAlign.Center)
                 Text(text = "High Score: ${viewModel.highScore}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.Black.copy(alpha = 0.6f), textAlign = TextAlign.Center)
             }
+
+            if (coinsReward > 0){
+                Text(text = "+$coinsReward 🪙", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFD700), textAlign = TextAlign.Center)
+            }
+
             GameOverButtons(onMenuClick = {
                 nav.navigate(Routes.Main){
                     popUpTo(Routes.Main) { inclusive = true }
@@ -95,4 +123,14 @@ fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel(), 
             )
         }
     }
+}
+
+private fun calculateCoinReward(score: Int): Int {
+    return when {
+        score >= 100 -> score * 3
+        score >= 50 -> score * 2
+        score >= 10 -> score
+        score >= 1 -> score / 2
+        else -> 0
+    }.coerceAtLeast(0)
 }
