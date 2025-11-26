@@ -87,7 +87,8 @@ fun Router(modifier: Modifier = Modifier){
             }
             composable(Routes.Game) { GameScreen(
                 gameViewModel = gameViewModel,
-                gameScoreViewModel = gameScoreViewModel
+                gameScoreViewModel = gameScoreViewModel,
+                soundViewModel = soundViewModel
             ) }
             composable(Routes.GameOver) { GameOverScreen(
                 viewModel = gameScoreViewModel

@@ -36,14 +36,20 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
+import com.example.emptyactivity.factories.SoundViewModelFactory
 import com.example.emptyactivity.gameplay.GameViewModel
 import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
+import com.example.emptyactivity.viewModels.SoundViewModel
 
 @Composable
-fun GameScreen(gameViewModel: GameViewModel = viewModel(), gameScoreViewModel: GameScoreViewModel = viewModel()) {
+fun GameScreen(
+    gameViewModel: GameViewModel = viewModel(),
+    gameScoreViewModel: GameScoreViewModel = viewModel(),
+    soundViewModel: SoundViewModel = viewModel(factory = SoundViewModelFactory(LocalContext.current))
+) {
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     var thingsToDraw by remember { mutableStateOf(gameViewModel.GetCurrentFrame(spriteSheet)) }
@@ -82,6 +88,7 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel(), gameScoreViewModel: G
         detectTapGestures {
             // Put the code for the tap here
             gameViewModel.HandleScreenTap()
+            soundViewModel.JumpSoundPlayer.start()
         }
     }) {
         // Render the game here

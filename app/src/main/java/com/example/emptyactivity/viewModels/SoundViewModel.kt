@@ -90,5 +90,7 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
     override fun onCleared() {
         MusicSoundPlayer.stop()
         MusicSoundPlayer.release()
+        JumpSoundPlayer.stop()
+        JumpSoundPlayer.release()
     }
 }
