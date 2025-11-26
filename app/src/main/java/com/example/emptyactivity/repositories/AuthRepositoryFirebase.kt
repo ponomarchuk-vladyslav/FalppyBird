@@ -115,6 +115,24 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
         currentUserStateFlow.value = User()
     }
 
+    override fun updateCoins(amount: Int){
+        if (auth.currentUser != null){
+            // Get current Users ID
+            val userId = auth.currentUser?.uid ?: return
+
+            // Update the database with the new coin amount
+            FirebaseDatabase
+                .getInstance()
+                .getReference("users")
+                .child(userId)
+                .child("coins")
+                .setValue(amount)
+
+            // Update current user floew with the new coin value
+            currentUserStateFlow.value = currentUserStateFlow.value?.copy(coins = amount)
+        }
+    }
+
     // Database interaction made with help from AI
     private fun loadOrCreateDatabaseUser() {
         // Get the user's ID from the realtime database
