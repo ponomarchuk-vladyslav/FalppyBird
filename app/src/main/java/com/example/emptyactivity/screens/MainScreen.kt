@@ -41,18 +41,22 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.emptyactivity.LocalCoinsViewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.Routes
 import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.entities.Bird
+import com.example.emptyactivity.factories.CoinsViewModelFactory
 import com.example.emptyactivity.helpers.Location
 import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.items.Coins
+import com.example.emptyactivity.items.CoinsWithViewModel
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import kotlinx.coroutines.delay
 import com.example.emptyactivity.viewModels.AuthViewModel
+import com.example.emptyactivity.viewModels.CoinsViewModel
 
 @Composable
 fun MainScreen(
@@ -60,7 +64,7 @@ fun MainScreen(
 ) {
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird) // to change into sprites class
-//
+    val coinsViewModel = LocalCoinsViewModel.current
 //    val bird = remember { Bird(location = Location(x = 40f, y = 200f)) }
 //
 //    var frameCounter by remember { mutableStateOf(0) }
@@ -131,7 +135,8 @@ fun MainScreen(
         }
 
         Card(modifier = Modifier.align(Alignment.TopStart).padding(16.dp)){
-            Coins(amount = 12555, animate = true)
+            CoinsWithViewModel(coinsViewModel = coinsViewModel, animate = true, animationDuration = 800)
+//            Coins(amount = 12555, animate = true)
         }
 
         Box(modifier = Modifier

@@ -17,4 +17,6 @@ interface AuthRepository {
     fun setUsername(username: String)
 
     fun setUserAnonymous()
+
+    fun updateCoins(amount: Int)
 }

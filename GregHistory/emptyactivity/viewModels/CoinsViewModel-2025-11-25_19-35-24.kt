@@ -1,0 +1,46 @@
+package com.example.emptyactivity.viewModels
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.emptyactivity.interfaces.AuthRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+
+class CoinsViewModel(private  val authRepository: AuthRepository) : ViewModel() {
+    // Actual coin balance from database/user state
+    private val _coins = MutableStateFlow(0)
+    val coins: StateFlow<Int> = _coins
+
+    // Coins to animate
+    private val _targetCoins = MutableStateFlow(0)
+    val targetCoins: StateFlow<Int> = _targetCoins
+
+    // Track if usre is logged in
+    private val _isLoggedIn = MutableStateFlow(false)
+    val isLoggedIn: StateFlow<Boolean> = _isLoggedIn
+
+    init{
+        // Observe current user and update coins
+        viewModelScope.launch {
+            authRepository.currentUser().collectLatest { user ->
+                if (user != null && user.email.isNotEmpty()){
+                    // User is logged in and update their stuff according to database
+                    _isLoggedIn.value = true
+                    _coins.value = user.coins
+                    _targetCoins.value = user.coins
+                } else{
+                    // user is not logged in, progress not saved
+                    _isLoggedIn.value = false
+                    _coins.value = 0
+                    _targetCoins.value = 0
+                }
+            }
+        }
+    }
+
+    fun addCoins(amount: Int){
+        
+    }
+}

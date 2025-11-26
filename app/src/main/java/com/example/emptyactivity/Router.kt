@@ -12,6 +12,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import com.example.emptyactivity.factories.CoinsViewModelFactory
 import com.example.emptyactivity.gameplay.GameViewModel
 import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
 import com.example.emptyactivity.screens.AboutUsScreen
@@ -25,8 +26,10 @@ import com.example.emptyactivity.screens.LibraryScreen
 import com.example.emptyactivity.screens.MainScreen
 import com.example.emptyactivity.screens.RegisterScreen
 import com.example.emptyactivity.screens.SettingsScreen
+import com.example.emptyactivity.viewModels.CoinsViewModel
 
 val LocalNavController = compositionLocalOf<NavHostController> { error("Nav controller missing ") }
+val LocalCoinsViewModel = compositionLocalOf<CoinsViewModel> { error("CoinsViewModel is missing")}
 
 object Routes {
     const val Main = "MainScreenRoute"
@@ -48,8 +51,9 @@ fun Router(modifier: Modifier = Modifier){
     val nav = rememberNavController()
     val gameViewModel: GameViewModel = viewModel()
     val gameScoreViewModel: GameScoreViewModel = viewModel()
+    val coinsViewModel: CoinsViewModel = viewModel(factory = CoinsViewModelFactory())
 
-    CompositionLocalProvider(LocalNavController provides nav) {
+    CompositionLocalProvider(LocalNavController provides nav, LocalCoinsViewModel provides coinsViewModel) {
         NavHost(navController = nav, startDestination = Routes.Login, modifier = modifier.fillMaxSize()){
             composable(Routes.Main){MainScreen()}
             composable(Routes.Settings){ SettingsScreen() }
