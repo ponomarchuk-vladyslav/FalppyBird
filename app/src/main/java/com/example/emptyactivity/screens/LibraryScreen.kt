@@ -51,8 +51,6 @@ import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.helpers.DisplayGivenList
 import com.example.emptyactivity.helpers.rememberMutableStateListOf
-import com.example.emptyactivity.screens.EPIC
-import com.example.emptyactivity.screens.LEGENDARY
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 
