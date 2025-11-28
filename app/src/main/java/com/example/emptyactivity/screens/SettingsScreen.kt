@@ -1,6 +1,7 @@
 package com.example.emptyactivity.screens
 
 import android.R.attr.fontWeight
+import android.media.MediaPlayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,14 +19,17 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -46,14 +51,19 @@ import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
 import com.example.emptyactivity.factories.AuthViewModelFactory
+import com.example.emptyactivity.factories.SoundViewModelFactory
 import com.example.emptyactivity.helpers.InputRowString
 import com.example.emptyactivity.sealedClasses.ResultAuth
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.viewModels.AuthViewModel
+import kotlin.math.roundToInt
+import com.example.emptyactivity.viewModels.SoundViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())){
+fun SettingsScreen(
+    authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory()),
+    soundViewModel: SoundViewModel = viewModel(factory = SoundViewModelFactory(LocalContext.current))){
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
 
@@ -114,6 +124,31 @@ fun SettingsScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMo
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold
             )
+            Spacer(modifier = Modifier.height(6.dp))
+            Row {
+                Text("Sound:")
+                Slider(
+                    value = soundViewModel.SoundsVolume,
+                    onValueChange = {
+                        soundViewModel.setSoundVolume(it)
+                    },
+                    steps = 9,
+                    modifier = Modifier.weight(0.5f)
+                )
+                Text("${(soundViewModel.SoundsVolume * 100).roundToInt()}%")
+            }
+            Row {
+                Text("Music")
+                Slider(
+                    value = soundViewModel.MusicVolume,
+                    onValueChange = {
+                        soundViewModel.setMusicVolume(it)
+                    },
+                    steps = 9,
+                    modifier = Modifier.weight(0.5f)
+                )
+                Text("${(soundViewModel.MusicVolume * 100).roundToInt()}%")
+            }
             Spacer(modifier = Modifier.height(6.dp))
             Button(onClick = {
                 // About Us Screen

@@ -151,6 +151,42 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
         }
     }
 
+    override fun updateSoundVolume(volume: Float){
+        if (auth.currentUser != null){
+            // Get current Users ID
+            val userId = auth.currentUser?.uid ?: return
+
+            // Update the database with the new sound volume
+            FirebaseDatabase
+                .getInstance()
+                .getReference("users")
+                .child(userId)
+                .child("soundVolume")
+                .setValue(volume)
+
+            // Update current user flow with the new sound volume
+            currentUserStateFlow.value = currentUserStateFlow.value?.copy(soundVolume = volume)
+        }
+    }
+
+    override fun updateMusicVolume(volume: Float){
+        if (auth.currentUser != null){
+            // Get current Users ID
+            val userId = auth.currentUser?.uid ?: return
+
+            // Update the database with the new music volume
+            FirebaseDatabase
+                .getInstance()
+                .getReference("users")
+                .child(userId)
+                .child("musicVolume")
+                .setValue(volume)
+
+            // Update current user flow with the new music volume
+            currentUserStateFlow.value = currentUserStateFlow.value?.copy(musicVolume = volume)
+        }
+    }
+
     // Database interaction made with help from AI
     private fun loadOrCreateDatabaseUser() {
         // Get the user's ID from the realtime database

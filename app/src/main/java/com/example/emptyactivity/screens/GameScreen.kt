@@ -40,15 +40,20 @@ import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
 import com.example.emptyactivity.factories.AuthViewModelFactory
+import com.example.emptyactivity.factories.SoundViewModelFactory
 import com.example.emptyactivity.gameplay.GameViewModel
 import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
-import com.example.emptyactivity.viewModels.AuthViewModel
 
 @Composable
-fun GameScreen(gameViewModel: GameViewModel = viewModel(), authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())) {
+fun GameScreen(
+    gameViewModel: GameViewModel = viewModel(),
+    gameScoreViewModel: GameScoreViewModel = viewModel(),
+    soundViewModel: SoundViewModel = viewModel(factory = SoundViewModelFactory(LocalContext.current)),
+    authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())
+) {
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     var thingsToDraw by remember { mutableStateOf(gameViewModel.GetCurrentFrame(spriteSheet)) }
@@ -96,6 +101,7 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel(), authViewModel: AuthVi
         detectTapGestures {
             // Put the code for the tap here
             gameViewModel.HandleScreenTap()
+            soundViewModel.playJumpSound()
         }
     }) {
         // Render the game here
