@@ -217,7 +217,7 @@ fun SettingsScreen(
                 }
             }) {
                 Text(
-                    if (userState.value != null && userState.value!!.email == "") "Login" else "Sign Out",
+                    if (userState.value == null || userState.value!!.email == "") "Login" else "Sign Out",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(vertical = 8.dp)
