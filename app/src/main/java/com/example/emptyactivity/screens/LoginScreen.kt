@@ -96,7 +96,7 @@ fun LoginScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModel
 
             if (it is ResultAuth.Success && it.data) {
                 snackbarHostState.showSnackbar(
-                    "Sign-in Successful",
+                    "Sign-in Successful. Redirecting to Main screen.",
                     duration = SnackbarDuration.Short
                 )
 
