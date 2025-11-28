@@ -131,7 +131,6 @@ fun SettingsScreen(
                     value = soundViewModel.SoundsVolume,
                     onValueChange = {
                         soundViewModel.setSoundVolume(it)
-                        //test.setVolume(soundVolume, soundVolume)
                     },
                     steps = 9,
                     modifier = Modifier.weight(0.5f)
