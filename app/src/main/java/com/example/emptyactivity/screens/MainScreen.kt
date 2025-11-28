@@ -159,7 +159,7 @@ fun MainScreen(
             modifier = Modifier.align(Alignment.Center)
         )
 
-        Row (horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)) {
+        Row (horizontalArrangement = Arrangement.spacedBy(48.dp), modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)) {
             Box(
                 modifier = Modifier.size(64.dp).clickable(indication = null, interactionSource = remember { MutableInteractionSource() }
                 ) { nav.navigate(Routes.Leaderboard) }) {
@@ -175,15 +175,6 @@ fun MainScreen(
                 ) { nav.navigate(Routes.Library) }) {
                 Text(
                     text = "\uD83D\uDCD6",
-                    fontSize = 48.sp,
-                    modifier = Modifier.align(Alignment.Center)
-                )
-            }
-            Box(
-                modifier = Modifier.size(64.dp).clickable(indication = null, interactionSource = remember { MutableInteractionSource() }
-                ) { nav.navigate(Routes.Contact) }) {
-                Text(
-                    text = "☎\uFE0F",
                     fontSize = 48.sp,
                     modifier = Modifier.align(Alignment.Center)
                 )

@@ -140,7 +140,7 @@ fun SettingsScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMo
                 )
             }
 
-            if (userState.value != null && userState.value!!.username == "") {
+            if (userState.value != null && userState.value!!.email != "" && userState.value!!.username == "Anonymous") {
                 Spacer(modifier = Modifier.height(4.dp))
 
                 InputRowString(
@@ -172,7 +172,7 @@ fun SettingsScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMo
             Spacer(modifier = Modifier.height(4.dp))
             
             Button(onClick = {
-                if (userState.value == null) {
+                if (userState.value == null || userState.value!!.email == "") {
                     nav.navigate(Routes.Login)
                 }
                 else {
@@ -182,7 +182,7 @@ fun SettingsScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMo
                 }
             }) {
                 Text(
-                    if (userState.value == null) "Login" else "Sign Out",
+                    if (userState.value != null && userState.value!!.email == "") "Login" else "Sign Out",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(vertical = 8.dp)
