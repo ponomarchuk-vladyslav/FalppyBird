@@ -94,7 +94,7 @@ fun GambleScreen() {
 
 
         // Column to hold the whole screen. Probably turn into a row when rotating
-        Column(Modifier.padding(start = 25.dp, end = 25.dp).align(Alignment.Center)) {
+        Column(Modifier.padding(start = 5.dp, end = 5.dp).align(Alignment.Center)) {
             // Card that holds what you got from your roll.
             // Maybe add animation when time permits in the project.
             Card(
