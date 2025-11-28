@@ -20,6 +20,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -53,6 +54,9 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel(), authViewModel: AuthVi
     var thingsToDraw by remember { mutableStateOf(gameViewModel.GetCurrentFrame(spriteSheet)) }
     var scoreText by remember { mutableStateOf("") }
 
+    var hasShownHighScorePopup by rememberSaveable { mutableStateOf(false) }
+    var showHighScorePopup by rememberSaveable { mutableStateOf(false) }
+
     val gameScoreViewModel = LocalGameScoreViewModel.current
 
     val displayMetrics = LocalContext.current.resources.displayMetrics
@@ -77,6 +81,10 @@ fun GameScreen(gameViewModel: GameViewModel = viewModel(), authViewModel: AuthVi
                     gameViewModel.update(deltaTime, width, height)
                     gameScoreViewModel.setCurrentScore(gameViewModel.Score)
                     scoreText = "${gameScoreViewModel.currentScore}"
+
+                    // TODO: Add pop up highscore and display the score as the simple top number with no boxes (like original game)
+//                    if (!hasShownHighScorePopup && gameScoreViewModel.currentScore > )
+
                     thingsToDraw = gameViewModel.GetCurrentFrame(spriteSheet)
                 }
                 lastTime = time
