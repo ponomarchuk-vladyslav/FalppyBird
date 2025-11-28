@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -117,6 +118,15 @@ fun RegisterScreen(
             renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT)
         }
 
+        IconButton(onClick = {
+            nav.popBackStack()
+        }, modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
+            Icon(
+                Icons.Default.ArrowBack,
+                contentDescription = "Back"
+            )
+        }
+
         Column(modifier = Modifier.padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 "Register new Account",
@@ -140,14 +150,18 @@ fun RegisterScreen(
                             password,
                             {
                                 password = it
-                            })
+                            },
+                            shouldHideText = true
+                        )
                         InputRowString(
                             "Confirm",
                             "Repeat Password",
                             repeatPassword,
                             {
                                 repeatPassword = it
-                            })
+                            },
+                            shouldHideText = true
+                        )
                     }
                 } else -> {
                     Row (Modifier.padding(top = 20.dp, bottom = 20.dp),

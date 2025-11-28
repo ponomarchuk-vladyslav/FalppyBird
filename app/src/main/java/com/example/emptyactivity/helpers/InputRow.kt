@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -25,13 +26,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.painter.BrushPainter
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @ExperimentalMaterial3Api
 @Composable
-fun InputRowString(title: String, textFieldText: String, dataField: String, updateDataField: (String) -> Unit, fillMaxHeight: Boolean = false) {
+fun InputRowString(title: String, textFieldText: String, dataField: String, updateDataField: (String) -> Unit, fillMaxHeight: Boolean = false, shouldHideText: Boolean = false) {
     var mod: Modifier = Modifier
 
     if (fillMaxHeight) {
@@ -54,7 +58,11 @@ fun InputRowString(title: String, textFieldText: String, dataField: String, upda
             colors = TextFieldDefaults.textFieldColors(
                 containerColor = Color.White.copy(alpha = 0.5f)
             ),
-            modifier = mod.padding(start = 10.dp).width(280.dp)
+            modifier = mod.padding(start = 10.dp).width(280.dp),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = if (shouldHideText) KeyboardType.Password else KeyboardType.Text
+            ),
+            visualTransformation = if (shouldHideText) PasswordVisualTransformation() else VisualTransformation.None
         )
     }
 }

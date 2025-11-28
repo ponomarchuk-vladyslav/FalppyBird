@@ -166,7 +166,9 @@ fun LoginScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModel
                     password,
                     {
                         password = it
-                    })
+                    },
+                    shouldHideText = true
+                )
             }
             Row (horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(onClick = {
