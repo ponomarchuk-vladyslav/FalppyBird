@@ -88,7 +88,7 @@ fun GameScreen(
         detectTapGestures {
             // Put the code for the tap here
             gameViewModel.HandleScreenTap()
-            soundViewModel.JumpSoundPlayer.start()
+            soundViewModel.playJumpSound()
         }
     }) {
         // Render the game here
