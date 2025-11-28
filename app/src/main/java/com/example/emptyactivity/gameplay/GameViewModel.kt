@@ -25,6 +25,9 @@ class GameViewModel: ViewModel() {
     private var _pipeSpawnDelay: Float = 0f
 
     private var _isGameOver: Boolean = false
+    private var _pauseTimer: Float = 0f
+    val PauseTimer: Float
+        get() = _pauseTimer
     private var _score: Int = 0
 
     val Score: Int
@@ -32,38 +35,46 @@ class GameViewModel: ViewModel() {
     var onGameOver: ((score: Int) -> Unit)? = null
 
     fun update(dt: Float, screenX: Int, screenY: Int) {
-        if (_bird.location.x == 0f && _bird.location.y == 0f) {
-            _bird = Bird(Location(200f, (screenY / 2).toFloat()), gravity = 150f, jumpVelocity = -250f)
-            _isGameOver = false
-        } else {
-            _bird.update(dt)
-        }
-
-        _pipes.forEach { pipe ->
-            pipe.SCALE = (screenY / 300).toInt()
-            pipe.update(dt, screenWidth = screenX, screenHeight = screenY)
-
-            if(pipe.RightSideBorderX < _bird.location.x && !pipe.Passed) {
-                _score += 1
-                pipe.Passed = true
+        if (_pauseTimer <= 0f) {
+            if (_bird.location.x == 0f && _bird.location.y == 0f) {
+                _bird = Bird(
+                    Location(200f, (screenY / 2).toFloat()),
+                    gravity = 150f,
+                    jumpVelocity = -250f
+                )
+                _isGameOver = false
+            } else {
+                _bird.update(dt)
             }
+
+            _pipes.forEach { pipe ->
+                pipe.SCALE = (screenY / 300).toInt()
+                pipe.update(dt, screenWidth = screenX, screenHeight = screenY)
+
+                if (pipe.RightSideBorderX < _bird.location.x && !pipe.Passed) {
+                    _score += 1
+                    pipe.Passed = true
+                }
+            }
+
+            _pipes = _pipes.filter { pipe ->
+                !pipe.Remove
+            }.toMutableList()
+
+            if (_pipeSpawnDelay <= 0f) {
+                _pipes.add(
+                    Pipe(speed = CurrentPipeSpeed, screenWidth = screenX, screenHeight = screenY)
+                )
+                _pipeSpawnDelay = CurrentPipeSpawnDelay
+            }
+
+            _pipeSpawnDelay -= dt;
+
+            CheckBirdCollision()
+            CheckIfBirdOutOfBounds(screenY)
+        } else {
+            _pauseTimer -= dt
         }
-
-        _pipes = _pipes.filter { pipe ->
-            !pipe.Remove
-        }.toMutableList()
-
-        if (_pipeSpawnDelay <= 0f) {
-            _pipes.add(
-                Pipe(speed = CurrentPipeSpeed, screenWidth = screenX, screenHeight = screenY)
-            )
-            _pipeSpawnDelay = CurrentPipeSpawnDelay
-        }
-
-        _pipeSpawnDelay -= dt;
-
-        CheckBirdCollision()
-        CheckIfBirdOutOfBounds(screenY)
     }
 
     fun GetCurrentFrame(spriteSheet: ImageBitmap): List<DrawScope.() -> Unit> {
@@ -82,7 +93,9 @@ class GameViewModel: ViewModel() {
     }
 
     fun HandleScreenTap() {
-        _bird.jump()
+        if (_pauseTimer <= 0f) {
+            _bird.jump()
+        }
     }
 
     fun CheckBirdCollision() {
@@ -104,11 +117,16 @@ class GameViewModel: ViewModel() {
     }
 
     fun resetGame(){
-        _bird = Bird(Location(0f, 0f))
-        _pipes.clear()
-        _isGameOver = false
-        _pipes
-        _score = 0
+        if (_isGameOver) {
+            _bird = Bird(Location(0f, 0f))
+            _pipes.clear()
+            _isGameOver = false
+            _pipes
+            _score = 0
+        }
     }
 
+    fun pause() {
+        _pauseTimer = 3f
+    }
 }
