@@ -82,7 +82,6 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
         }
         
         _soundsVolume.floatValue = temp
-
         //SoundPool.setVolume(_jumpSoundId.intValue, temp, temp)
 
         // Update in database if user is logged in
@@ -99,7 +98,6 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
         }
 
         _musicVolume.floatValue = temp
-
         MusicPlayer.setVolume(temp, temp)
 
         // Update in database if user is logged in
