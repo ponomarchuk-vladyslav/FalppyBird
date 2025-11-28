@@ -95,10 +95,10 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
     }
 
     fun playMusicForever() {
-        SoundPool.play(_musicSoundId.intValue, MusicVolume, MusicVolume, 0, -1, 1.0f)
+        _musicSoundId.intValue = SoundPool.play(_musicSoundId.intValue, MusicVolume, MusicVolume, 0, -1, 1.0f)
     }
 
     fun playJumpSound() {
-        _musicSoundId.intValue = SoundPool.play(_jumpSoundId.intValue, SoundsVolume, SoundsVolume, 1, 0, 1.0f)
+        SoundPool.play(_jumpSoundId.intValue, SoundsVolume, SoundsVolume, 1, 0, 1.0f)
     }
 }
