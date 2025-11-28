@@ -58,8 +58,6 @@ fun Router(modifier: Modifier = Modifier){
     val coinsViewModel: CoinsViewModel = viewModel(factory = CoinsViewModelFactory())
     val soundViewModel: SoundViewModel = viewModel(factory = SoundViewModelFactory(context))
 
-    soundViewModel.playMusicForever()
-
     CompositionLocalProvider(LocalNavController provides nav, LocalCoinsViewModel provides coinsViewModel) {
         NavHost(navController = nav, startDestination = Routes.Login, modifier = modifier.fillMaxSize()){
             composable(Routes.Main){MainScreen()}

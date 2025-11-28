@@ -29,12 +29,10 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
 
     // Sound ids used by the sound player
     private var _jumpSoundId = mutableIntStateOf(0)
-    private var _musicSoundId = mutableIntStateOf(0)
-    private var _musicPlaySoundId = mutableIntStateOf(0)
 
     // Actual sound player
     val SoundPool = SoundPool(10, AudioManager.STREAM_MUSIC, 1)
-    val MusicSoundPool = SoundPool(1, AudioManager.STREAM_MUSIC, 1)
+    val MusicPlayer = MediaPlayer.create(context, R.raw.background_music)
 
     // Track if user is logged in
     private val _isLoggedIn = MutableStateFlow(false)
@@ -59,7 +57,9 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
         }
 
         _jumpSoundId.intValue = SoundPool.load(context, R.raw.flap, 1)
-        _musicSoundId.intValue = MusicSoundPool.load(context, R.raw.background_music, 1)
+
+        MusicPlayer.isLooping = true
+        MusicPlayer.start()
     }
 
     fun setSoundVolume(volume: Float){
@@ -90,17 +90,18 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
 
         _musicVolume.floatValue = temp
 
-        MusicSoundPool.setVolume(_musicPlaySoundId.intValue, temp, temp)
+        MusicPlayer.setVolume(temp, temp)
 
         // Update in database if user is logged in
         if(isLoggedIn.value) authRepository.updateMusicVolume(temp)
     }
 
-    fun playMusicForever() {
-        _musicPlaySoundId.intValue = MusicSoundPool.play(_musicSoundId.intValue, MusicVolume, MusicVolume, 0, -1, 1.0f)
-    }
-
     fun playJumpSound() {
         SoundPool.play(_jumpSoundId.intValue, SoundsVolume, SoundsVolume, 1, 0, 1.0f)
+    }
+
+    override fun onCleared() {
+        MusicPlayer.stop()
+        MusicPlayer.release()
     }
 }
