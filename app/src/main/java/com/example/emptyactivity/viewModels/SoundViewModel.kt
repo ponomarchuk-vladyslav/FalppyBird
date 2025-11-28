@@ -1,6 +1,7 @@
 package com.example.emptyactivity.viewModels
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.SoundPool
@@ -31,7 +32,16 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
     private var _jumpSoundId = mutableIntStateOf(0)
 
     // Actual sound player
-    val SoundPool = SoundPool(10, AudioManager.STREAM_MUSIC, 1)
+    val attrs = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_GAME)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+
+    val soundPool = SoundPool.Builder()
+        .setMaxStreams(10)
+        .setAudioAttributes(attrs)
+        .build()
+    //val SoundPool = SoundPool(10, AudioManager., 1)
     val MusicPlayer = MediaPlayer.create(context, R.raw.background_music)
 
     // Track if user is logged in
@@ -56,7 +66,7 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
             }
         }
 
-        _jumpSoundId.intValue = SoundPool.load(context, R.raw.flap, 1)
+        _jumpSoundId.intValue = soundPool.load(context, R.raw.flap, 1)
 
         MusicPlayer.isLooping = true
         MusicPlayer.start()
@@ -97,7 +107,7 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
     }
 
     fun playJumpSound() {
-        SoundPool.play(_jumpSoundId.intValue, SoundsVolume, SoundsVolume, 1, 0, 1.0f)
+        soundPool.play(_jumpSoundId.intValue, SoundsVolume, SoundsVolume, 1, 0, 1.0f)
     }
 
     override fun onCleared() {
