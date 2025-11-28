@@ -147,4 +147,8 @@ class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
     fun setUserAnonymous() {
         authRepository.setUserAnonymous()
     }
+
+    fun updateHighScore(highScore: Int) {
+        authRepository.updateHighScore(highScore)
+    }
 }

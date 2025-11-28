@@ -28,28 +28,32 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.LocalCoinsViewModel
+import com.example.emptyactivity.LocalGameScoreViewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
+import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.factories.CoinsViewModelFactory
 import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
 import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.helpers.buttons.GameOverButtons
 import com.example.emptyactivity.items.CoinsWithViewModel
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import com.example.emptyactivity.viewModels.AuthViewModel
 import com.example.emptyactivity.viewModels.CoinsViewModel
 import kotlinx.coroutines.delay
 
 @Composable
-fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel()){
+fun GameOverScreen(score: Int = 0){
     val nav = LocalNavController.current
     val coinsViewModel = LocalCoinsViewModel.current
+    val gameScoreViewModel = LocalGameScoreViewModel.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     var showContent by remember { mutableStateOf(false) }
     var coinsRewarded by remember { mutableStateOf(false) }
 
-    val coinsReward = remember(viewModel.currentScore){
-        calculateCoinReward(viewModel.currentScore)
+    val coinsReward = remember(gameScoreViewModel.currentScore){
+        calculateCoinReward(gameScoreViewModel.currentScore)
     }
 
     LaunchedEffect(Unit) {
@@ -57,7 +61,7 @@ fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel()){
         showContent = true
 
         if (score > 0){
-            viewModel.setCurrentScore(score)
+            gameScoreViewModel.setCurrentScore(score)
         }
 
         delay(100)
@@ -90,8 +94,8 @@ fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel()){
 
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
 
-                Text(text = "Score: ${viewModel.currentScore}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.Black.copy(alpha = 0.6f), textAlign = TextAlign.Center)
-                Text(text = "High Score: ${viewModel.highScore}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.Black.copy(alpha = 0.6f), textAlign = TextAlign.Center)
+                Text(text = "Score: ${gameScoreViewModel.currentScore}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.Black.copy(alpha = 0.6f), textAlign = TextAlign.Center)
+                Text(text = "High Score: ${gameScoreViewModel.highScore}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.Black.copy(alpha = 0.6f), textAlign = TextAlign.Center)
             }
 
             if (coinsReward > 0){
@@ -104,7 +108,7 @@ fun GameOverScreen(score: Int = 0, viewModel: GameScoreViewModel = viewModel()){
                 }
             },
                 onRetryClick = {
-                    viewModel.resetScore()
+                    gameScoreViewModel.resetScore()
                     nav.navigate(Routes.Game){
                         popUpTo(Routes.Game) { inclusive = true }
                     }

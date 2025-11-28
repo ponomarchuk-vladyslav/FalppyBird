@@ -18,5 +18,7 @@ interface AuthRepository {
 
     fun setUserAnonymous()
 
+    fun updateHighScore(highScore: Int)
+
     fun updateCoins(amount: Int)
 }
