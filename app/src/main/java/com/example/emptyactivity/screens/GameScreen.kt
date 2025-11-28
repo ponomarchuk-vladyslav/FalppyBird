@@ -46,6 +46,8 @@ import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
+import com.example.emptyactivity.viewModels.AuthViewModel
+import com.example.emptyactivity.viewModels.SoundViewModel
 
 @Composable
 fun GameScreen(
