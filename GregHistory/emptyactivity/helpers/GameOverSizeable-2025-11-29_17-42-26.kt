@@ -1,0 +1,18 @@
+package com.example.emptyactivity.helpers
+
+import android.graphics.Canvas
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.unit.dp
+
+@Composable
+private fun GameOverSprite(spriteSheet: ImageBitmap, isLandscape: Boolean){
+    val width = if (isLandscape) 144.dp else 192.dp
+    val height = if (isLandscape) 32.dp else 42.dp
+
+    Canvas(modifier = Modifier.size(width = width, height = height)){
+        val sprite = Sprites.GAME_OVER
+    }
+}
