@@ -12,8 +12,10 @@ import androidx.lifecycle.ViewModel
 import com.example.emptyactivity.R
 import com.example.emptyactivity.entities.Bird
 import com.example.emptyactivity.helpers.Location
+import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import com.example.emptyactivity.sprites.SpriteFactory.renderGroundFill
 import kotlin.collections.plusAssign
 
 class GameViewModel: ViewModel() {
@@ -21,7 +23,7 @@ class GameViewModel: ViewModel() {
     private var _bird: Bird = Bird(Location(0f, 0f))
 
     var CurrentPipeSpawnDelay: Float = 2f
-    var CurrentPipeSpeed: Int = 300
+    var CurrentPipeSpeed: Int = 350
     private var _pipeSpawnDelay: Float = 0f
 
     private var _isGameOver: Boolean = false
@@ -32,12 +34,7 @@ class GameViewModel: ViewModel() {
     var onGameOver: ((score: Int) -> Unit)? = null
 
     fun update(dt: Float, screenX: Int, screenY: Int) {
-        if (_bird.location.x == 0f && _bird.location.y == 0f) {
-            _bird = Bird(Location(200f, (screenY / 2).toFloat()), gravity = 150f, jumpVelocity = -250f)
-            _isGameOver = false
-        } else {
-            _bird.update(dt)
-        }
+        _bird.update(dt)
 
         _pipes.forEach { pipe ->
             pipe.SCALE = (screenY / 300).toInt()
@@ -65,18 +62,24 @@ class GameViewModel: ViewModel() {
         CheckBirdCollision()
         CheckIfBirdOutOfBounds(screenY)
     }
+    
+    fun initializeBird(screenX: Int, screenY: Int){
+        if (_bird.location.x != 200f){
+            _bird = Bird(Location(200f, (screenY / 2).toFloat()), gravity = 1200f, jumpVelocity = -10650f)
+        }
+    }
 
     fun GetCurrentFrame(spriteSheet: ImageBitmap): List<DrawScope.() -> Unit> {
         var output = mutableListOf<DrawScope.() -> Unit>()
 
-        output.add { renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT) }
-        _pipes.forEach { pipe ->
-            output += pipe.render(spriteSheet)
-        }
-
+        output.add { renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT, UseGround = false) }
         _bird.render(spriteSheet).forEach { thing ->
             output += thing
         }
+        _pipes.forEach { pipe ->
+            output += pipe.render(spriteSheet)
+        }
+        output.add { renderGroundFill(spriteSheet = spriteSheet, sprite = Sprites.FLOOR) }
 
         return output
     }
@@ -106,8 +109,8 @@ class GameViewModel: ViewModel() {
     fun resetGame(){
         _bird = Bird(Location(0f, 0f))
         _pipes.clear()
+        _pipeSpawnDelay = 2f
         _isGameOver = false
-        _pipes
         _score = 0
     }
 

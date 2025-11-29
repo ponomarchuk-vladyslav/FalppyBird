@@ -74,13 +74,13 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
 
     fun setSoundVolume(volume: Float){
         var temp = volume
-        
+
         if (volume > 1f) {
             temp = 1f
         } else if (volume < 0f) {
             temp = 0f
         }
-        
+
         _soundsVolume.floatValue = temp
         //SoundPool.setVolume(_jumpSoundId.intValue, temp, temp)
 

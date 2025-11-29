@@ -5,9 +5,6 @@ import androidx.compose.ui.unit.IntSize
 import com.example.emptyactivity.sprites.Sprite
 
 object Sprites {
-
-    //    val BG_DAY = Sprite(IntOffset(0, 0), IntSize(165, 250))
-//    val BG_NIGHT = Sprite(IntOffset(145,0), IntSize(165,250))
     private const val BG_W = 144
     private const val BG_H = 256
     private const val DAY_X = 0
@@ -27,6 +24,22 @@ object Sprites {
     val YELLOWBIRD = Sprite(IntOffset(0, 490), IntSize(25, 13))
     val YELLOWBIRD2 = Sprite(IntOffset(28, 490), IntSize(25, 13))
     val YELLOWBIRD3 = Sprite(IntOffset(56, 490), IntSize(25, 13))
-}
 
-// 463 close to yellow 64
+    val SCOREBOX = Sprite(IntOffset(3, 259), IntSize(113, 57))
+
+    val LEADERBOARD = Sprite(IntOffset(414, 118), IntSize(52, 29))
+
+    val FLOOR = Sprite(IntOffset(292, 0), IntSize(161,56))
+    val PLAY = Sprite(IntOffset(354, 118), IntSize(52, 29))
+    val TAPTOPLAY = Sprite(IntOffset(292, 91), IntSize(57, 49))
+    val OK = Sprite(IntOffset(462, 42), IntSize(40, 14))
+    val BROWN_PIPE = Sprite(IntOffset(0, 323), IntSize(25, 160))
+    val GET_READY = Sprite(IntOffset(295, 59), IntSize(92, 21))
+    val GAME_OVER = Sprite(IntOffset(395, 59), IntSize(96, 21))
+    val PAUSE = Sprite(IntOffset(121, 306), IntSize(13, 14))
+    val NEW = Sprite(IntOffset(112, 501), IntSize(16, 7))
+    val BRONZE_COIN = Sprite(IntOffset(112, 477), IntSize(22, 22))
+    val SILVER_COIN = Sprite(IntOffset(112, 453), IntSize(22, 22))
+    val GOLD_COIN = Sprite(IntOffset(121, 282), IntSize(22, 22))
+    val PLATINUM_COIN = Sprite(IntOffset(121, 258), IntSize(22, 22))
+}
