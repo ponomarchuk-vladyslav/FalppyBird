@@ -13,7 +13,7 @@ import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithState
 import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
 import java.util.Collections.rotate
 
-data class Bird(val location: Location, var velocity: Float = 0f, val scale: Float = 8.0f, val gravity: Float = 0.0015f, val jumpVelocity: Float = -0.85f,
+data class Bird(val location: Location, var velocity: Float = 0f, val scale: Float = 8.0f, val gravity: Float = 0.0015f, val jumpVelocity: Float = -0.85f, var isDead: Boolean = false,
     val animationState: SpriteFactory.AnimationState = SpriteFactory.AnimationState(frames = listOf(
         Sprites.FLAPPYBIRD,
         Sprites.FLAPPYBIRD2,
@@ -43,6 +43,9 @@ data class Bird(val location: Location, var velocity: Float = 0f, val scale: Flo
         )
 
         val rotation: Float get() {
+            if (isDead){
+                return 90f
+            }
             val maxRotation = 25f
             val velocityRange = 1.5f
             return (velocity / velocityRange * maxRotation).coerceIn(-maxRotation, maxRotation)

@@ -1,14 +1,11 @@
-package com.example.emptyactivity.gameplay
+package com.example.emptyactivity.entities
 
-import android.R.attr.x
-import android.R.attr.y
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.example.emptyactivity.helpers.Hitbox
 import com.example.emptyactivity.helpers.Location
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
-import kotlin.ranges.random
 
 // A pipe object. Effectively two pipes, one on top of another, with a gap between them, going from the right to left of the screen at a given speed.
 class Pipe {
@@ -42,7 +39,7 @@ class Pipe {
         // Spawn the pipe at the edge of the landscape width, that way if the pipe is created in portrait mode and the screen is rotated, it won't end up being awkwardly moved.
         // The y is the middle between the pipes, set it to the screen middle with the offset
         _location.setPosition(largestDimension.toFloat(), ((screenHeight / 2) + _yOffset).toFloat());
-        
+
         _gap = smallestDimension / 2;
         _speed = speed;
 
@@ -93,7 +90,7 @@ class Pipe {
         val bottomY = _location.y + (_gap / 2)
 
         val x = _location.x - (SpriteFactory.PIPE_GREEN_TOP.size.width / 2)
-        
+
         return listOf() {
             renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_TOP, x.toInt(), topY.toInt(), SCALE)
             renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_BOTTOM, x.toInt(), bottomY.toInt(), SCALE)

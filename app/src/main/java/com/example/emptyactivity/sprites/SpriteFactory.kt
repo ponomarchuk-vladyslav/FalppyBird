@@ -3,6 +3,7 @@ package com.example.emptyactivity.sprites
 import android.R.attr.x
 import android.R.attr.y
 import android.icu.number.Scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.BitmapPainter
@@ -174,7 +175,7 @@ object SpriteFactory {
             )
         }
 
-    fun DrawScope.renderGroundFill(spriteSheet: ImageBitmap, sprite: Sprite){
+    fun DrawScope.renderGroundFill(spriteSheet: ImageBitmap, sprite: Sprite, offset: Float = 0f){
         val isLandscape = size.width > size.height
         val groundHeight = if (isLandscape){
             size.height * 0.12f
@@ -187,7 +188,11 @@ object SpriteFactory {
 
         val yPosition = size.height.toInt() - tileHeight
 
-        var x = 0
+        // Calculate wrapped offset so it loops
+        val wrappedOffset = offset % tileWidth
+        var x = wrappedOffset.toInt()
+
+        if (x > 0) x -= tileWidth
         while(x < size.width){
             drawImage(image = spriteSheet, srcOffset = sprite.offset, srcSize = sprite.size, dstOffset = IntOffset(x, yPosition), dstSize = IntSize(tileWidth, tileHeight))
             x+=tileWidth
