@@ -13,15 +13,39 @@ import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithState
 import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
 import java.util.Collections.rotate
 
-data class Bird(val location: Location, var velocity: Float = 0f, val scale: Float = 8.0f, val gravity: Float = 0.0015f, val jumpVelocity: Float = -0.85f,
+data class Bird(val location: Location, var velocity: Float = 0f, val scale: Float = 8.0f, val gravity: Float = 0.0015f, val jumpVelocity: Float = -0.85f, var isDead: Boolean = false,
     val animationState: SpriteFactory.AnimationState = SpriteFactory.AnimationState(frames = listOf(
         Sprites.FLAPPYBIRD,
         Sprites.FLAPPYBIRD2,
         Sprites.FLAPPYBIRD3), frameDuration = 100))
     {
 
-    val hitbox: Hitbox = Hitbox(location = location, width = Sprites.FLAPPYBIRD.size.width * scale - 40, height = Sprites.FLAPPYBIRD.size.height * scale - 55)
+        // Calculate sprite dimensions
+        private val spriteWidth: Float get() = Sprites.FLAPPYBIRD.size.width * scale - 35
+        private val spriteHeight: Float get() = Sprites.FLAPPYBIRD.size.height * scale
+
+
+        // Hitbox padding
+        private val hitboxPaddingX: Float = 20f
+        private val hitboxPaddingY: Float = -6.25f
+
+        // Calculate hitbox dimensions
+        private val hitboxWidth: Float get() = spriteWidth - (hitboxPaddingX * 2)
+        private val hitboxHeight: Float get() = spriteHeight - (hitboxPaddingY * 2)
+
+        // Create hitbox centered on the sprite using offsets
+        val hitbox: Hitbox = Hitbox(
+            location = location,
+            width = hitboxWidth,
+            height = hitboxHeight,
+            offsetX = hitboxPaddingX,
+            offsetY = hitboxPaddingY
+        )
+
         val rotation: Float get() {
+            if (isDead){
+                return 90f
+            }
             val maxRotation = 25f
             val velocityRange = 1.5f
             return (velocity / velocityRange * maxRotation).coerceIn(-maxRotation, maxRotation)
@@ -29,7 +53,7 @@ data class Bird(val location: Location, var velocity: Float = 0f, val scale: Flo
 
         fun update(deltaTime: Float) {
             velocity += gravity * deltaTime
-            velocity = velocity.coerceIn(-250f, 350f)
+            velocity = velocity.coerceIn(-900f, 950f)
             location.update(addX = 0f, addY = (velocity * deltaTime))
 
             animationState.updateFrame(currentTime = System.currentTimeMillis())
