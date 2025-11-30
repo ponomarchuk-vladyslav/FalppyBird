@@ -1,6 +1,11 @@
 package com.example.emptyactivity.screens
 
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -10,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -36,6 +42,7 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -66,51 +73,6 @@ fun MainScreen(
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird) // to change into sprites class
     val coinsViewModel = LocalCoinsViewModel.current
-//    val bird = remember { Bird(location = Location(x = 40f, y = 200f)) }
-//
-//    var frameCounter by remember { mutableStateOf(0) }
-//    var lastUpdateTime by remember { mutableStateOf(System.currentTimeMillis()) }
-//
-//    LaunchedEffect(Unit) {
-//        while(true){ // test code do not use this in productionj pls thx ;)
-//            val currentTime = System.currentTimeMillis()
-//            val deltaTime = currentTime - lastUpdateTime
-//
-//            bird.update(deltaTime)
-//            lastUpdateTime = currentTime
-//            frameCounter ++
-//
-//            delay(16)
-//        }
-//    }
-//
-//    Box(modifier = Modifier.fillMaxSize().clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { bird.jump() }){
-//        Canvas(Modifier.fillMaxSize()) {
-//            frameCounter
-//
-//            renderBackgroundFill(spriteSheet = spriteSheet, sprite = Sprites.BG_NIGHT)
-//
-//            with(bird){
-//                render(spriteSheet, debugMode = true)
-//            }
-//        }
-//
-//        IconButton(onClick = {
-//            // Navigate to settings
-//            nav.navigate(Routes.Settings)
-//        },
-//            modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)) {
-//            Icon(Icons.Default.Settings, contentDescription = "Settings")
-//        }
-//
-//        Text(
-//            "Tap to start",
-//            color = Color.White,
-//            fontSize = 28.sp,
-//            fontWeight = FontWeight.Bold,
-//            modifier = Modifier.align(Alignment.Center)
-//        )
-//    }
 
     Box(modifier = Modifier
         .fillMaxSize()
@@ -118,13 +80,6 @@ fun MainScreen(
     ){
         Canvas(Modifier.fillMaxSize()){
             renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT)
-//            val background = SpriteFactory.BG_NIGHT
-//            val backgroundRatio = background.size.width.toFloat() / background.size.height
-//            val backgroundHeight = size.height
-//            val backgroundWidth = backgroundHeight * backgroundRatio
-//            val horizontalOffset = ((size.width - backgroundWidth) / 2f).toInt()
-//
-//            drawImage(image = spriteSheet, srcOffset = background.offset, srcSize = background.size, dstOffset = IntOffset(horizontalOffset, 0), dstSize = IntSize(backgroundWidth.toInt(), backgroundHeight.toInt()))
         }
 
         IconButton(onClick = {
@@ -137,7 +92,6 @@ fun MainScreen(
 
         Card(modifier = Modifier.align(Alignment.TopStart).padding(16.dp)){
             CoinsWithViewModel(coinsViewModel = coinsViewModel, animate = true, animationDuration = 800)
-//            Coins(amount = 12555, animate = true)
         }
 
         Box(modifier = Modifier
@@ -145,20 +99,77 @@ fun MainScreen(
             .padding(start = 10.dp)
             .width(80.dp)
             .height(40.dp)){
-            //AnimateBird() // Method to animate the bird for like main screen
+
             Canvas(Modifier.fillMaxSize()){
                 val flappyBird = SpriteFactory.FLAPPYBIRD
                 drawImage(image = spriteSheet, srcOffset = flappyBird.offset, srcSize = flappyBird.size, dstOffset = IntOffset(0,0), dstSize = IntSize(size.width.toInt(), size.height.toInt()))
             }
         }
 
-        Text(
-            "Tap to start",
-            color = Color.White,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.align(Alignment.Center)
+        val infiniteTransition = rememberInfiniteTransition(label = "colorShift")
+        val colorShift by infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(animation = tween(durationMillis = 1250, easing = LinearEasing)),
+            label = "colorShift"
         )
+        
+        val rainbowColor = Color.hsl(colorShift, 1f, 0.37f)
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(
+                text = "TAP TO START",
+                style = TextStyle(
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = rainbowColor,
+                    letterSpacing = 4.sp
+                ), modifier = Modifier.offset(x = (-3).dp, y = (-3).dp)
+            )
+            Text(
+                text = "TAP TO START",
+                style = TextStyle(
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = rainbowColor,
+                    letterSpacing = 4.sp
+                ), modifier = Modifier.offset(x = 3.dp, y = (-3).dp)
+            )
+            Text(
+                text = "TAP TO START",
+                style = TextStyle(
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = rainbowColor,
+                    letterSpacing = 4.sp
+                ), modifier = Modifier.offset(x = (-3).dp, y = 3.dp)
+            )
+            Text(
+                text = "TAP TO START",
+                style = TextStyle(
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = rainbowColor,
+                    letterSpacing = 4.sp
+                ), modifier = Modifier.offset(x = 3.dp, y = 3.dp)
+            )
+
+            Text(
+                text = "TAP TO START",
+                style = TextStyle(
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.White,
+                    letterSpacing = 4.sp
+                )
+            )
+        }
+//        Text(
+//            "Tap to start",
+//            color = Color.White,
+//            fontSize = 28.sp,
+//            fontWeight = FontWeight.Bold,
+//            modifier = Modifier.align(Alignment.Center)
+//        )
 
         Row (horizontalArrangement = Arrangement.spacedBy(48.dp), modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)) {
             Box(
