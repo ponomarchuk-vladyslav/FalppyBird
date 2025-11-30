@@ -29,7 +29,8 @@ data class Bird(
             birdColor.sprite3
         ),
         frameDuration = 100
-    )
+    ),
+    val isGambleBird: Boolean = false
 ) {
 
     // Calculate sprite dimensions
@@ -66,7 +67,14 @@ data class Bird(
     fun update(deltaTime: Float) {
         velocity += gravity * deltaTime
         velocity = velocity.coerceIn(-900f, 950f)
-        location.update(addX = 0f, addY = (velocity * deltaTime))
+
+        // The float velocity number to add to the location
+        val amountToAdd: Float = velocity * deltaTime
+
+        location.update(
+            addX = if (isGambleBird) amountToAdd else 0f,
+            addY = if (!isGambleBird) amountToAdd else 0f
+        )
 
         animationState.updateFrame(currentTime = System.currentTimeMillis())
     }

@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -35,10 +36,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -87,14 +90,13 @@ fun GambleScreen() {
     val amountOfBirdsInList: Int = 20
 
     // Generate a list of random Birds to roll
-    val birdsToRoll: SnapshotStateList<Bird> = mutableStateListOf<Bird>()
+    val birdsToRoll: SnapshotStateList<Bird> = remember { mutableStateListOf<Bird>() }
 
     // Add a certain amount of birds to the list
     for (i in 0..amountOfBirdsInList - 1) {
         birdsToRoll.add(
             Bird(
                 Location(200f, 200f - 100f * i),
-                gravity = 0f,
                 jumpVelocity = 0f,
                 // The "until" parameter for Random.nextInt is exclusive, so we don't need
                 // to remove 1 from the size of a list even if it is an index.
@@ -103,9 +105,47 @@ fun GambleScreen() {
                         from = 0,
                         until = possibleBirdColors.size
                     )
-                ]
+                ],
+                isGambleBird = true
             )
         )
+    }
+
+    // A list of DrawScopes used to render the birds
+    var thingsToDraw by remember { mutableStateOf(listOf<DrawScope.() -> Unit>()) }
+
+    // Copied from GameScreen
+    // Basically, updates and renders all the birds from the rolling
+    LaunchedEffect(isRolling) {
+        if (!isRolling) return@LaunchedEffect
+
+        var lastTime = 0L
+
+        while (true) {
+            withFrameNanos { time ->
+                if (lastTime != 0L) {
+                    // Get the difference between now and the last time this was run.
+                    // Basically, it compensates for lower-end machines, making everything
+                    // look relatively smooth no matter how performant the machine.
+                    val deltaTime = (time - lastTime) / 1_000_000_000f // seconds
+
+                    // Update each bird in the roll list
+                    birdsToRoll.forEach { bird ->
+                        bird.update(deltaTime)
+                    }
+
+                    // After updating each bird, now render each bird in the roll list
+                    // I decided not to include both the update and render one after the other,
+                    // because I think it might work weird if the update takes a bit long and not
+                    // all birds are rendered at the same time because of it.
+                    birdsToRoll.forEach { bird ->
+                        thingsToDraw = bird.render(spriteSheet)
+                    }
+                }
+
+                lastTime = time
+            }
+        }
     }
 
     Box (modifier = Modifier.fillMaxSize()) {
@@ -117,6 +157,12 @@ fun GambleScreen() {
             val horizontalOffset = ((size.width - backgroundWidth) / 2f).toInt()
 
             drawImage(image = spriteSheet, srcOffset = background.offset, srcSize = background.size, dstOffset = IntOffset(horizontalOffset, 0), dstSize = IntSize(backgroundWidth.toInt(), backgroundHeight.toInt()))
+
+            // Basically, this draws all things to draw on the canvas.
+            // The things to draw for this screen are only the birds in the roll list
+            thingsToDraw.forEach { thing ->
+                thing(this)
+            }
         }
 
         // These three composables before the Column are the things to see at the top of the screen.
