@@ -2,6 +2,7 @@ package com.example.emptyactivity.screens
 
 import android.R.attr.x
 import android.graphics.Canvas
+import android.telecom.VideoProfile.isPaused
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,13 +19,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,6 +67,7 @@ import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
 import com.example.emptyactivity.viewModels.AuthViewModel
 import com.example.emptyactivity.viewModels.SoundViewModel
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 @Composable
 fun GameScreen(
@@ -75,12 +81,12 @@ fun GameScreen(
     var thingsToDraw by remember { mutableStateOf(gameViewModel.GetCurrentFrame(spriteSheet)) }
     var scoreText by remember { mutableStateOf("") }
 
-    // Capture high scdore at game start
+    // Capture high score at game start
     var hasShownHighScorePopup by rememberSaveable { mutableStateOf(false) }
     var showHighScorePopup by rememberSaveable { mutableStateOf(false) }
 
     var isReady by rememberSaveable { mutableStateOf(false) }
-
+    var pauseTimer by remember { mutableIntStateOf(0) }
     val gameScoreViewModel = LocalGameScoreViewModel.current
 
     val initialHighScore = remember { gameScoreViewModel.highScore }
@@ -110,6 +116,7 @@ fun GameScreen(
                     gameViewModel.update(deltaTime, width, height)
                     gameScoreViewModel.setCurrentScore(gameViewModel.Score)
                     scoreText = "${gameScoreViewModel.currentScore}"
+                    pauseTimer = gameViewModel.PauseTimer.roundToInt()
 
                     if (!hasShownHighScorePopup && gameScoreViewModel.currentScore > initialHighScore && initialHighScore >= 0){
                         hasShownHighScorePopup = true
@@ -194,7 +201,7 @@ fun GameScreen(
     }
 
     Box(Modifier.fillMaxSize()) {
-        IconButton(
+        IconButton (
             onClick = {
                 // Navigate to settings
                 gameViewModel.pause()
@@ -202,7 +209,10 @@ fun GameScreen(
             },
             modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
         ) {
-            Icon(Icons.Default.Settings, contentDescription = "Settings")
+            Canvas(modifier = Modifier.size(20.dp)) {
+                drawImage(image = spriteSheet, srcOffset = Sprites.PAUSE.offset, srcSize = Sprites.PAUSE.size, dstOffset = IntOffset(0,0), dstSize =
+                    IntSize(size.width.toInt(), size.height.toInt()))
+            }
         }
 
         if (pauseTimer > 0) {
