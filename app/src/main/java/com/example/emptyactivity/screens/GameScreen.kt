@@ -2,6 +2,9 @@ package com.example.emptyactivity.screens
 
 import android.R.attr.x
 import android.graphics.Canvas
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -10,9 +13,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +39,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -43,11 +52,14 @@ import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.factories.SoundViewModelFactory
 import com.example.emptyactivity.gameplay.GameViewModel
 import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
+import com.example.emptyactivity.helpers.Sprites
+import com.example.emptyactivity.sprites.Sprite
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
 import com.example.emptyactivity.viewModels.AuthViewModel
 import com.example.emptyactivity.viewModels.SoundViewModel
+import kotlinx.coroutines.delay
 
 @Composable
 fun GameScreen(
@@ -61,10 +73,15 @@ fun GameScreen(
     var thingsToDraw by remember { mutableStateOf(gameViewModel.GetCurrentFrame(spriteSheet)) }
     var scoreText by remember { mutableStateOf("") }
 
+    // Capture high scdore at game start
     var hasShownHighScorePopup by rememberSaveable { mutableStateOf(false) }
     var showHighScorePopup by rememberSaveable { mutableStateOf(false) }
 
+    var isReady by rememberSaveable { mutableStateOf(false) }
+
     val gameScoreViewModel = LocalGameScoreViewModel.current
+
+    val initialHighScore = remember { gameScoreViewModel.highScore }
 
     val displayMetrics = LocalContext.current.resources.displayMetrics
 
@@ -73,12 +90,15 @@ fun GameScreen(
 
     LaunchedEffect(Unit) {
         gameViewModel.resetGame()
+        gameViewModel.initializeBird(width, height)
         gameViewModel.onGameOver = { score ->
             nav.navigate(Routes.GameOver)
         }
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(isReady) {
+        if (!isReady) return@LaunchedEffect
+
         var lastTime = 0L
 
         while (true) {
@@ -89,8 +109,10 @@ fun GameScreen(
                     gameScoreViewModel.setCurrentScore(gameViewModel.Score)
                     scoreText = "${gameScoreViewModel.currentScore}"
 
-                    // TODO: Add pop up highscore and display the score as the simple top number with no boxes (like original game)
-//                    if (!hasShownHighScorePopup && gameScoreViewModel.currentScore > )
+                    if (!hasShownHighScorePopup && gameScoreViewModel.currentScore > initialHighScore && initialHighScore >= 0){
+                        hasShownHighScorePopup = true
+                        showHighScorePopup = true
+                    }
 
                     thingsToDraw = gameViewModel.GetCurrentFrame(spriteSheet)
                 }
@@ -99,47 +121,73 @@ fun GameScreen(
         }
     }
 
-    Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
-        detectTapGestures {
-            // Put the code for the tap here
-            gameViewModel.HandleScreenTap()
-            soundViewModel.playJumpSound()
-        }
-    }) {
-        // Render the game here
-        thingsToDraw.forEach { thing ->
-            thing(this)
+    LaunchedEffect(showHighScorePopup) {
+        if (showHighScorePopup){
+            delay(2000)
+            showHighScorePopup = false
         }
     }
 
-    Row (
-        modifier = Modifier.fillMaxSize().padding(top = (height / 20).dp),
-        horizontalArrangement = Arrangement.Center
-    ) {
-        Card(
-            Modifier.height(100.dp).width(200.dp),
-            ) {
-            Column (
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                if (gameScoreViewModel.currentScore == gameScoreViewModel.highScore) {
-                    Text(
-                        text = "Highscore!",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black.copy(alpha = 0.6f),
-                        textAlign = TextAlign.Center
-                    )
-                }
-                Text(
-                    text = scoreText,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black.copy(alpha = 0.6f),
-                    textAlign = TextAlign.Center)
+    LaunchedEffect(Unit) {
+        delay(2000)
+        isReady = true
+    }
+
+    LaunchedEffect(isReady) {
+        if (!isReady) {
+            while (!isReady){
+                thingsToDraw = gameViewModel.GetCurrentFrame(spriteSheet)
+                delay(16)
             }
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()){
+        Canvas(Modifier.fillMaxSize().pointerInput(Unit){
+            detectTapGestures {
+                if (isReady) {
+                    gameViewModel.HandleScreenTap()
+                    soundViewModel.playJumpSound()
+                }
+            }
+        }) {
+            thingsToDraw.forEach { thing ->
+                thing(this)
+            }
+        }
+
+        Box(modifier = Modifier.align(Alignment.TopCenter).padding(top = 48.dp)) {
+            // a black type-ish outline/shadow layer
+            Text(text = scoreText, fontSize = 72.sp, fontWeight = FontWeight.Bold, color = Color.Black, modifier = Modifier.offset(x = 3.dp, y = 3.dp))
+            Text(text = scoreText, fontSize = 72.sp, fontWeight = FontWeight.Bold, color = Color.Black, modifier = Modifier.offset(x = (-3).dp, y = 3.dp))
+            Text(text = scoreText, fontSize = 72.sp, fontWeight = FontWeight.Bold, color = Color.Black, modifier = Modifier.offset(x = 3.dp, y = (-3).dp))
+            Text(text = scoreText, fontSize = 72.sp, fontWeight = FontWeight.Bold, color = Color.Black, modifier = Modifier.offset(x = (-3).dp, y = (-3).dp))
+            Text(text = scoreText, fontSize = 72.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        }
+
+        if (!isReady){
+            Column(modifier = Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                Canvas(modifier = Modifier.size(width = 184.dp, height = 42.dp)){
+                    val sprite = Sprites.GET_READY
+                    drawImage(image = spriteSheet, srcOffset = sprite.offset, srcSize = sprite.size, dstOffset = IntOffset(0,0), dstSize = IntSize(size.width.toInt(), size.height.toInt()))
+                }
+                Canvas(modifier = Modifier.size(width = 114.dp, height = 98.dp)) {
+                    val sprite = Sprites.TAPTOPLAY
+                    drawImage(image = spriteSheet, srcOffset = sprite.offset, srcSize = sprite.size, dstOffset = IntOffset(0,0), dstSize = IntSize(size.width.toInt(), size.height.toInt()))
+                }
+            }
+        }
+
+        // Highscore pop up (only should pop up once)
+        AnimatedVisibility(visible = showHighScorePopup, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopCenter).padding(bottom = 100.dp)) {
+           Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(
+               containerColor = Color(0xFFFFD700)
+           ), elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)){
+                Row(modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically){
+                    Text(text = "", fontSize = 28.sp)
+                    Text(text = " New High Score!", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8B4513))
+                }
+           }
         }
     }
 }
