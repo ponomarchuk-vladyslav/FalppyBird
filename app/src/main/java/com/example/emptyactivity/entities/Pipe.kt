@@ -45,10 +45,11 @@ class Pipe {
 
         // the y of the top pipe
         val topY = (_location.y - (_gap / 2)) - (SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE)
-        val topLocation = Location(_location.x, topY)
+        val x = _location.x - (SpriteFactory.PIPE_GREEN_TOP.size.width / 2)
+        val topLocation = Location(x, topY)
         // the y of the bottom pipe
         val bottomY = _location.y + (_gap / 2)
-        val bottomLocation = Location(_location.x, bottomY)
+        val bottomLocation = Location(x, bottomY)
         // the width and height of both pipes
         val width = SpriteFactory.PIPE_GREEN_TOP.size.width * SCALE
         val height = SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE
@@ -67,9 +68,10 @@ class Pipe {
 
         // Updates the y of the top and bottom pipe, along with dimensions
         val topY = (_location.y - (_gap / 2)) - (SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE)
-        val topLocation = Location(_location.x, topY)
+        val x = _location.x - (SpriteFactory.PIPE_GREEN_TOP.size.width / 2)
+        val topLocation = Location(x, topY)
         val bottomY = _location.y + (_gap / 2)
-        val bottomLocation = Location(_location.x, bottomY)
+        val bottomLocation = Location(x, bottomY)
         val width = SpriteFactory.PIPE_GREEN_TOP.size.width * SCALE
         val height = SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE
 
@@ -85,7 +87,7 @@ class Pipe {
         CheckIfOffScreen(largestDimension, screenWidth)
     }
 
-    fun render(spriteSheet: ImageBitmap): List<DrawScope.() -> Unit> {
+    fun render(spriteSheet: ImageBitmap, debugMode: Boolean = false): List<DrawScope.() -> Unit> {
         val topY = (_location.y - (_gap / 2)) - (SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE)
         val bottomY = _location.y + (_gap / 2)
 
@@ -94,6 +96,14 @@ class Pipe {
         return listOf() {
             renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_TOP, x.toInt(), topY.toInt(), SCALE)
             renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_BOTTOM, x.toInt(), bottomY.toInt(), SCALE)
+            if (debugMode) {
+                with (_topHitbox) {
+                    renderDebug()
+                }
+                with(_bottomHitbox) {
+                    renderDebug()
+                }
+            }
         }
     }
 
