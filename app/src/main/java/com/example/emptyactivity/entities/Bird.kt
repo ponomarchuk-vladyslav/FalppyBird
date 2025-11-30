@@ -18,7 +18,7 @@ data class Bird(
     val location: Location,
     var velocity: Float = 0f,
     val scale: Float = 8.0f,
-    val gravity: Float = 0.0015f,
+    var gravity: Float = 0.0015f,
     val jumpVelocity: Float = -0.85f,
     var isDead: Boolean = false,
     val birdColor: BirdColor = BirdColor.Red,
@@ -56,6 +56,10 @@ data class Bird(
     )
 
     val rotation: Float get() {
+        if (isGambleBird) {
+            return 0f
+        }
+
         if (isDead){
             return 90f
         }
@@ -66,7 +70,10 @@ data class Bird(
 
     fun update(deltaTime: Float) {
         velocity += gravity * deltaTime
-        velocity = velocity.coerceIn(-900f, 950f)
+        velocity = velocity.coerceIn(
+            if (isGambleBird) 0f else -900f,
+            950f
+        )
 
         // The float velocity number to add to the location
         val amountToAdd: Float = velocity * deltaTime
