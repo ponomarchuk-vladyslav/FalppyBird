@@ -1,0 +1,140 @@
+package com.example.emptyactivity.screens
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults.cardColors
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.emptyactivity.helpers.DisplayGivenList
+import com.example.emptyactivity.helpers.rememberMutableStateListOf
+import com.example.emptyactivity.LocalNavController
+import com.example.emptyactivity.R
+import com.example.emptyactivity.sprites.SpriteFactory
+import kotlin.collections.iterator
+import kotlin.random.Random
+
+@Composable
+fun GambleScreen() {
+    val nav = LocalNavController.current
+    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+
+    Box (modifier = Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()){
+            val background = SpriteFactory.BG_NIGHT
+            val backgroundRatio = background.size.width.toFloat() / background.size.height
+            val backgroundHeight = size.height
+            val backgroundWidth = backgroundHeight * backgroundRatio
+            val horizontalOffset = ((size.width - backgroundWidth) / 2f).toInt()
+
+            drawImage(image = spriteSheet, srcOffset = background.offset, srcSize = background.size, dstOffset = IntOffset(horizontalOffset, 0), dstSize = IntSize(backgroundWidth.toInt(), backgroundHeight.toInt()))
+        }
+
+        IconButton(onClick = {
+            nav.popBackStack()
+        }, modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
+            Icon(
+                Icons.Default.ArrowBack,
+                contentDescription = "Back"
+            )
+        }
+
+        // Column to hold the whole screen. Probably turn into a row when rotating
+        Column(Modifier.padding(start = 25.dp, end = 25.dp, top = 50.dp)) {
+            // Card that holds what you got from your roll.
+            // Maybe add animation when time permits in the project.
+            Card(
+                Modifier.fillMaxWidth(),
+                colors = cardColors(
+                    containerColor = Color.White.copy(alpha = 0.5f)
+                )
+            ) {
+                Text(
+                    text = "",
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally),
+                    fontSize = 100.sp
+                )
+            }
+
+            // Button to roll a new item
+            Button(
+                onClick = {
+
+                },
+                Modifier.align(Alignment.CenterHorizontally)
+            ) {
+                Text("Roll New Number")
+            }
+
+            Column(
+                Modifier
+                    .background(color = Color.Transparent)
+                    .fillMaxWidth()
+                    .padding(5.dp)
+            ) {
+                Text("Highest Roll: " + if (highestNumber.intValue > 0) highestNumber.intValue else "")
+
+                Text("Previous Rolls:")
+
+                // LazyColumn that shows your previous rolls
+                // Probably should change to LazyRow when rotating
+                // Technically the "Display a list of information inputted by user" part of the assignment
+                DisplayGivenList(previousRollList)
+            }
+        }
+    }
+}
+
+// Function to roll for the rarities and get a number of that rarity
+fun rollForNumber(): Int {
+    // Instance of Random
+    val randomGenerator = Random.Default
+
+    // Get a random rarity number from 1 to 100
+    val rarityNumber = randomGenerator.nextInt(1,101)
+
+    // If the rarity you got is 1/100, you got Legendary
+    if (rarityNumber == LEGENDARY) {
+        return randomGenerator.nextInt(LEG_MIN, LEG_MAX)
+    }
+
+    // If the rarity you got is 5/100, you got Epic
+    if (rarityNumber < EPIC) {
+        return randomGenerator.nextInt(EPIC_MIN, EPIC_MAX)
+    }
+
+    // If the rarity you got is 10/100, you got Rare
+    if (rarityNumber < RARE) {
+        return randomGenerator.nextInt(RARE_MIN, RARE_MAX)
+    }
+
+    // If the rarity you got is 25/100, you got Uncommon
+    if (rarityNumber < UNCOMMON) {
+        return randomGenerator.nextInt(UNC_MIN, UNC_MAX)
+    }
+
+    // If you got one of the other 59/100, you got Common
+    return randomGenerator.nextInt(COM_MIN, COM_MAX)
+}
