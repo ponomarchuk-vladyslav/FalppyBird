@@ -1,5 +1,6 @@
 package com.example.emptyactivity.screens
 
+import android.R.attr.gravity
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,14 +26,21 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -44,8 +52,10 @@ import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
 import com.example.emptyactivity.entities.Bird
+import com.example.emptyactivity.helpers.Location
 import com.example.emptyactivity.items.CoinDisplay
 import com.example.emptyactivity.items.CoinsWithViewModel
+import com.example.emptyactivity.sealedClasses.BirdColor
 import com.example.emptyactivity.sprites.SpriteFactory
 import kotlin.collections.iterator
 import kotlin.random.Random
@@ -58,11 +68,44 @@ fun GambleScreen() {
 
     val coinsToRoll = 150
 
-    // Generate a list of random Birds to roll
-    val birdsToRoll: MutableList<Bird> = mutableListOf()
+    // The current amount of coins the user has
+    val currentCoins by coinsViewModel.targetCoins.collectAsState()
 
-    for (i in 0..19) {
-        //birdsToRoll.add(Bird())
+    var showInsufficientCoinsMessage by rememberSaveable { mutableStateOf(false) }
+
+    // To see if the screen is  currently rolling or not.
+    var isRolling by rememberSaveable { mutableStateOf(false) }
+
+    // List of all possible bird colors to roll at the moment.
+    // Add more colors to this list if we add more colors later
+    val possibleBirdColors: List<BirdColor> = listOf(
+        BirdColor.Red,
+        BirdColor.Yellow,
+        BirdColor.Blue
+    )
+
+    val amountOfBirdsInList: Int = 20
+
+    // Generate a list of random Birds to roll
+    val birdsToRoll: SnapshotStateList<Bird> = mutableStateListOf<Bird>()
+
+    // Add a certain amount of birds to the list
+    for (i in 0..amountOfBirdsInList - 1) {
+        birdsToRoll.add(
+            Bird(
+                Location(200f, 200f - 100f * i),
+                gravity = 0f,
+                jumpVelocity = 0f,
+                // The "until" parameter for Random.nextInt is exclusive, so we don't need
+                // to remove 1 from the size of a list even if it is an index.
+                birdColor = possibleBirdColors[
+                    Random.nextInt(
+                        from = 0,
+                        until = possibleBirdColors.size
+                    )
+                ]
+            )
+        )
     }
 
     Box (modifier = Modifier.fillMaxSize()) {
@@ -125,7 +168,14 @@ fun GambleScreen() {
                 Modifier
                     .padding(10.dp)
                     .clickable {
-                        // Start the roll animation
+
+                        showInsufficientCoinsMessage = false
+
+                        if (currentCoins >= coinsToRoll) {
+                            isRolling = true
+                        } else {
+                            showInsufficientCoinsMessage = true
+                        }
                     }
                     .align(Alignment.CenterHorizontally)
                     .width(75.dp)
@@ -141,6 +191,15 @@ fun GambleScreen() {
                 ) {
                     CoinDisplay(coinsToRoll)
                 }
+            }
+
+            if (showInsufficientCoinsMessage) {
+                Text(
+                    text = "You do not have enough coins to roll.",
+                    color = Color.Red,
+                    fontSize = 23.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
 
