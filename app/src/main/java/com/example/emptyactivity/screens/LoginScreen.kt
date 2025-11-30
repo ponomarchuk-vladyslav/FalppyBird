@@ -170,7 +170,7 @@ fun LoginScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModel
                 Modifier.weight(0.5f).padding(vertical = 20.dp).fillMaxWidth(width),
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(Color(0xFF1E293B).copy(0.9f))) {
-                LazyColumn(Modifier.padding(10.dp)) {
+                LazyColumn(Modifier.padding(10.dp).fillMaxWidth()) {
                     item {
                         InputRowString(
                             "Email",
