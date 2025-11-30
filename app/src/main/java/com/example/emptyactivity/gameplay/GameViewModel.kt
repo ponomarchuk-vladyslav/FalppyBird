@@ -11,9 +11,12 @@ import androidx.compose.ui.res.imageResource
 import androidx.lifecycle.ViewModel
 import com.example.emptyactivity.R
 import com.example.emptyactivity.entities.Bird
+import com.example.emptyactivity.entities.Pipe
 import com.example.emptyactivity.helpers.Location
+import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import com.example.emptyactivity.sprites.SpriteFactory.renderGroundFill
 import kotlin.collections.plusAssign
 
 class GameViewModel: ViewModel() {
@@ -21,7 +24,7 @@ class GameViewModel: ViewModel() {
     private var _bird: Bird = Bird(Location(0f, 0f))
 
     var CurrentPipeSpawnDelay: Float = 2f
-    var CurrentPipeSpeed: Int = 300
+    var CurrentPipeSpeed: Int = 350
     private var _pipeSpawnDelay: Float = 0f
 
     private var _isGameOver: Boolean = false
@@ -29,24 +32,25 @@ class GameViewModel: ViewModel() {
     val PauseTimer: Float
         get() = _pauseTimer
     private var _score: Int = 0
+    private var _groundOffset: Float = 0f
+    private var _isFalling: Boolean = false
 
     val Score: Int
         get() = _score
+
+    val GroundOffset: Float
+        get() = _groundOffset
     var onGameOver: ((score: Int) -> Unit)? = null
 
     fun update(dt: Float, screenX: Int, screenY: Int) {
-        if (_pauseTimer <= 0f) {
-            if (_bird.location.x == 0f && _bird.location.y == 0f) {
-                _bird = Bird(
-                    Location(200f, (screenY / 2).toFloat()),
-                    gravity = 150f,
-                    jumpVelocity = -250f
-                )
-                _isGameOver = false
-            } else {
-                _bird.update(dt)
-            }
+        if (_isFalling){
+            _bird.velocity += 3000f * dt
+            _bird.update(dt)
+        } else if (!_isGameOver){
+            _bird.update(dt)
 
+        }
+        if (!_isFalling) {
             _pipes.forEach { pipe ->
                 pipe.SCALE = (screenY / 300).toInt()
                 pipe.update(dt, screenWidth = screenX, screenHeight = screenY)
@@ -69,61 +73,89 @@ class GameViewModel: ViewModel() {
             }
 
             _pipeSpawnDelay -= dt;
+            _groundOffset -= CurrentPipeSpeed * dt
+        }
+        CheckBirdCollision()
+        CheckIfBirdOutOfBounds(screenY)
+        CheckIfBirdHitsTheGround(screenX, screenY)
+    }
 
-            CheckBirdCollision()
-            CheckIfBirdOutOfBounds(screenY)
-        } else {
-            _pauseTimer -= dt
+    fun initializeBird(screenX: Int, screenY: Int){
+        if (_bird.location.x != 200f){
+            _bird = Bird(Location(200f, (screenY / 2).toFloat()), gravity = 1200f, jumpVelocity = -10650f)
         }
     }
 
     fun GetCurrentFrame(spriteSheet: ImageBitmap): List<DrawScope.() -> Unit> {
         var output = mutableListOf<DrawScope.() -> Unit>()
 
-        output.add { renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT) }
-        _pipes.forEach { pipe ->
-            output += pipe.render(spriteSheet)
-        }
-
+        output.add { renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT, UseGround = false) }
         _bird.render(spriteSheet).forEach { thing ->
             output += thing
         }
+        _pipes.forEach { pipe ->
+            output += pipe.render(spriteSheet)
+        }
+        output.add { renderGroundFill(spriteSheet = spriteSheet, sprite = Sprites.FLOOR, offset = _groundOffset) }
 
         return output
     }
 
     fun HandleScreenTap() {
-        if (_pauseTimer <= 0f) {
+        if (!_isGameOver &&  !_isFalling) {
             _bird.jump()
         }
     }
 
     fun CheckBirdCollision() {
-        if (_isGameOver) return
+        if (_isGameOver || _isFalling) return
         _pipes.forEach { pipe ->
             if (pipe.CheckIfCollides(_bird.hitbox)) {
-                _isGameOver = true
-                onGameOver?.invoke(_score)
+                _isFalling = true
+                _bird.isDead = true
+                _bird.velocity = 0f
             }
         }
     }
 
     fun CheckIfBirdOutOfBounds(screenHeight: Int) {
         if (_isGameOver) return
-        if (_bird.hitbox.y < 0 || _bird.hitbox.y + _bird.hitbox.height > screenHeight) {
+        if (_bird.hitbox.y < 0) {
+            _isGameOver = true
+            onGameOver?.invoke(_score)
+        }
+    }
+
+    fun CheckIfBirdHitsTheGround(screenWidth: Int, screenHeight: Int){
+        if  (_isGameOver && !_isFalling) return
+
+        val isLandscape = screenWidth > screenHeight
+        val groundHeight = if (isLandscape) {
+            screenHeight * 0.12f
+        } else {
+            screenHeight * 0.2f
+        }
+
+        val groundY =  screenHeight - groundHeight
+        if (_bird.hitbox.y + _bird.hitbox.height >= groundY){
+            _bird.location.y = groundY - _bird.hitbox.height - _bird.hitbox.offsetY
+            _bird.velocity = 0f
+            _bird.isDead = true
+            _isFalling = false
             _isGameOver = true
             onGameOver?.invoke(_score)
         }
     }
 
     fun resetGame(){
-        if (_isGameOver) {
-            _bird = Bird(Location(0f, 0f))
-            _pipes.clear()
-            _isGameOver = false
-            _pipes
-            _score = 0
-        }
+        _bird = Bird(Location(0f, 0f))
+        _bird.isDead = false
+        _pipes.clear()
+        _pipeSpawnDelay = 2f
+        _groundOffset = 0f
+        _isGameOver = false
+        _isFalling = false
+        _score = 0
     }
 
     fun pause() {

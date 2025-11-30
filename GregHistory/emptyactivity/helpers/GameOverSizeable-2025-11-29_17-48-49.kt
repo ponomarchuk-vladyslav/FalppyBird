@@ -1,0 +1,50 @@
+package com.example.emptyactivity.helpers
+
+import android.graphics.Canvas
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.modifier.modifierLocalOf
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import com.example.emptyactivity.Routes
+import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
+
+@Composable
+private fun GameOverSprite(spriteSheet: ImageBitmap, isLandscape: Boolean){
+    val width = if (isLandscape) 144.dp else 192.dp
+    val height = if (isLandscape) 32.dp else 42.dp
+
+    Canvas(modifier = Modifier.size(width = width, height = height)){
+        val sprite = Sprites.GAME_OVER
+        drawImage(image = spriteSheet, srcOffset = sprite.offset, srcSize = sprite.size, dstOffset = IntOffset(0,0), dstSize = IntSize(size.width.toInt(), size.height.toInt()))
+    }
+}
+
+@Composable
+private fun GameOverButtons(nav: NavHostController, gameScoreVolatile: GameScoreViewModel, isLandscape: Boolean){
+    val buttonSize = if (isLandscape) 48.dp else 64.dp
+    val iconSize = if (isLandscape) 24.dp else 32.dp
+
+    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)){
+        IconButton(onClick = { nav.navigate(Routes.Main) { popUpTo(Routes.Main) { inclusive = true } } }, modifier = Modifier.size(buttonSize).clip(
+            RoundedCornerShape(12.dp)).background(Color(0xFF8B4513))){
+                Icon(Icons.Default.Home, "Home", tint = Color.White, modifier = Modifier.size(iconSize))
+        }
+        IconButton(onClick = ) { }
+    }
+}

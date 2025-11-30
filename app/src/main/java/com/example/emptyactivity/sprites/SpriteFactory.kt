@@ -3,6 +3,7 @@ package com.example.emptyactivity.sprites
 import android.R.attr.x
 import android.R.attr.y
 import android.icu.number.Scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.BitmapPainter
@@ -10,6 +11,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import com.example.emptyactivity.helpers.Sprites
 import kotlin.math.roundToInt
 import kotlin.time.Duration
 
@@ -69,13 +71,13 @@ object SpriteFactory {
             srcSize = sprite.size)
     }
 
-    fun DrawScope.renderBackgroundFill(spriteSheet: ImageBitmap, sprite: Sprite){
+    fun DrawScope.renderBackgroundFill(spriteSheet: ImageBitmap, sprite: Sprite, ){
         val renderInfo = getBackgroundFillRender(sprite = sprite, canvasWidth = size.width, canvasHeight = size.height)
 
         drawImage(image = spriteSheet, srcOffset = renderInfo.sourceOffset, srcSize = renderInfo.sourceSize, dstOffset = renderInfo.drawOffset,  dstSize = renderInfo.drawSize)
     }
 
-    fun DrawScope.renderBackgroundHorizontalFill(spriteSheet: ImageBitmap, sprite: Sprite){
+    fun DrawScope.renderBackgroundHorizontalFill(spriteSheet: ImageBitmap, sprite: Sprite, UseGround: Boolean = true){
         val spriteRatio = sprite.size.width.toFloat() / sprite.size.height
         val tileHeight = size.height.roundToInt()
         val tileWidth = (size.height * spriteRatio).roundToInt()
@@ -84,6 +86,10 @@ object SpriteFactory {
         while (x < size.width){
             drawImage(image = spriteSheet, srcOffset = sprite.offset, srcSize = sprite.size, dstOffset = IntOffset(x,0),  dstSize = IntSize(tileWidth, tileHeight))
             x+= tileWidth
+        }
+
+        if (UseGround){
+            renderGroundFill(spriteSheet = spriteSheet, sprite = Sprites.FLOOR)
         }
     }
 
@@ -168,4 +174,28 @@ object SpriteFactory {
                 scale = scale
             )
         }
+
+    fun DrawScope.renderGroundFill(spriteSheet: ImageBitmap, sprite: Sprite, offset: Float = 0f){
+        val isLandscape = size.width > size.height
+        val groundHeight = if (isLandscape){
+            size.height * 0.12f
+        } else {
+            size.height * 0.2f
+        }
+        val spriteRatio = sprite.size.width.toFloat() / sprite.size.height
+        val tileHeight = groundHeight.toInt()
+        val tileWidth = (groundHeight * spriteRatio).toInt()
+
+        val yPosition = size.height.toInt() - tileHeight
+
+        // Calculate wrapped offset so it loops
+        val wrappedOffset = offset % tileWidth
+        var x = wrappedOffset.toInt()
+
+        if (x > 0) x -= tileWidth
+        while(x < size.width){
+            drawImage(image = spriteSheet, srcOffset = sprite.offset, srcSize = sprite.size, dstOffset = IntOffset(x, yPosition), dstSize = IntSize(tileWidth, tileHeight))
+            x+=tileWidth
+        }
+    }
 }
