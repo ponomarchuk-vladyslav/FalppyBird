@@ -54,10 +54,10 @@ fun GameOverScreen(score: Int = 0){
     }
 
     val medalSprite = when {
-        gameScoreViewModel.currentScore >= 5 -> Sprites.PLATINUM_COIN
-        gameScoreViewModel.currentScore >= 4 -> Sprites.GOLD_COIN
-        gameScoreViewModel.currentScore >= 3 -> Sprites.SILVER_COIN
-        gameScoreViewModel.currentScore >= 2 -> Sprites.BRONZE_COIN
+        gameScoreViewModel.currentScore >= 100 -> Sprites.PLATINUM_COIN
+        gameScoreViewModel.currentScore >= 40 -> Sprites.GOLD_COIN
+        gameScoreViewModel.currentScore >= 20 -> Sprites.SILVER_COIN
+        gameScoreViewModel.currentScore >= 10 -> Sprites.BRONZE_COIN
         else -> null
     }
 
