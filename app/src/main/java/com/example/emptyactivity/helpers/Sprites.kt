@@ -29,7 +29,7 @@ object Sprites {
 
     val LEADERBOARD = Sprite(IntOffset(414, 118), IntSize(52, 29))
 
-    val FLOOR = Sprite(IntOffset(292, 0), IntSize(161,56))
+    val FLOOR = Sprite(IntOffset(293, 0), IntSize(166,55))
     val PLAY = Sprite(IntOffset(354, 118), IntSize(52, 29))
     val TAPTOPLAY = Sprite(IntOffset(292, 91), IntSize(57, 49))
     val OK = Sprite(IntOffset(462, 42), IntSize(40, 14))
