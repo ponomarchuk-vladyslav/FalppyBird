@@ -43,6 +43,7 @@ import com.example.emptyactivity.helpers.rememberMutableStateListOf
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
+import com.example.emptyactivity.entities.Bird
 import com.example.emptyactivity.items.CoinDisplay
 import com.example.emptyactivity.items.CoinsWithViewModel
 import com.example.emptyactivity.sprites.SpriteFactory
@@ -56,6 +57,13 @@ fun GambleScreen() {
     val coinsViewModel = LocalCoinsViewModel.current
 
     val coinsToRoll = 150
+
+    // Generate a list of random Birds to roll
+    val birdsToRoll: MutableList<Bird> = mutableListOf()
+
+    for (i in 0..19) {
+        //birdsToRoll.add(Bird())
+    }
 
     Box (modifier = Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()){
