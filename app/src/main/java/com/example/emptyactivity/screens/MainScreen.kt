@@ -53,6 +53,7 @@ import com.example.emptyactivity.LocalCoinsViewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.Routes
+import com.example.emptyactivity.data.User
 import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.entities.Bird
 import com.example.emptyactivity.factories.CoinsViewModelFactory
@@ -60,6 +61,8 @@ import com.example.emptyactivity.helpers.Location
 import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.items.Coins
 import com.example.emptyactivity.items.CoinsWithViewModel
+import com.example.emptyactivity.sealedClasses.BirdColor
+import com.example.emptyactivity.sealedClasses.birdColorNameToBirdColor
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import kotlinx.coroutines.delay
@@ -73,6 +76,12 @@ fun MainScreen(
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird) // to change into sprites class
     val coinsViewModel = LocalCoinsViewModel.current
+
+    val currentUser: User = authViewModel.currentUser().collectAsState().value!!
+
+    val currentBirdColor: BirdColor = birdColorNameToBirdColor(
+        currentUser.currentSkin
+    )
 
     Box(modifier = Modifier
         .fillMaxSize()
@@ -101,7 +110,7 @@ fun MainScreen(
             .height(40.dp)){
 
             Canvas(Modifier.fillMaxSize()){
-                val flappyBird = SpriteFactory.FLAPPYBIRD
+                val flappyBird = currentBirdColor.sprite1
                 drawImage(image = spriteSheet, srcOffset = flappyBird.offset, srcSize = flappyBird.size, dstOffset = IntOffset(0,0), dstSize = IntSize(size.width.toInt(), size.height.toInt()))
             }
         }

@@ -1,17 +1,11 @@
 package com.example.emptyactivity.screens
 
-import android.R.attr.gravity
-import androidx.compose.animation.core.FloatTweenSpec
-import androidx.compose.animation.core.animateIntAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,8 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults.cardColors
 import androidx.compose.material3.Icon
@@ -33,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,40 +40,36 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.LocalCoinsViewModel
-import com.example.emptyactivity.helpers.DisplayGivenList
-import com.example.emptyactivity.helpers.rememberMutableStateListOf
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
 import com.example.emptyactivity.entities.Bird
+import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.helpers.Location
 import com.example.emptyactivity.items.CoinDisplay
 import com.example.emptyactivity.items.CoinsWithViewModel
 import com.example.emptyactivity.sealedClasses.BirdColor
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
-import kotlin.collections.iterator
+import com.example.emptyactivity.viewModels.AuthViewModel
+import kotlin.math.abs
 import kotlin.random.Random
 
 @Composable
-fun GambleScreen() {
+fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())) {
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     val coinsViewModel = LocalCoinsViewModel.current
 
     val coinsToRoll = 2 //150
 
-    // The current amount of coins the user has
-    var currentCoins = 10 //by coinsViewModel.targetCoins.collectAsState()
-
     var showInsufficientCoinsMessage by rememberSaveable { mutableStateOf(false) }
 
-    // To see if the screen is  currently rolling or not.
+    // To see if the screen is currently rolling or not.
     var isRolling by rememberSaveable { mutableStateOf(false) }
 
     // List of all possible bird colors to roll at the moment.
@@ -93,15 +80,17 @@ fun GambleScreen() {
         BirdColor.Blue
     )
 
-    val amountOfBirdsInList: Int = 16
+    val amountOfBirdsInList: Int = 19
 
     // Generate a list of random Birds to roll
-    var birdsToRoll: SnapshotStateList<Bird> = remember { mutableStateListOf<Bird>() }
+    val birdsToRoll: SnapshotStateList<Bird> = remember { mutableStateListOf<Bird>() }
 
 
     val displayMetrics = LocalContext.current.resources.displayMetrics
 
     val screenHeight = displayMetrics.heightPixels
+
+    val screenWidth = displayMetrics.widthPixels
 
     // A list of DrawScopes used to render the background and the birds
     var thingsToDraw by remember {
@@ -110,6 +99,10 @@ fun GambleScreen() {
         )
     }
 
+    // Keeps track of whether the rolled stopped or not, meaning stuff needs to happen after
+    // the roll stopped
+    var stoppedRolling by rememberSaveable { mutableStateOf(false) }
+
     // Copied from GameScreen
     // Basically, updates and renders all the birds from the rolling
     LaunchedEffect(isRolling) {
@@ -117,10 +110,11 @@ fun GambleScreen() {
 
         if (birdsToRoll.isEmpty()) {
             // Add a certain amount of birds to the list
-            birdsToRoll = MakeRandomBirds(
-                amountOfBirdsInList,
-                screenHeight,
-                possibleBirdColors
+            birdsToRoll.addAll( makeRandomBirds(
+                    amountOfBirdsInList,
+                    screenHeight,
+                    possibleBirdColors
+                )
             )
         }
 
@@ -129,8 +123,6 @@ fun GambleScreen() {
         // Whether or not to start slowing down the birds (reached a high enough speed)
         var shouldSlowDown = false
 
-        var stoppedRolling = false
-
         while (true) {
             withFrameNanos { time ->
                 if (lastTime != 0L) {
@@ -138,26 +130,6 @@ fun GambleScreen() {
                     // Basically, it compensates for lower-end machines, making everything
                     // look relatively smooth no matter how performant the machine is.
                     val deltaTime = (time - lastTime) / 1_000_000_000f // seconds
-
-                    // If the birds reached a high enough speed, slow them down
-                    if (shouldSlowDown) {
-                        birdsToRoll.forEach { bird ->
-                            // I played around with this number until I got one that stops
-                            // perfectly in the center of the bordered card
-                            bird.velocity -= 2.55f
-                        }
-                    }
-
-                    // If the birds have stopped moving, it is no longer rolling.
-                    if (birdsToRoll[0].velocity <= 0) {
-                        isRolling = false
-                        birdsToRoll.clear()
-
-                        stoppedRolling = true
-
-                        return@withFrameNanos
-                    }
-
 
                     // Update each bird in the roll list
                     birdsToRoll.forEach { bird ->
@@ -171,6 +143,24 @@ fun GambleScreen() {
 
                             shouldSlowDown = true
                         }
+                    }
+
+                    // If the birds reached a high enough speed, slow them down
+                    if (shouldSlowDown) {
+                        birdsToRoll.forEach { bird ->
+                            // I played around with this number until I got one that stops
+                            // perfectly in the center of the bordered card
+                            bird.velocity -= 2.5f
+                        }
+                    }
+
+                    // If the birds have stopped moving, it is no longer rolling.
+                    if (birdsToRoll[0].velocity <= 0) {
+                        isRolling = false
+
+                        stoppedRolling = true
+
+                        return@withFrameNanos
                     }
 
                     // A list to hold everything that is needed to be drawn
@@ -191,10 +181,32 @@ fun GambleScreen() {
 
                 lastTime = time
             }
+        }
+    }
 
-            if(stoppedRolling) {
-                break
+    LaunchedEffect(stoppedRolling) {
+        if(stoppedRolling) {
+            // Get the closest bird to the center of the screen, which means it is the bird
+            // that you got.
+            val closestBird = findClosestBird(birdsToRoll, screenWidth / 2)
+
+            // Current user is set in login no matter which option the user chose,
+            // so it is not null
+            val currentUser = authViewModel.currentUser().value!!
+
+            // If the user already has this bird
+            if (currentUser.unlockedSkins.contains(closestBird.birdColor.javaClass.name)) {
+                // Give the player half of the coins they spent
+                coinsViewModel.addCoins(coinsToRoll / 2)
+            } else {
+                authViewModel.updateUnlockedSkins(closestBird.birdColor)
             }
+
+            birdsToRoll.clear()
+
+            stoppedRolling = false
+        } else {
+            return@LaunchedEffect
         }
     }
 
@@ -277,9 +289,7 @@ fun GambleScreen() {
 
                             showInsufficientCoinsMessage = false
 
-                            if (currentCoins >= coinsToRoll) {
-                                currentCoins -= coinsToRoll
-
+                            if (coinsViewModel.substractCoins(coinsToRoll)) {
                                 isRolling = true
                             } else {
                                 showInsufficientCoinsMessage = true
@@ -348,7 +358,7 @@ fun GambleScreen() {
     }
 }
 
-fun MakeRandomBirds(amountOfBirds: Int, screenHeight: Int, possibleBirdColors: List<BirdColor>): SnapshotStateList<Bird> {
+fun makeRandomBirds(amountOfBirds: Int, screenHeight: Int, possibleBirdColors: List<BirdColor>): SnapshotStateList<Bird> {
     val birdList: SnapshotStateList<Bird> = mutableStateListOf<Bird>()
 
     for (i in 0..amountOfBirds - 1) {
@@ -371,4 +381,25 @@ fun MakeRandomBirds(amountOfBirds: Int, screenHeight: Int, possibleBirdColors: L
     }
 
     return birdList
+}
+
+fun findClosestBird(birds: List<Bird>, targetValue: Int): Bird {
+    var closestBird = birds[0]
+
+    birds.forEach { bird ->
+        closestBird = findClosestBirdToValue(closestBird, bird, targetValue)
+    }
+
+    return closestBird
+}
+
+fun findClosestBirdToValue(bird1: Bird, bird2: Bird, targetValue: Int): Bird {
+    val difference1: Float = abs(targetValue - bird1.location.x)
+    val difference2: Float = abs(targetValue - bird2.location.x)
+
+    return if (difference1 < difference2) {
+        bird1
+    } else {
+        bird2
+    }
 }

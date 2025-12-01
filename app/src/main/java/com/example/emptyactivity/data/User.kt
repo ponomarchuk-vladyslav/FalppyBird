@@ -7,8 +7,8 @@ data class User(
     var username: String = "Anonymous",
     var highScore: Int = 0,
     var coins: Int = 0,
-    var currentSkin: Int = 0,
-    var unlockedSkins: List<BirdColor> = listOf(BirdColor.Red),
+    var currentSkin: String = BirdColor.Red.javaClass.name,
+    var unlockedSkins: List<String> = listOf(BirdColor.Red.javaClass.name),
     var soundVolume: Float = 1f,
     var musicVolume: Float = 1f
 )
