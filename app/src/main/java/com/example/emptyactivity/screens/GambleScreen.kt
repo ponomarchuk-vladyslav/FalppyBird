@@ -69,6 +69,8 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
 
     var showInsufficientCoinsMessage by rememberSaveable { mutableStateOf(false) }
 
+    var showAlreadyHaveBirdMessage by rememberSaveable { mutableStateOf(false) }
+
     // To see if the screen is currently rolling or not.
     var isRolling by rememberSaveable { mutableStateOf(false) }
 
@@ -195,9 +197,10 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
             val currentUser = authViewModel.currentUser().value!!
 
             // If the user already has this bird
-            if (currentUser.unlockedSkins.contains(closestBird.birdColor.javaClass.name)) {
-                // Give the player half of the coins they spent
-                coinsViewModel.addCoins(coinsToRoll / 2)
+            if (currentUser.unlockedSkins.containsValue(closestBird.birdColor.javaClass.name)) {
+                // Show them a message about how they already have the bird.
+                // If we choose to give them a different reward later, this is where it would go
+                showAlreadyHaveBirdMessage = true
             } else {
                 authViewModel.updateUnlockedSkins(closestBird.birdColor)
             }
@@ -286,8 +289,8 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
                     Modifier
                         .padding(10.dp)
                         .clickable {
-
                             showInsufficientCoinsMessage = false
+                            showAlreadyHaveBirdMessage = false
 
                             if (coinsViewModel.substractCoins(coinsToRoll)) {
                                 isRolling = true
@@ -312,12 +315,17 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
                 }
             }
 
-            if (showInsufficientCoinsMessage) {
+            if (showInsufficientCoinsMessage || showAlreadyHaveBirdMessage) {
+                val message: String = if (showInsufficientCoinsMessage)
+                    "You do not have enough coins to roll."
+                else "You already own this bird."
+
                 Text(
-                    text = "You do not have enough coins to roll.",
+                    text = message,
                     color = Color.Red,
                     fontSize = 23.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
             }
         }
