@@ -8,7 +8,11 @@ data class User(
     var highScore: Int = 0,
     var coins: Int = 0,
     var currentSkin: String = BirdColor.Red.javaClass.name,
-    var unlockedSkins: List<String> = listOf(BirdColor.Red.javaClass.name),
+    // I used a list before, but the "push" method to add to this list generates a random id,
+    // so it could not deserialize it as a list. Then, I changed it to a map, keeping the number
+    // key, but it tried deserializing it as an ArrayList, so I put an actual string as the key
+    // and everything worked
+    var unlockedSkins: Map<String, String> = mapOf(Pair("-----",  BirdColor.Red.javaClass.name)),
     var soundVolume: Float = 1f,
     var musicVolume: Float = 1f
 )
