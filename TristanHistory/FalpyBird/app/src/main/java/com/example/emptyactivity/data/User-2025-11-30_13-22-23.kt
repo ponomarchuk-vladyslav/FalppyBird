@@ -1,0 +1,14 @@
+package com.example.emptyactivity.data
+
+import com.example.emptyactivity.sealedClasses.BirdColor
+
+data class User(
+    var email: String = "",
+    var username: String = "Anonymous",
+    var highScore: Int = 0,
+    var coins: Int = 0,
+    var currentSkin: Int = 0,
+    var unlockedSkins: List<BirdColor> = listOf(BirdColor.Red),
+    var soundVolume: Float = 1f,
+    var musicVolume: Float = 1f
+)

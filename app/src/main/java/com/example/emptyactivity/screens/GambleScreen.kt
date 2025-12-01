@@ -65,7 +65,7 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     val coinsViewModel = LocalCoinsViewModel.current
 
-    val coinsToRoll = 2 //150
+    val coinsToRoll = 150
 
     var showInsufficientCoinsMessage by rememberSaveable { mutableStateOf(false) }
 
