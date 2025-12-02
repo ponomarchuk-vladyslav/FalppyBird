@@ -205,7 +205,7 @@ fun GameScreen(
             onClick = {
                 // Navigate to settings
                 gameViewModel.pause()
-                nav.navigate(Routes.Settings)
+                nav.navigate(Routes.Pause)
             },
             modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
         ) {
