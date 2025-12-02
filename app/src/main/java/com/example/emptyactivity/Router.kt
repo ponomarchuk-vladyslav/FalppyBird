@@ -52,6 +52,7 @@ object Routes {
     const val Leaderboard = "LeaderboardScreen"
     const val Library = "LibraryScreen"
     const val Contact = "ContactScreenRoute"
+    const val Pause = "PauseScreenRoute"
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,6 +69,7 @@ fun Router(modifier: Modifier = Modifier){
         NavHost(navController = nav, startDestination = Routes.Login, modifier = modifier.fillMaxSize()){
             composable(Routes.Main){MainScreen()}
             composable(Routes.Settings){ SettingsScreen(soundViewModel = soundViewModel) }
+            composable(Routes.Pause){ SettingsScreen(soundViewModel = soundViewModel, enableLogin = false) }
             composable(Routes.Gamble) { GambleScreen() }
             composable(Routes.AboutUs) { AboutUsScreen() }
             composable(Routes.Register) { RegisterScreen() }
