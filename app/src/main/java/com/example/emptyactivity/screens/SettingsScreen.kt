@@ -276,18 +276,13 @@ fun SettingsScreen(
                             Button(
                                 modifier = Modifier.padding(5.dp),
                                 onClick = {
-                                authViewModel.setUsername(username)
-                            }) {
+                                    authViewModel.setUsername(username)
+
+                                    username = ""
+                                }
+                            ) {
                                 Column {
-                                    Text("Set Username")
-
-                                    Spacer(Modifier.height(2.dp))
-
-                                    Text(
-                                        "(Make sure it is the one you want, " +
-                                                "you will not be able to change it!)",
-                                        fontSize = 10.sp
-                                    )
+                                    Text("Change Username")
                                 }
                             }
                         }

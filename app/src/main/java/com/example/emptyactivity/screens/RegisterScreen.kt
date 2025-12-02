@@ -98,9 +98,9 @@ fun RegisterScreen(
 
             if (it is ResultAuth.Success && it.data) {
 
-//                if (!username.isBlank()) {
-//                    authViewModel.setUsername(username)
-//                }
+                if (!username.isBlank()) {
+                    authViewModel.setUsername(username)
+                }
 
                 snackbarHostState.showSnackbar(
                     "Sign-up Successful",
@@ -162,7 +162,7 @@ fun RegisterScreen(
                     }
                     item {
                         InputRowString(
-                            "Username",
+                            "Username (Optional)",
                             "i.e. anonymous",
                             username,
                             {
