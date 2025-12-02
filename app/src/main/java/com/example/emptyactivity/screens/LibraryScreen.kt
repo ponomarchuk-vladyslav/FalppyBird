@@ -144,7 +144,7 @@ fun LibraryScreen(
 
     when (configuration.orientation) {
         Configuration.ORIENTATION_LANDSCAPE -> {
-            columns = GridCells.Fixed(6)
+            columns = GridCells.Fixed(10)
         }
     }
 
