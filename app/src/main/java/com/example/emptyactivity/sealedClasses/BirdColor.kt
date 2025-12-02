@@ -24,3 +24,9 @@ fun birdColorNameToBirdColor(birdColorName: String): BirdColor {
 
     return birdColor
 }
+
+val allBirdColors: List<BirdColor> = listOf(
+    BirdColor.Red,
+    BirdColor.Blue,
+    BirdColor.Yellow
+)

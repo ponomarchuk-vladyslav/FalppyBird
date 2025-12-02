@@ -154,4 +154,8 @@ class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
     fun updateUnlockedSkins(newSkin: BirdColor) {
         authRepository.updateUnlockedSkins(newSkin)
     }
+
+    fun updateCurrentSkin(newCurrentSkin: BirdColor) {
+        authRepository.updateCurrentSkin(newCurrentSkin)
+    }
 }
