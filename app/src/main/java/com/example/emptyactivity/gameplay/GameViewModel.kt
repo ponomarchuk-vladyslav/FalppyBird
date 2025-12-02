@@ -28,9 +28,14 @@ class GameViewModel: ViewModel() {
     private var _pipeSpawnDelay: Float = 0f
 
     private var _isGameOver: Boolean = false
+    private var _isPaused: Boolean = false
     private var _score: Int = 0
     private var _groundOffset: Float = 0f
     private var _isFalling: Boolean = false
+
+    private var _pauseTimer: Float = 0f
+    val PauseTimer: Float
+        get() = _pauseTimer
 
     val Score: Int
         get() = _score
@@ -40,43 +45,51 @@ class GameViewModel: ViewModel() {
     var onGameOver: ((score: Int) -> Unit)? = null
 
     fun update(dt: Float, screenX: Int, screenY: Int) {
-        if (_isFalling){
-            _bird.velocity += 3000f * dt
-            _bird.update(dt)
-        } else if (!_isGameOver){
-            _bird.update(dt)
+        if (_pauseTimer <= 0f) {
+            if (_isFalling) {
+                _bird.velocity += 3000f * dt
+                _bird.update(dt)
+            } else if (!_isGameOver) {
+                _bird.update(dt)
 
-        }
-        if (!_isFalling) {
-            _pipes.forEach { pipe ->
-                pipe.SCALE = (screenY / 300).toInt()
-                pipe.update(dt, screenWidth = screenX, screenHeight = screenY)
+            }
+            if (!_isFalling) {
+                _pipes.forEach { pipe ->
+                    pipe.SCALE = (screenY / 300).toInt()
+                    pipe.update(dt, screenWidth = screenX, screenHeight = screenY)
 
-                if (pipe.RightSideBorderX < _bird.location.x && !pipe.Passed) {
-                    _score += 1
-                    pipe.Passed = true
+                    if (pipe.RightSideBorderX < _bird.location.x && !pipe.Passed) {
+                        _score += 1
+                        pipe.Passed = true
+                    }
                 }
+
+                _pipes = _pipes.filter { pipe ->
+                    !pipe.Remove
+                }.toMutableList()
+
+                if (_pipeSpawnDelay <= 0f) {
+                    _pipes.add(
+                        Pipe(
+                            speed = CurrentPipeSpeed,
+                            screenWidth = screenX,
+                            screenHeight = screenY
+                        )
+                    )
+                    _pipeSpawnDelay = CurrentPipeSpawnDelay
+                }
+
+                _pipeSpawnDelay -= dt;
+                _groundOffset -= CurrentPipeSpeed * dt
             }
-
-            _pipes = _pipes.filter { pipe ->
-                !pipe.Remove
-            }.toMutableList()
-
-            if (_pipeSpawnDelay <= 0f) {
-                _pipes.add(
-                    Pipe(speed = CurrentPipeSpeed, screenWidth = screenX, screenHeight = screenY)
-                )
-                _pipeSpawnDelay = CurrentPipeSpawnDelay
-            }
-
-            _pipeSpawnDelay -= dt;
-            _groundOffset -= CurrentPipeSpeed * dt
+            CheckBirdCollision()
+            CheckIfBirdOutOfBounds(screenY)
+            CheckIfBirdHitsTheGround(screenX, screenY)
+        } else {
+            _pauseTimer -= dt
         }
-        CheckBirdCollision()
-        CheckIfBirdOutOfBounds(screenY)
-        CheckIfBirdHitsTheGround(screenX, screenY)
     }
-    
+
     fun initializeBird(screenX: Int, screenY: Int){
         if (_bird.location.x != 200f){
             _bird = Bird(Location(200f, (screenY / 2).toFloat()), gravity = 1200f, jumpVelocity = -10650f)
@@ -145,14 +158,20 @@ class GameViewModel: ViewModel() {
     }
 
     fun resetGame(){
-        _bird = Bird(Location(0f, 0f))
-        _bird.isDead = false
-        _pipes.clear()
-        _pipeSpawnDelay = 2f
-        _groundOffset = 0f
-        _isGameOver = false
-        _isFalling = false
-        _score = 0
+        if (_isGameOver) {
+            _bird = Bird(Location(0f, 0f))
+            _bird.isDead = false
+            _pipes.clear()
+            _pipeSpawnDelay = 2f
+            _groundOffset = 0f
+            _isGameOver = false
+            _isFalling = false
+            _score = 0
+            _pauseTimer = 0f
+        }
     }
 
+    fun pause() {
+        _pauseTimer = 3f
+    }
 }
