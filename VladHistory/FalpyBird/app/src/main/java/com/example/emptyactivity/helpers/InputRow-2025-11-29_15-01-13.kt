@@ -1,0 +1,61 @@
+package com.example.emptyactivity.helpers
+
+import android.R
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldColors
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.painter.BrushPainter
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@ExperimentalMaterial3Api
+@Composable
+fun InputRowString(title: String, textFieldText: String, dataField: String, updateDataField: (String) -> Unit, fillMaxHeight: Boolean = false) {
+    var mod: Modifier = Modifier
+
+    if (fillMaxHeight) {
+        mod = mod.fillMaxHeight()
+    }
+    
+    Row (Modifier.padding(5.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            title,
+            color = Color.White,
+            fontSize = 16.sp,
+            modifier = Modifier.width(280.dp)
+        )
+
+        TextField(
+            value = dataField,
+            onValueChange = { updateDataField(it) },
+            label = { Text(textFieldText) },
+            textStyle = TextStyle(textAlign = TextAlign.Justify),
+            shape = RoundedCornerShape(10.dp),
+            colors = TextFieldDefaults.textFieldColors(
+                containerColor = Color.White.copy(alpha = 0.5f)
+            ),
+            modifier = mod.padding(start = 10.dp).fillMaxWidth().weight(0.)
+        )
+    }
+}
