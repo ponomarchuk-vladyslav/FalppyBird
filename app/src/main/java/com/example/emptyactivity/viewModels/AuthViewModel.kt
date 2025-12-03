@@ -31,7 +31,7 @@ class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
         return authRepository.currentUser()
     }
 
-    fun signUp(email: String, password: String, confirmPassword: String) {
+    fun signUp(email: String, password: String, confirmPassword: String, username: String) {
         _signUpResult.value = ResultAuth.InProgress
 
         viewModelScope.launch(Dispatchers.IO) {
@@ -61,7 +61,7 @@ class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
                 }
 
 
-                val success = authRepository.signUp(email, password, confirmPassword)
+                val success = authRepository.signUp(email, password, confirmPassword, username)
 
                 _signUpResult.value = ResultAuth.Success(success)
 

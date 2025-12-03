@@ -32,7 +32,8 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
     override suspend fun signUp(
         email: String,
         password: String,
-        confirmPassword: String
+        confirmPassword: String,
+        username: String
     ): Boolean {
         if (password != confirmPassword) {
             return false
@@ -41,7 +42,7 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
         try {
             auth.createUserWithEmailAndPassword(email, password).await()
 
-            this.loadOrCreateDatabaseUser()
+            this.loadOrCreateDatabaseUser(username)
 
             return true
         } catch (e: Exception) {
@@ -244,7 +245,7 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
     }
 
     // Database interaction made with help from AI
-    private fun loadOrCreateDatabaseUser() {
+    private fun loadOrCreateDatabaseUser(username: String = "") {
         // Get the user's ID from the realtime database
         val userId = FirebaseAuth.getInstance().currentUser?.uid
 
@@ -276,6 +277,12 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
                         if (task.isSuccessful) {
                             // Set the current user flow to the new user
                             currentUserStateFlow.value = newUser
+
+                            // Set their username if they added one
+
+                            if (username.isNotEmpty()) {
+                                setUsername(username)
+                            }
                         }
                     }
                 }

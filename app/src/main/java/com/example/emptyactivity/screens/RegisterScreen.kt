@@ -97,11 +97,6 @@ fun RegisterScreen(
             }
 
             if (it is ResultAuth.Success && it.data) {
-
-                if (!username.isBlank()) {
-                    authViewModel.setUsername(username)
-                }
-
                 snackbarHostState.showSnackbar(
                     "Sign-up Successful",
                     duration = SnackbarDuration.Short
@@ -192,11 +187,13 @@ fun RegisterScreen(
                 }
             }
 
-            Button(onClick = {
-                // Save login details and send user to the main screen
-                authViewModel.signUp(email, password, repeatPassword)
-            },
-                colors = ButtonDefaults.buttonColors(Color(0xFF1E293B).copy(0.9f))) {
+            Button(
+                onClick = {
+                    // Save login details and send user to the main screen
+                    authViewModel.signUp(email, password, repeatPassword, username)
+                },
+                colors = ButtonDefaults.buttonColors(Color(0xFF1E293B).copy(0.9f))
+            ) {
                 Text("Register")
             }
 

@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 interface AuthRepository {
     fun currentUser(): StateFlow<User?>
 
-    suspend fun signUp(email: String, password: String, confirmPassword: String): Boolean
+    suspend fun signUp(email: String, password: String, confirmPassword: String, username: String): Boolean
 
     suspend fun signIn(email: String, password: String): Boolean
 
