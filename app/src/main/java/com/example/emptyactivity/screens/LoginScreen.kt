@@ -56,6 +56,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ComponentActivity
@@ -212,15 +213,25 @@ fun LoginScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModel
                 }
             }
             Button(onClick = {
-                // If the user continues without an account, set the user flow to a new
-                // user, but do not save any data to the database
-                authViewModel.setUserAnonymous()
+                    // If the user continues without an account, set the user flow to a new
+                    // user, but do not save any data to the database
+                    authViewModel.setUserAnonymous()
 
-                nav.navigate(Routes.Main)
-            },
-                colors = ButtonDefaults.buttonColors(Color(0xFF1E293B).copy(0.9f))) {
-                Text("Continue without account")
+                    nav.navigate(Routes.Main)
+                },
+                colors = ButtonDefaults.buttonColors(Color(0xFF1E293B).copy(0.9f))
+            ) {
+                Column {
+                    Text("Continue without account")
+                }
             }
+
+
+            Text(
+                "Please note that, without an account, you can not gamble for new skins or change the current skin of your bird.",
+                color = Color.White,
+                textAlign = TextAlign.Center
+            )
 
             if (width == 1f) {
                 Spacer(
