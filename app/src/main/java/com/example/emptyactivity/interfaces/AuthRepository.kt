@@ -27,4 +27,6 @@ interface AuthRepository {
     fun updateMusicVolume(volume: Float)
 
     fun updateUnlockedSkins(newSkin: BirdColor)
+
+    fun updateCurrentSkin(newCurrentSkin: BirdColor)
 }

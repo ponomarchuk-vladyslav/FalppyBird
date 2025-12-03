@@ -239,18 +239,22 @@ fun SettingsScreen(
                             )
                         }
                     }
-                    item {
-                        Button(
-                            modifier = Modifier.padding(5.dp),
-                            onClick = {
-                            nav.navigate(Routes.Gamble)
-                        } /* You can also set your color or paddings etc */) {
-                            Text(
-                                "Gamble",
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(vertical = 8.dp)
-                            )
+
+                    // If the user is not logged in, do not allow them to gamble
+                    if (userState.value != null && userState.value!!.email != "") {
+                        item {
+                            Button(
+                                modifier = Modifier.padding(5.dp),
+                                onClick = {
+                                    nav.navigate(Routes.Gamble)
+                                } /* You can also set your color or paddings etc */) {
+                                Text(
+                                    "Gamble",
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(vertical = 8.dp)
+                                )
+                            }
                         }
                     }
                     item {
@@ -263,7 +267,7 @@ fun SettingsScreen(
                         )
                     }
 
-                    if (userState.value != null && userState.value!!.email != "" && userState.value!!.username == "Anonymous") {
+                    if (userState.value != null && userState.value!!.email != "") {
                         item {
                             InputRowString(
                                 "Username",
@@ -281,14 +285,6 @@ fun SettingsScreen(
                             }) {
                                 Column {
                                     Text("Set Username")
-
-                                    Spacer(Modifier.height(2.dp))
-
-                                    Text(
-                                        "(Make sure it is the one you want, " +
-                                                "you will not be able to change it!)",
-                                        fontSize = 10.sp
-                                    )
                                 }
                             }
                         }

@@ -190,14 +190,19 @@ fun MainScreen(
                 }
             }
 
-            Box(
-                modifier = Modifier.size(64.dp).clickable(indication = null, interactionSource = remember { MutableInteractionSource() }
-                ) { nav.navigate(Routes.Library) }) {
-                Text(
-                    text = "\uD83D\uDCD6",
-                    fontSize = 48.sp,
-                    modifier = Modifier.align(Alignment.Center)
-                )
+            // If the user is not logged in, do not allow them to change their skin
+            if (currentUser.email != "") {
+                Box(
+                    modifier = Modifier.size(64.dp).clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() }
+                    ) { nav.navigate(Routes.Library) }) {
+                    Text(
+                        text = "\uD83D\uDCD6",
+                        fontSize = 48.sp,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
             }
         }
     }

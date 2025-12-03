@@ -194,15 +194,52 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
             // Get current User's Id
             val userId = auth.currentUser!!.uid
 
+            // Get the key of a new pushed item for the skins
             // Update the database with a new unlocked skin
-            FirebaseDatabase
+            val newItemKey = FirebaseDatabase
                 .getInstance()
                 .getReference("users")
                 .child(userId)
                 .child("unlockedSkins")
                 .push()
+                .key
+
+            FirebaseDatabase
+                .getInstance()
+                .getReference("users")
+                .child(userId)
+                .child("unlockedSkins")
+                .child(newItemKey!!)
                 // Save the name of the class to the database
                 .setValue(newSkin.javaClass.name)
+
+            // Get the current unlocked skins
+            var unlockedSkins: MutableMap<String, String> = currentUserStateFlow.value!!.unlockedSkins as MutableMap<String, String>
+
+            // Add the new skin
+            unlockedSkins.put(newItemKey, newSkin.javaClass.name)
+
+            // Update current user flow with the new unlocked skins
+            currentUserStateFlow.value = currentUserStateFlow.value?.copy(
+                unlockedSkins = unlockedSkins
+            )
+        }
+    }
+
+    override fun updateCurrentSkin(newCurrentSkin: BirdColor) {
+        if (auth.currentUser != null) {
+            // Get current User's Id
+            val userId = auth.currentUser!!.uid
+
+            FirebaseDatabase
+                .getInstance()
+                .getReference("users")
+                .child(userId)
+                .child("currentSkin")
+                .setValue(newCurrentSkin.javaClass.name)
+
+            // Update current user flow with the new current skin
+            currentUserStateFlow.value = currentUserStateFlow.value?.copy(currentSkin = newCurrentSkin.javaClass.name)
         }
     }
 
