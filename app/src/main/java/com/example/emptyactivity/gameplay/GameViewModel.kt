@@ -14,6 +14,8 @@ import com.example.emptyactivity.entities.Bird
 import com.example.emptyactivity.entities.Pipe
 import com.example.emptyactivity.helpers.Location
 import com.example.emptyactivity.helpers.Sprites
+import com.example.emptyactivity.sealedClasses.BirdColor
+import com.example.emptyactivity.sealedClasses.birdColorNameToBirdColor
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderGroundFill
@@ -89,10 +91,16 @@ class GameViewModel: ViewModel() {
             _pauseTimer -= dt
         }
     }
-
-    fun initializeBird(screenX: Int, screenY: Int){
+    
+    fun initializeBird(screenX: Int, screenY: Int, birdColor: BirdColor){
         if (_bird.location.x != 200f){
-            _bird = Bird(Location(200f, (screenY / 2).toFloat()), gravity = 1200f, jumpVelocity = -10650f)
+            _bird = Bird(Location(
+                200f,
+                (screenY / 2).toFloat()),
+                gravity = 1200f,
+                jumpVelocity = -10650f,
+                birdColor = birdColor
+            )
         }
     }
 

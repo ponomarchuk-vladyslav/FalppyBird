@@ -2,6 +2,7 @@ package com.example.emptyactivity.repositories
 
 import com.example.emptyactivity.data.User
 import com.example.emptyactivity.interfaces.AuthRepository
+import com.example.emptyactivity.sealedClasses.BirdColor
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseException
 import com.google.firebase.auth.FirebaseAuth
@@ -13,6 +14,7 @@ import com.google.firebase.database.ValueEventListener
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.tasks.await
+import kotlin.reflect.typeOf
 
 class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
     private val currentUserStateFlow = MutableStateFlow(auth.currentUser?.toUser())
@@ -184,6 +186,23 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
 
             // Update current user flow with the new music volume
             currentUserStateFlow.value = currentUserStateFlow.value?.copy(musicVolume = volume)
+        }
+    }
+
+    override fun updateUnlockedSkins(newSkin: BirdColor) {
+        if (auth.currentUser != null) {
+            // Get current User's Id
+            val userId = auth.currentUser!!.uid
+
+            // Update the database with a new unlocked skin
+            FirebaseDatabase
+                .getInstance()
+                .getReference("users")
+                .child(userId)
+                .child("unlockedSkins")
+                .push()
+                // Save the name of the class to the database
+                .setValue(newSkin.javaClass.name)
         }
     }
 
