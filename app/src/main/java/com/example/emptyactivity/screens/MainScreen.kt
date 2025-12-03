@@ -54,17 +54,10 @@ import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.Routes
 import com.example.emptyactivity.factories.AuthViewModelFactory
-import com.example.emptyactivity.entities.Bird
-import com.example.emptyactivity.factories.CoinsViewModelFactory
-import com.example.emptyactivity.helpers.Location
 import com.example.emptyactivity.helpers.Sprites
-import com.example.emptyactivity.items.Coins
 import com.example.emptyactivity.items.CoinsWithViewModel
-import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
-import kotlinx.coroutines.delay
 import com.example.emptyactivity.viewModels.AuthViewModel
-import com.example.emptyactivity.viewModels.CoinsViewModel
 
 @Composable
 fun MainScreen(
@@ -163,13 +156,6 @@ fun MainScreen(
                 )
             )
         }
-//        Text(
-//            "Tap to start",
-//            color = Color.White,
-//            fontSize = 28.sp,
-//            fontWeight = FontWeight.Bold,
-//            modifier = Modifier.align(Alignment.Center)
-//        )
 
         Row (horizontalArrangement = Arrangement.spacedBy(48.dp), modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)) {
             Box(
