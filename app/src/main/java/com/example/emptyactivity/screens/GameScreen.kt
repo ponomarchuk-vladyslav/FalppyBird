@@ -2,6 +2,7 @@ package com.example.emptyactivity.screens
 
 import android.R.attr.x
 import android.graphics.Canvas
+import android.telecom.VideoProfile.isPaused
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,13 +19,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -44,6 +50,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavOptions
 import com.example.emptyactivity.LocalGameScoreViewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
@@ -53,6 +60,8 @@ import com.example.emptyactivity.factories.SoundViewModelFactory
 import com.example.emptyactivity.gameplay.GameViewModel
 import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
 import com.example.emptyactivity.helpers.Sprites
+import com.example.emptyactivity.sealedClasses.BirdColor
+import com.example.emptyactivity.sealedClasses.birdColorNameToBirdColor
 import com.example.emptyactivity.sprites.Sprite
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
@@ -60,6 +69,7 @@ import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
 import com.example.emptyactivity.viewModels.AuthViewModel
 import com.example.emptyactivity.viewModels.SoundViewModel
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 @Composable
 fun GameScreen(
@@ -73,12 +83,12 @@ fun GameScreen(
     var thingsToDraw by remember { mutableStateOf(gameViewModel.GetCurrentFrame(spriteSheet)) }
     var scoreText by remember { mutableStateOf("") }
 
-    // Capture high scdore at game start
+    // Capture high score at game start
     var hasShownHighScorePopup by rememberSaveable { mutableStateOf(false) }
     var showHighScorePopup by rememberSaveable { mutableStateOf(false) }
 
     var isReady by rememberSaveable { mutableStateOf(false) }
-
+    var pauseTimer by remember { mutableIntStateOf(0) }
     val gameScoreViewModel = LocalGameScoreViewModel.current
 
     val initialHighScore = remember { gameScoreViewModel.highScore }
@@ -88,9 +98,15 @@ fun GameScreen(
     val width = displayMetrics.widthPixels
     val height = displayMetrics.heightPixels
 
+    // If it gets to the game screen, the user is definitely not null, since it is set in
+    // the login screen no matter which option they pick
+    val currentUser = authViewModel.currentUser().collectAsState().value!!
+
+    val currentBirdColor: BirdColor = birdColorNameToBirdColor( currentUser.currentSkin )
+
     LaunchedEffect(Unit) {
         gameViewModel.resetGame()
-        gameViewModel.initializeBird(width, height)
+        gameViewModel.initializeBird(width, height, currentBirdColor)
         gameViewModel.onGameOver = { score ->
             nav.navigate(Routes.GameOver)
         }
@@ -108,6 +124,7 @@ fun GameScreen(
                     gameViewModel.update(deltaTime, width, height)
                     gameScoreViewModel.setCurrentScore(gameViewModel.Score)
                     scoreText = "${gameScoreViewModel.currentScore}"
+                    pauseTimer = gameViewModel.PauseTimer.roundToInt()
 
                     if (!hasShownHighScorePopup && gameScoreViewModel.currentScore > initialHighScore && initialHighScore >= 0){
                         hasShownHighScorePopup = true
@@ -188,6 +205,33 @@ fun GameScreen(
                     Text(text = " New High Score!", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8B4513))
                 }
            }
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        IconButton (
+            onClick = {
+                // Navigate to settings
+                gameViewModel.pause()
+                nav.navigate(Routes.Pause)
+            },
+            modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
+        ) {
+            Canvas(modifier = Modifier.size(20.dp)) {
+                drawImage(image = spriteSheet, srcOffset = Sprites.PAUSE.offset, srcSize = Sprites.PAUSE.size, dstOffset = IntOffset(0,0), dstSize =
+                    IntSize(size.width.toInt(), size.height.toInt()))
+            }
+        }
+
+        if (pauseTimer > 0) {
+            Text(
+                text = "${pauseTimer}",
+                fontSize = 40.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.Center)
+            )
         }
     }
 }

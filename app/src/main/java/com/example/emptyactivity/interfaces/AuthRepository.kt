@@ -1,6 +1,7 @@
 package com.example.emptyactivity.interfaces
 
 import com.example.emptyactivity.data.User
+import com.example.emptyactivity.sealedClasses.BirdColor
 import kotlinx.coroutines.flow.StateFlow
 
 interface AuthRepository {
@@ -24,4 +25,8 @@ interface AuthRepository {
 
     fun updateSoundVolume(volume: Float)
     fun updateMusicVolume(volume: Float)
+
+    fun updateUnlockedSkins(newSkin: BirdColor)
+
+    fun updateCurrentSkin(newCurrentSkin: BirdColor)
 }

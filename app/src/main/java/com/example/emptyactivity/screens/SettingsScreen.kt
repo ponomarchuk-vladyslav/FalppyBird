@@ -74,7 +74,8 @@ import com.example.emptyactivity.viewModels.SoundViewModel
 @Composable
 fun SettingsScreen(
     authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory()),
-    soundViewModel: SoundViewModel = viewModel(factory = SoundViewModelFactory(LocalContext.current))){
+    soundViewModel: SoundViewModel = viewModel(factory = SoundViewModelFactory(LocalContext.current)),
+    enableLogin: Boolean = true){
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
 
@@ -238,18 +239,22 @@ fun SettingsScreen(
                             )
                         }
                     }
-                    item {
-                        Button(
-                            modifier = Modifier.padding(5.dp),
-                            onClick = {
-                            nav.navigate(Routes.Gamble)
-                        } /* You can also set your color or paddings etc */) {
-                            Text(
-                                "Gamble",
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(vertical = 8.dp)
-                            )
+
+                    // If the user is not logged in, do not allow them to gamble
+                    if (userState.value != null && userState.value!!.email != "") {
+                        item {
+                            Button(
+                                modifier = Modifier.padding(5.dp),
+                                onClick = {
+                                    nav.navigate(Routes.Gamble)
+                                } /* You can also set your color or paddings etc */) {
+                                Text(
+                                    "Gamble",
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(vertical = 8.dp)
+                                )
+                            }
                         }
                     }
                     item {
@@ -262,7 +267,7 @@ fun SettingsScreen(
                         )
                     }
 
-                    if (userState.value != null && userState.value!!.email != "" && userState.value!!.username == "Anonymous") {
+                    if (userState.value != null && userState.value!!.email != "") {
                         item {
                             InputRowString(
                                 "Username",
@@ -288,24 +293,26 @@ fun SettingsScreen(
                         }
                     }
 
-                    item {
-                        Button(
-                            modifier = Modifier.padding(5.dp),
-                            onClick = {
-                            if (userState.value == null || userState.value!!.email == "") {
-                                nav.navigate(Routes.Login)
-                            } else {
-                                authViewModel.signOut()
+                    if (enableLogin) {
+                        item {
+                            Button(
+                                modifier = Modifier.padding(5.dp),
+                                onClick = {
+                                    if (userState.value == null || userState.value!!.email == "") {
+                                        nav.navigate(Routes.Login)
+                                    } else {
+                                        authViewModel.signOut()
 
-                                // Sends to main if it was successful with the signOutResult LaunchedEffect
+                                        // Sends to main if it was successful with the signOutResult LaunchedEffect
+                                    }
+                                }) {
+                                Text(
+                                    if (userState.value == null || userState.value!!.email == "") "Login" else "Sign Out",
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(vertical = 8.dp)
+                                )
                             }
-                        }) {
-                            Text(
-                                if (userState.value == null || userState.value!!.email == "") "Login" else "Sign Out",
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(vertical = 8.dp)
-                            )
                         }
                     }
                 }

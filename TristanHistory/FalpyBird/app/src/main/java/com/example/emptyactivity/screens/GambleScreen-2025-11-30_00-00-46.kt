@@ -1,0 +1,179 @@
+package com.example.emptyactivity.screens
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults.cardColors
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.emptyactivity.LocalCoinsViewModel
+import com.example.emptyactivity.helpers.DisplayGivenList
+import com.example.emptyactivity.helpers.rememberMutableStateListOf
+import com.example.emptyactivity.LocalNavController
+import com.example.emptyactivity.R
+import com.example.emptyactivity.Routes
+import com.example.emptyactivity.entities.Bird
+import com.example.emptyactivity.items.CoinDisplay
+import com.example.emptyactivity.items.CoinsWithViewModel
+import com.example.emptyactivity.sprites.SpriteFactory
+import kotlin.collections.iterator
+import kotlin.random.Random
+
+@Composable
+fun GambleScreen() {
+    val nav = LocalNavController.current
+    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+    val coinsViewModel = LocalCoinsViewModel.current
+
+    val coinsToRoll = 150
+
+    // Generate a list of random Birds to roll
+    val birdsToRoll: MutableList<Bird> = mutableList()
+
+    for (i in 0..19) {
+        birdsToRoll[i] =
+    }
+
+    Box (modifier = Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()){
+            val background = SpriteFactory.BG_NIGHT
+            val backgroundRatio = background.size.width.toFloat() / background.size.height
+            val backgroundHeight = size.height
+            val backgroundWidth = backgroundHeight * backgroundRatio
+            val horizontalOffset = ((size.width - backgroundWidth) / 2f).toInt()
+
+            drawImage(image = spriteSheet, srcOffset = background.offset, srcSize = background.size, dstOffset = IntOffset(horizontalOffset, 0), dstSize = IntSize(backgroundWidth.toInt(), backgroundHeight.toInt()))
+        }
+
+        // These three composables before the Column are the things to see at the top of the screen.
+        // I tried making them a Row, but then they would not align correctly.
+        IconButton(onClick = {
+            nav.popBackStack()
+        }, modifier = Modifier.padding(8.dp)) {
+            Icon(
+                Icons.Default.ArrowBack,
+                contentDescription = "Back"
+            )
+        }
+
+        Card(modifier = Modifier.align(Alignment.TopCenter).padding(16.dp)){
+            CoinsWithViewModel(coinsViewModel = coinsViewModel, animate = true, animationDuration = 800)
+        }
+
+        IconButton(onClick = {
+                // Navigate to settings
+                nav.navigate(Routes.Settings)
+            },
+            modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
+        ) {
+            Icon(Icons.Default.Settings, contentDescription = "Settings")
+        }
+
+
+        // Column to hold the whole screen. Probably turn into a row when rotating
+        Column(Modifier.padding(start = 5.dp, end = 5.dp).align(Alignment.Center)) {
+            // Card that holds what you got from your roll.
+            // Maybe add animation when time permits in the project.
+            Card(
+                Modifier.fillMaxWidth(),
+                colors = cardColors(
+                    containerColor = Color.White.copy(alpha = 0.5f)
+                )
+            ) {
+                Text(
+                    text = "",
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally),
+                    fontSize = 100.sp
+                )
+            }
+
+            // Button to roll a new item
+            // Changed to a clickable card because a button would not let me modify its colors.
+            Card(
+                Modifier
+                    .padding(10.dp)
+                    .clickable {
+                        // Start the roll animation
+                    }
+                    .align(Alignment.CenterHorizontally)
+                    .width(75.dp)
+                    .height(30.dp),
+                colors = cardColors(
+                    containerColor = Color.White.copy(alpha = 0.5f)
+                )
+            ) {
+                // Box to align the coins in the center of the card
+                Box(
+                    Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CoinDisplay(coinsToRoll)
+                }
+            }
+        }
+
+        // These 2 composables are buttons that appear at the bottom of the screen. As explained
+        // above, it can not be a Row since it messes up the alignments.
+        IconButton(
+            onClick = {
+                nav.navigate(Routes.Main)
+            },
+            modifier = Modifier.align(Alignment.BottomStart).padding(16.dp)
+        ) {
+            Icon(
+                Icons.Default.Home,
+                "Main"
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() }
+                ) {
+                    nav.navigate(Routes.Library)
+                }
+                .align(Alignment.BottomEnd)
+        ) {
+            Text(
+                text = "\uD83D\uDCD6",
+                fontSize = 48.sp,
+                modifier = Modifier.align(Alignment.Center)
+            )
+        }
+    }
+}
