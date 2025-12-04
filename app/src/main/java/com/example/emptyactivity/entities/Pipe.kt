@@ -14,14 +14,16 @@ class Pipe {
     private var _yOffset: Int = 0;
     // The gap between the top and bottom pipe (they're part of this object anyways)
     private var _gap: Int = 0
-
+    // Speed at which the pipe goes from the right to the left edge of the screen
     private var _speed: Int = 0
     // The hitbox of the top pipe
     private var _topHitbox: Hitbox = Hitbox(_location, 0f, 0f)
     // The hitbox of the bottom pipe
     private var _bottomHitbox: Hitbox = Hitbox(_location, 0f, 0f)
 
+    // Should the pipe be removed (is it out of bounds?)
     var Remove: Boolean = false
+    // Did the bird pass the pipe (should points be awarded, or were they awarded already?)
     var Passed: Boolean = false
     var RightSideBorderX: Float = 0f
 
@@ -40,6 +42,7 @@ class Pipe {
         // The y is the middle between the pipes, set it to the screen middle with the offset
         _location.setPosition(largestDimension.toFloat(), ((screenHeight / 2) + _yOffset).toFloat());
 
+        // Calculate the vertical gap between the 2 pipes
         _gap = smallestDimension / 2;
         _speed = speed;
 
@@ -54,6 +57,7 @@ class Pipe {
         val width = SpriteFactory.PIPE_GREEN_TOP.size.width * SCALE
         val height = SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE
 
+        // Create the hitboxes for the 2 pipes
         _topHitbox = Hitbox(topLocation, width.toFloat(), height.toFloat())
         _bottomHitbox = Hitbox(bottomLocation, width.toFloat(), height.toFloat())
     }
@@ -77,7 +81,7 @@ class Pipe {
 
         RightSideBorderX = _location.x + width
 
-                // Updates the hitboxes
+        // Updates the hitboxes
         _topHitbox = Hitbox(topLocation, width.toFloat(), height.toFloat())
         _bottomHitbox = Hitbox(bottomLocation, width.toFloat(), height.toFloat())
 
@@ -93,6 +97,7 @@ class Pipe {
 
         val x = _location.x - (SpriteFactory.PIPE_GREEN_TOP.size.width / 2)
 
+        // returns a list of things to draw, being the 2 pipes and (optionally) their hitboxes
         return listOf() {
             renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_TOP, x.toInt(), topY.toInt(), SCALE)
             renderSpriteWithoutState(spriteSheet, SpriteFactory.PIPE_GREEN_BOTTOM, x.toInt(), bottomY.toInt(), SCALE)
@@ -115,6 +120,7 @@ class Pipe {
         }
     }
 
+    // Check if something collides with the pipes (like the bird)
     fun CheckIfCollides(hitbox: Hitbox): Boolean {
         return _topHitbox.intersects(hitbox) || _bottomHitbox.intersects((hitbox))
     }

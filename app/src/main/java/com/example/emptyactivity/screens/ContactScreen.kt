@@ -55,27 +55,35 @@ import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizonta
 @ExperimentalMaterial3Api
 @Composable
 fun ContactScreen() {
+    // Current navcontroller, for navigation
     val nav = LocalNavController.current
 
+    // The current configuration, for screen orientation
     val configuration = LocalConfiguration.current
 
+    // Saveable fields for the textfields
     var email by rememberSaveable {mutableStateOf("")}
     var phoneNumber by rememberSaveable {mutableStateOf("")}
     var message by rememberSaveable {mutableStateOf("")}
 
+    // The brush for the background
     val bgGradiant = Brush.verticalGradient(listOf(Color(0xFF1E3A8A), Color(0xFF2563EB), Color(0xFF3B82F6)))
 
+    // Width of the content display
     var width = 1f
 
+    // Halves the width if it's in landscape, preventing the content from being too large.
     when (configuration.orientation) {
         Configuration.ORIENTATION_LANDSCAPE -> {
             width = 0.5f
         }
     }
 
+    // Box with a background
     Box(modifier = Modifier.fillMaxSize().background(bgGradiant)){
         Column(modifier = Modifier.padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
 
+            // Title of the page with the 'go back' button
             Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.Default.ArrowBack, "Back", tint = Color.White,
                     modifier = Modifier.size(28.dp)) }
@@ -84,12 +92,14 @@ fun ContactScreen() {
                 Spacer(Modifier.size(48.dp))
             }
 
+            // The card with all the content in it. Also contains a lazycolumn to make sure that all content is available in both landscape and portrait
             Card(
                 Modifier.weight(0.5f).padding(vertical = 20.dp).fillMaxWidth(width),
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(Color(0xFF1E293B).copy(0.9f))) {
                 LazyColumn(Modifier.padding(10.dp).fillMaxWidth()) {
                     item {
+                        // Email input field
                         InputRowString(
                             "Email",
                             "i.e. joe@bob.com",
@@ -99,6 +109,7 @@ fun ContactScreen() {
                             })
                     }
                     item {
+                        // Phone number input field
                         InputRowString(
                             "Phone Number",
                             "000-000-0000",
@@ -108,6 +119,7 @@ fun ContactScreen() {
                             })
                     }
                     item {
+                        // Message input field
                         InputRowString(
                             "Message",
                             "Type your message here...",
@@ -118,7 +130,8 @@ fun ContactScreen() {
                     }
                 }
             }
-            
+
+            // Button for sending the feedback / message. Doesn't do anything because we don't want to hear complaints.
             Button(onClick = {
             },
                 colors = ButtonDefaults.buttonColors(Color(0xFF1E293B).copy(0.9f))) {

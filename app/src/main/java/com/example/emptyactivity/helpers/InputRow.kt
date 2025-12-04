@@ -47,6 +47,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+// A composable that is used to get input from the user
+// Basically a textfield with a label
 @ExperimentalMaterial3Api
 @Composable
 fun InputRowString(
@@ -59,13 +61,16 @@ fun InputRowString(
     ) {
     var mod: Modifier = Modifier
 
+    // If the textfield should fill as much height as possible
     if (fillMaxHeight) {
         mod = mod.fillMaxHeight()
     }
 
+    // TextFieldState used if it's a password field
     val textFieldState = remember { TextFieldState() }
 
     if (isPassword) {
+        // This gets the textfield text from the provided string
         LaunchedEffect(dataField) {
             val current = textFieldState.text.toString()
             if (current != dataField) {
@@ -75,6 +80,7 @@ fun InputRowString(
             }
         }
 
+        // This calls the provided update function each time the text of the field is changed
         LaunchedEffect(textFieldState) {
             snapshotFlow { textFieldState.text.toString() }
                 .collect { newText ->
@@ -86,6 +92,7 @@ fun InputRowString(
     }
 
     Row (Modifier.padding(5.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        // The label
         Text(
             title,
             color = Color.White,
@@ -93,6 +100,7 @@ fun InputRowString(
             modifier = Modifier.width(125.dp)
         )
 
+        // If it's a password, use a basicsecuretextfield with a textfieldstate, and align it to look like a textfield
         if (isPassword) {
             BasicSecureTextField(
                 state = textFieldState,
@@ -112,6 +120,7 @@ fun InputRowString(
                     }
                 }
             )
+        // If not, use instead a regular textfield and use the parameter function to update
         } else {
             TextField(
                 value = dataField,
