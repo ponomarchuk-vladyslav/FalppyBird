@@ -1,7 +1,5 @@
 package com.example.emptyactivity.helpers.buttons
 
-import android.R
-import android.graphics.drawable.Icon
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +29,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import java.security.CryptoPrimitive
 
 @Composable
 fun GameOverButtons(onMenuClick: () -> Unit, onRetryClick: () -> Unit, modifier: Modifier = Modifier){

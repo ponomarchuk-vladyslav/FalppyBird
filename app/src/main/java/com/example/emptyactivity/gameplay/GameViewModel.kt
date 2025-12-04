@@ -1,15 +1,8 @@
 package com.example.emptyactivity.gameplay
 
-import android.content.Context
-import android.graphics.BitmapFactory
-import android.system.Os.pipe
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.imageResource
 import androidx.lifecycle.ViewModel
-import com.example.emptyactivity.R
 import com.example.emptyactivity.entities.Bird
 import com.example.emptyactivity.entities.Pipe
 import com.example.emptyactivity.helpers.Location
@@ -42,8 +35,6 @@ class GameViewModel: ViewModel() {
 
 
     private var _groundOffset: Float = 0f
-    val GroundOffset: Float
-        get() = _groundOffset
     // Is the bird falling down?
     private var _isFalling: Boolean = false
 
@@ -98,7 +89,7 @@ class GameViewModel: ViewModel() {
                 }
 
                 // Decrement the pipe creation timer
-                _pipeSpawnDelay -= dt;
+                _pipeSpawnDelay -= dt
                 _groundOffset -= CurrentPipeSpeed * dt
             }
             
@@ -121,7 +112,7 @@ class GameViewModel: ViewModel() {
     // Get the current things to be rendered by the canvas
     fun GetCurrentFrame(spriteSheet: ImageBitmap): List<DrawScope.() -> Unit> {
         // Create a new list of functions that draw stuff
-        var output = mutableListOf<DrawScope.() -> Unit>()
+        val output = mutableListOf<DrawScope.() -> Unit>()
 
         // Add the background
         output.add { renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT, UseGround = false) }

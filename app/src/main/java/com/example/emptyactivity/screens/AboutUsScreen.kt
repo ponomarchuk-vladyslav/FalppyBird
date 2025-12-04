@@ -1,12 +1,8 @@
 package com.example.emptyactivity.screens
 
-import android.graphics.Paint
-import android.view.RoundedCorner
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import com.example.emptyactivity.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,7 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,17 +30,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.emptyactivity.LocalNavController
-import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.Routes
 
 data class TeamMember(val name: String, val role: String, val emoji: String)
@@ -54,7 +44,6 @@ data class Achievement(val title: String, val description: String, val icon: Str
 @Composable
 fun AboutUsScreen() {
     val nav = LocalNavController.current
-//    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     val bgGradiant = Brush.verticalGradient(listOf(Color(0xFF1E3A8A), Color(0xFF2563EB), Color(0xFF3B82F6), ))
     val teamMembers = listOf(TeamMember("Tristan", "Programmer/tristoon", "👩‍🎨"),
         TeamMember("Vlad", "Programmer/Russian", "🎮"), TeamMember("Greg",  "Programmer/????",  "👨‍💻"),)

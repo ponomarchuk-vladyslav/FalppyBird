@@ -1,7 +1,6 @@
 package com.example.emptyactivity.screens
 
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -21,24 +20,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.imageResource
@@ -54,17 +44,10 @@ import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.Routes
 import com.example.emptyactivity.factories.AuthViewModelFactory
-import com.example.emptyactivity.entities.Bird
-import com.example.emptyactivity.factories.CoinsViewModelFactory
-import com.example.emptyactivity.helpers.Location
 import com.example.emptyactivity.helpers.Sprites
-import com.example.emptyactivity.items.Coins
 import com.example.emptyactivity.items.CoinsWithViewModel
-import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
-import kotlinx.coroutines.delay
 import com.example.emptyactivity.viewModels.AuthViewModel
-import com.example.emptyactivity.viewModels.CoinsViewModel
 
 @Composable
 fun MainScreen(

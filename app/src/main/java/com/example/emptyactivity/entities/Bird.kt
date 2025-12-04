@@ -10,8 +10,6 @@ import com.example.emptyactivity.helpers.Location
 import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithState
-import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
-import java.util.Collections.rotate
 
 data class Bird(val location: Location, var velocity: Float = 0f, val scale: Float = 8.0f, val gravity: Float = 0.0015f, val jumpVelocity: Float = -0.85f, var isDead: Boolean = false,
     val animationState: SpriteFactory.AnimationState = SpriteFactory.AnimationState(frames = listOf(
