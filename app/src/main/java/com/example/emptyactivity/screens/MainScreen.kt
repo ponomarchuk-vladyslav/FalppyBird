@@ -53,11 +53,21 @@ import com.example.emptyactivity.LocalCoinsViewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.Routes
+import com.example.emptyactivity.data.User
 import com.example.emptyactivity.factories.AuthViewModelFactory
+import com.example.emptyactivity.entities.Bird
+import com.example.emptyactivity.factories.CoinsViewModelFactory
+import com.example.emptyactivity.helpers.Location
 import com.example.emptyactivity.helpers.Sprites
+import com.example.emptyactivity.items.Coins
 import com.example.emptyactivity.items.CoinsWithViewModel
+import com.example.emptyactivity.sealedClasses.BirdColor
+import com.example.emptyactivity.sealedClasses.birdColorNameToBirdColor
+import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import kotlinx.coroutines.delay
 import com.example.emptyactivity.viewModels.AuthViewModel
+import com.example.emptyactivity.viewModels.CoinsViewModel
 
 @Composable
 fun MainScreen(
@@ -66,6 +76,12 @@ fun MainScreen(
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird) // to change into sprites class
     val coinsViewModel = LocalCoinsViewModel.current
+
+    val currentUser: User = authViewModel.currentUser().collectAsState().value!!
+
+    val currentBirdColor: BirdColor = birdColorNameToBirdColor(
+        currentUser.currentSkin
+    )
 
     Box(modifier = Modifier
         .fillMaxSize()
@@ -94,7 +110,7 @@ fun MainScreen(
             .height(40.dp)){
 
             Canvas(Modifier.fillMaxSize()){
-                val flappyBird = SpriteFactory.FLAPPYBIRD
+                val flappyBird = currentBirdColor.sprite1
                 drawImage(image = spriteSheet, srcOffset = flappyBird.offset, srcSize = flappyBird.size, dstOffset = IntOffset(0,0), dstSize = IntSize(size.width.toInt(), size.height.toInt()))
             }
         }
@@ -156,6 +172,13 @@ fun MainScreen(
                 )
             )
         }
+//        Text(
+//            "Tap to start",
+//            color = Color.White,
+//            fontSize = 28.sp,
+//            fontWeight = FontWeight.Bold,
+//            modifier = Modifier.align(Alignment.Center)
+//        )
 
         Row (horizontalArrangement = Arrangement.spacedBy(48.dp), modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)) {
             Box(
@@ -167,14 +190,19 @@ fun MainScreen(
                 }
             }
 
-            Box(
-                modifier = Modifier.size(64.dp).clickable(indication = null, interactionSource = remember { MutableInteractionSource() }
-                ) { nav.navigate(Routes.Library) }) {
-                Text(
-                    text = "\uD83D\uDCD6",
-                    fontSize = 48.sp,
-                    modifier = Modifier.align(Alignment.Center)
-                )
+            // If the user is not logged in, do not allow them to change their skin
+            if (currentUser.email != "") {
+                Box(
+                    modifier = Modifier.size(64.dp).clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() }
+                    ) { nav.navigate(Routes.Library) }) {
+                    Text(
+                        text = "\uD83D\uDCD6",
+                        fontSize = 48.sp,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
             }
         }
     }
