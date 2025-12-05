@@ -187,7 +187,7 @@ fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = 
                 Text("Get Placement #${placement} highscore")
             }
         }
-        
+
         Card(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFD700)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
             ) {
@@ -224,13 +224,25 @@ fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = 
     }
 }
 
+/**
+ * Renders a single leaderboard entry.
+ *
+ * - Rank 1 → Gold background
+ * - Rank 2 → Silver background
+ * - Rank 3 → Bronze background
+ * - Others → Light grey
+ *
+ * The card is centered and shows:
+ *   "<rank> | <player name> | <score>"
+ */
 @Composable
 fun LeaderboardItem(entry: LeaderboardEntry){
+    // Podium highlight colors
     val backgroundColor = when (entry.rank) {
-        1 -> Color(0xFFFFD700)
-        2 -> Color(0xFFC0C0C0)
-        3 -> Color(0xFFCD7F32)
-        else -> Color(0xFFF5F5F5)
+        1 -> Color(0xFFFFD700) // Gold
+        2 -> Color(0xFFC0C0C0) // Silver
+        3 -> Color(0xFFCD7F32) // Bronze
+        else -> Color(0xFFF5F5F5) // Standard
     }
   Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = backgroundColor), elevation = CardDefaults.cardElevation(defaultElevation = if (entry.rank <= 3) 4.dp else 2.dp)){
             Text(text = "${entry.rank} | ${entry.playerName} | ${entry.score}", fontSize = 20.sp, fontWeight = FontWeight.Medium, color = Color.Black, modifier = Modifier.fillMaxWidth().padding(16.dp),
