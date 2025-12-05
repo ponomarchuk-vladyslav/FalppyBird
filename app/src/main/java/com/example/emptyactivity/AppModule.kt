@@ -4,7 +4,6 @@ import android.content.Context
 import com.example.emptyactivity.interfaces.AuthRepository
 import com.example.emptyactivity.repositories.AuthRepositoryFirebase
 import com.google.firebase.Firebase
-import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 
 class AppModule(

@@ -113,7 +113,7 @@ fun GameOverScreen(score: Int = 0){
         // Dark overlay to focus attention on the Game Over UI
         Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.25f)))
 
-        // Display coins in the top corner with aniamtion!
+        // Display coins in the top corner with animation!
         Card(modifier = Modifier.align(Alignment.TopStart).padding(16.dp)){
             CoinsWithViewModel(coinsViewModel = coinsViewModel, animate = true, animationDuration = 800)
         }

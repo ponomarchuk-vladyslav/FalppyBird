@@ -1,8 +1,5 @@
 package com.example.emptyactivity.screens
 
-import android.R.attr.x
-import android.graphics.Canvas
-import android.telecom.VideoProfile.isPaused
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -13,14 +10,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.IconButton
@@ -29,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,7 +42,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavOptions
 import com.example.emptyactivity.LocalGameScoreViewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
@@ -71,6 +62,7 @@ import com.example.emptyactivity.viewModels.SoundViewModel
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
+// The screen for the actual game
 @Composable
 fun GameScreen(
     gameViewModel: GameViewModel = viewModel(),
@@ -78,23 +70,33 @@ fun GameScreen(
     soundViewModel: SoundViewModel = viewModel(factory = SoundViewModelFactory(LocalContext.current)),
     authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())
 ) {
+    // Current navcontroller, for navigation
     val nav = LocalNavController.current
+    // The spritesheet to use
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+    // The mutable state list for the drawables. Used to automatically make the screen recompose when updated.
     var thingsToDraw by remember { mutableStateOf(gameViewModel.GetCurrentFrame(spriteSheet)) }
+    // The score display
     var scoreText by remember { mutableStateOf("") }
 
     // Capture high score at game start
     var hasShownHighScorePopup by rememberSaveable { mutableStateOf(false) }
     var showHighScorePopup by rememberSaveable { mutableStateOf(false) }
 
+    // Is the game ready? (Used when a game is started, the small pause with the instructions)
     var isReady by rememberSaveable { mutableStateOf(false) }
+    // The pause timer display
     var pauseTimer by remember { mutableIntStateOf(0) }
+    // The current configuration, for screen orientation
     val gameScoreViewModel = LocalGameScoreViewModel.current
 
+    // The current high score for the user at the start of this game
     val initialHighScore = remember { gameScoreViewModel.highScore }
 
+    // The thing that lets you get the screen width and height
     val displayMetrics = LocalContext.current.resources.displayMetrics
 
+    // Screen dimensions
     val width = displayMetrics.widthPixels
     val height = displayMetrics.heightPixels
 
@@ -104,6 +106,7 @@ fun GameScreen(
 
     val currentBirdColor: BirdColor = birdColorNameToBirdColor( currentUser.currentSkin )
 
+    // When the screen is launched, reset the game, reinitialize the bird and make the game navigate to the gameover screen when it's over
     LaunchedEffect(Unit) {
         gameViewModel.resetGame()
         gameViewModel.initializeBird(width, height, currentBirdColor)
@@ -112,45 +115,63 @@ fun GameScreen(
         }
     }
 
+    // If the IsReady value modified
     LaunchedEffect(isReady) {
+        // Return if not ready
         if (!isReady) return@LaunchedEffect
 
+        // The time passed since the last update
         var lastTime = 0L
 
         while (true) {
+            // Called when a new frame is rendered (recomposition) and returns the time since the last recomposition
             withFrameNanos { time ->
                 if (lastTime != 0L) {
-                    val deltaTime = (time - lastTime) / 1_000_000_000f // seconds
+                    // Converts the time to seconds
+                    val deltaTime = (time - lastTime) / 1_000_000_000f
+                    // Updates the viewmodel
                     gameViewModel.update(deltaTime, width, height)
+                    // Updates the score
                     gameScoreViewModel.setCurrentScore(gameViewModel.Score)
+                    // Updates the score text
                     scoreText = "${gameScoreViewModel.currentScore}"
+                    // Updates the pause timed display
                     pauseTimer = gameViewModel.PauseTimer.roundToInt()
 
+                    // Determines if the user has a new highscore
                     if (!hasShownHighScorePopup && gameScoreViewModel.currentScore > initialHighScore && initialHighScore >= 0){
                         hasShownHighScorePopup = true
                         showHighScorePopup = true
                     }
 
+                    // Updates the things to be drawn on the canvas, forcing recomposition
                     thingsToDraw = gameViewModel.GetCurrentFrame(spriteSheet)
                 }
+                // Update the time from the previous frame
                 lastTime = time
             }
         }
     }
 
+    // If the showHighScorePopup value modified
     LaunchedEffect(showHighScorePopup) {
+        // Remove the highscore popup after 2 seconds
         if (showHighScorePopup){
             delay(2000)
             showHighScorePopup = false
         }
     }
 
+    // Once the screen is opened
     LaunchedEffect(Unit) {
+        // Mark the game as ready after 2 seconds
         delay(2000)
         isReady = true
     }
 
+    // If the IsReady value modified
     LaunchedEffect(isReady) {
+        // If the game is not ready, update the display until it's ready
         if (!isReady) {
             while (!isReady){
                 thingsToDraw = gameViewModel.GetCurrentFrame(spriteSheet)
@@ -160,6 +181,7 @@ fun GameScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()){
+        // Canvas that renders the game
         Canvas(Modifier.fillMaxSize().pointerInput(Unit){
             detectTapGestures {
                 if (isReady) {
@@ -168,6 +190,7 @@ fun GameScreen(
                 }
             }
         }) {
+            // Render every provided thing to draw
             thingsToDraw.forEach { thing ->
                 thing(this)
             }
@@ -182,6 +205,7 @@ fun GameScreen(
             Text(text = scoreText, fontSize = 72.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
 
+        // If the game is not ready, display the instruction and 'Get Ready' text
         if (!isReady){
             Column(modifier = Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 Canvas(modifier = Modifier.size(width = 184.dp, height = 42.dp)){
@@ -217,12 +241,14 @@ fun GameScreen(
             },
             modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
         ) {
+            // Draws the pause button
             Canvas(modifier = Modifier.size(20.dp)) {
                 drawImage(image = spriteSheet, srcOffset = Sprites.PAUSE.offset, srcSize = Sprites.PAUSE.size, dstOffset = IntOffset(0,0), dstSize =
                     IntSize(size.width.toInt(), size.height.toInt()))
             }
         }
 
+        // If paused, show a countdown
         if (pauseTimer > 0) {
             Text(
                 text = "${pauseTimer}",
