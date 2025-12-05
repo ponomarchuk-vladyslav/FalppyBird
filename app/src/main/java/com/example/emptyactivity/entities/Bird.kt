@@ -33,12 +33,12 @@ data class Bird(
     val isGambleBird: Boolean = false
 ) {
 
-    // Calculate sprite dimensions
+    // Base sprite dimensions as drawn on screen (after scaling)
     private val spriteWidth: Float get() = Sprites.FLAPPYBIRD.size.width * scale - 35
     private val spriteHeight: Float get() = Sprites.FLAPPYBIRD.size.height * scale
 
 
-    // Hitbox padding
+    // Hitbox padding used to shrink the collision box for fairness
     private val hitboxPaddingX: Float = 20f
     private val hitboxPaddingY: Float = -6.25f
 
@@ -55,27 +55,50 @@ data class Bird(
         offsetY = hitboxPaddingY
     )
 
+    /**
+     * Computes the bird's rotation in degrees based on velocity.
+     *
+     * - Gamble Bird → no rotation (moves sideways)
+     * - Dead → instantly points downward (90°)
+     * - Alive → tilt up/down based on vertical speed
+     *
+     * The rotation is clamped between -25° (going up fast) and +25° (falling).
+     */
     val rotation: Float get() {
         if (isGambleBird) {
             return 0f
         }
 
         if (isDead){
-            return 90f
+            return 90f // Straight down when dead
         }
         val maxRotation = 25f
         val velocityRange = 1.5f
+        // Map velocity to rotation angle
         return (velocity / velocityRange * maxRotation).coerceIn(-maxRotation, maxRotation)
     }
 
+    /**
+     * Updates physics and animation.
+     *
+     * @param deltaTime Time factor used for frame-independent movement.
+     *
+     * Handles:
+     * - Gravity
+     * - Clamped velocity (different rules for gamble bird)
+     * - Movement (vertical normally, horizontal for gamble bird)
+     * - Frame animation update
+     */
     fun update(deltaTime: Float) {
         velocity += gravity * deltaTime
+
+        // Limit maximum speed (Coercein -> range of float)
         velocity = velocity.coerceIn(
             if (isGambleBird) 0f else -900f,
             950f
         )
 
-        // The float velocity number to add to the location
+        // Calculate how far the bird moves this frame
         val amountToAdd: Float = velocity * deltaTime
 
         location.update(
@@ -83,17 +106,33 @@ data class Bird(
             addY = if (!isGambleBird) amountToAdd else 0f
         )
 
+        // Advance animation frames
         animationState.updateFrame(currentTime = System.currentTimeMillis())
     }
 
+    /**
+     * Applies an instant upward velocity, making the bird jump.
+     */
     fun jump(){
         velocity = jumpVelocity
     }
 
+    /**
+     * Prepares a list of drawing operations used by Compose's DrawScope.
+     *
+     * Rendering happens in 2 steps:
+     * 1. Apply rotation around the bird’s center
+     * 2. Draw the correct animation frame based on current state
+     *
+     * If debugMode is enabled, an outline of the hitbox is drawn as well.
+     *
+     * @return List of drawing commands to be executed in the rendering pipeline.
+     */
     fun render(spriteSheet: ImageBitmap, debugMode: Boolean = false): List<DrawScope.() -> Unit> {
         val spriteWidth = Sprites.FLAPPYBIRD.size.width * scale
         val spriteHeight = Sprites.FLAPPYBIRD.size.height * scale
 
+        // Main rotated sprite rendering
         val output: MutableList<DrawScope.() -> Unit> = mutableListOf()
 
         output.add {
@@ -114,6 +153,7 @@ data class Bird(
             }
         }
 
+        // Optional hitbox debug drawing
         if (debugMode){
             output.add {
                 with(hitbox) {
