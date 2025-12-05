@@ -61,6 +61,7 @@ import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.viewModels.AuthViewModel
 
+// Main Coder: Vlad did the design, Tristan did the logic
 @Composable
 fun LibraryScreen(
     authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())
@@ -84,19 +85,25 @@ fun LibraryScreen(
         currentUser.currentSkin
     )
 
+    // A list that holds all the bird skins in our app
     val skinsList: MutableList<Pair<BirdColor, SkinStatus>> = mutableListOf()
 
+    // For each possible bird color
     allBirdColors.forEach { birdColor ->
+        // Set the status to locked by default
         var status: SkinStatus = SkinStatus.LOCKED
 
+        // If the user owns the bird, set the status to unlocked
         if (userSkinList.contains(birdColor)) {
             status = SkinStatus.UNLOCKED
         }
 
+        // If the user has this color equipped, set it to the selected color
         if (birdColor == currentUserSkin) {
             status = SkinStatus.SELECTED
         }
 
+        // Add the color to the skin list with its status
         skinsList.add(
             Pair(
                 birdColor,
@@ -105,24 +112,32 @@ fun LibraryScreen(
         )
     }
 
+    // The amount of cells in a row
     var columns = GridCells.Fixed(4)
 
+    // If the current skin changes
     LaunchedEffect(currentUser.currentSkin) {
+        // Get the currently equipped skin
         currentUserSkin = birdColorNameToBirdColor(
             currentUser.currentSkin
         )
 
+        // For each possible bird color
         allBirdColors.forEach { birdColor ->
+            // Set the status to locked by default
             var status: SkinStatus = SkinStatus.LOCKED
 
+            // If the user owns the bird, set the status to unlocked
             if (userSkinList.contains(birdColor)) {
                 status = SkinStatus.UNLOCKED
             }
 
+            // If the user has this color equipped, set it to the selected color
             if (birdColor == currentUserSkin) {
                 status = SkinStatus.SELECTED
             }
 
+            // Add the color to the skin list with its status
             skinsList.add(
                 Pair(
                     birdColor,
@@ -132,19 +147,25 @@ fun LibraryScreen(
         }
     }
 
+    // Get the current screen orientation
     when (configuration.orientation) {
+        // If the orientation is in landscape
         Configuration.ORIENTATION_LANDSCAPE -> {
+            // Set the amount of cells per row to be bigger than in portrait mode,
+            // so that the cells look around the same size
             columns = GridCells.Fixed(10)
         }
     }
 
     Box (modifier = Modifier.fillMaxSize()) {
+        // Render the background
         Canvas(Modifier.fillMaxSize()){
             renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT)
         }
 
         Column (Modifier.fillMaxSize()) {
             Box {
+                // Button to go back
                 IconButton(onClick = {
                     nav.popBackStack()
                 }, modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
@@ -162,6 +183,8 @@ fun LibraryScreen(
                     textAlign = TextAlign.Center
                 )
             }
+
+            // Add all the cells to a grid
             LazyVerticalGrid(columns,
                 modifier = Modifier.fillMaxSize()) {
                 items(skinsList) { item ->
@@ -171,6 +194,7 @@ fun LibraryScreen(
         }
 
         Row (modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)) {
+            // Button to go to the gambling screen
             Box(
                 modifier = Modifier.size(64.dp).clickable(
                     indication = null,

@@ -152,11 +152,14 @@ fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = 
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
             // Button to go back
             IconButton(onClick = {
+                // Placement is the sent placement from the leaderboard launcher
                 if (placement != null) {
                     val resultIntent = activity.intent
 
+                    // Add the result to a result intent
                     resultIntent.putExtra("leaderboardResult", "---")
 
+                    // Add the result to the context to send it back to the leaderboard launcher
                     localContext.setResult(Activity.RESULT_OK, resultIntent)
 
                     localContext.finish()
@@ -175,12 +178,16 @@ fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = 
             Spacer(modifier = Modifier.height(16.dp))
 
             if (placement != null) {
+                // Button to get the score of the placement that was sent from the leaderboard launcher
                 Button(
                     onClick = {
+                        // Create a result intent to send back to the launcher app and add
+                        // the highscore of the passed placement to it
                         val resultIntent = Intent().apply {
                             putExtra("leaderboardResult", leaderboardData[placement.toInt() - 1].score.toString())
                         }
 
+                        // Add the result intent to the activity
                         activity.setResult(Activity.RESULT_OK, resultIntent)
 
                         activity.finish()
@@ -190,6 +197,7 @@ fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = 
                 }
             }
 
+            // Card that holds the top placed person
             Card(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFD700)),
                     elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
                 ) {
@@ -213,6 +221,7 @@ fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = 
                 colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.95f)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
             ) {
+                // Column that holds all the leaderboard placements
                 LazyColumn(
                     modifier = Modifier.fillMaxSize().padding(8.dp),
                     verticalArrangement = Arrangement.spacedBy(space = 8.dp)

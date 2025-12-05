@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+// View model to talk with the authentication repository
 class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
     val minPasswordLength = 6
 
