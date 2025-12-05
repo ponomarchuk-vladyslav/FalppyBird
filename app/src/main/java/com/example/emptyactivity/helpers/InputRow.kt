@@ -30,10 +30,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// A composable that is used to get input from the user
-// Basically a textfield with a label
 @ExperimentalMaterial3Api
 @Composable
+/**
+ * Composable for a basic input row, in other words a textfield with a label.
+ *
+ * @param title The label of this input (username, password, etc.)
+ * @param textFieldText The default text (label) of the textfield, displayed when it's empty
+ * @param dataField The current contents of the textfield
+ * @param updateDataField The function used to update the current content of the textfield, outside of the composable
+ * @param fillMaxHeight Should the textfield fill all possible vertical space?
+ * @param isPassword Is this textfield a password field? If yes, uses a different type of textfield that hides the characters as circles
+ */
 fun InputRowString(
     title: String,
     textFieldText: String,

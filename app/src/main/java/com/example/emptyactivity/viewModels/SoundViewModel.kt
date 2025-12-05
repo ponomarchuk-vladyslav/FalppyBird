@@ -71,7 +71,11 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
         MusicPlayer.start()
     }
 
-    // Update the sound volume
+    /**
+     * Sets the sound volume for the sound effects (jump sound)
+     *
+     * @param volume The new volume. Must be between 0.0 and 1.0
+     */
     fun setSoundVolume(volume: Float){
         var temp = volume
 
@@ -89,7 +93,11 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
         if(isLoggedIn.value) authRepository.updateSoundVolume(temp)
     }
 
-    // Update the music volume
+    /**
+     * Sets the volume for the music
+     *
+     * @param volume The new volume. Must be between 0.0 and 1.0
+     */
     fun setMusicVolume(volume: Float){
         var temp = volume
 
@@ -107,12 +115,16 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
         if(isLoggedIn.value) authRepository.updateMusicVolume(temp)
     }
 
-    // Play the jump sound
+    /**
+     * Plays the jump sound effect.
+     */
     fun playJumpSound() {
         soundPool.play(_jumpSoundId.intValue, SoundsVolume, SoundsVolume, 1, 0, 1.0f)
     }
 
-    // When the viewmodel is de-referenced, stop the music and release the player
+    /**
+     * When the viewmodel is de-referenced, stop the music and release the player.
+     */
     override fun onCleared() {
         MusicPlayer.stop()
         MusicPlayer.release()

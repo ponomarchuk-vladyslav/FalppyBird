@@ -30,7 +30,13 @@ class Pipe {
     // Scale up the pipes (sprites) by this much
     public var SCALE: Int = 9
 
-    // Constructor with the speed of the pipe and the screen height and width
+    /**
+     * Creates a new pipe set with the provided parameters
+     *
+     * @param speed The speed at which the pipe set will travel from left to right
+     * @param screenWidth The width of the screen, changes with orientation
+     * @param screenHeight The height of the screen, changes with orientation
+     */
     constructor(speed: Int, screenWidth: Int, screenHeight: Int) {
         // Largest and smallest values for the screen dimensions
         val smallestDimension: Int = if (screenWidth > screenHeight) screenHeight else screenWidth;
@@ -62,7 +68,13 @@ class Pipe {
         _bottomHitbox = Hitbox(bottomLocation, width.toFloat(), height.toFloat())
     }
 
-    // Updates the pipe with the given delta time (fraction of a second per each frame) and screen dimensions
+    /**
+     * Updates the pipe set, moving it and it's hitbox
+     *
+     * @param dt float representing the time passed since the last update. 1.0 = 1 second
+     * @param screenWidth The width of the screen, changes with orientation
+     * @param screenHeight The height of the screen, changes with orientation
+     */
     fun update(dt: Float, screenWidth: Int, screenHeight: Int) {
         // Moves the pipes from right to left
         _location.update(-(_speed.toFloat() * dt), 0f)
@@ -91,6 +103,12 @@ class Pipe {
         CheckIfOffScreen(largestDimension, screenWidth)
     }
 
+    /**
+     * Returns a list of pipe renders (the two pipes and their hitboxes)
+     *
+     * @param spriteSheet The spritesheet to be used to get the images
+     * @param debugMode Should the hitboxes be rendered?
+     */
     fun render(spriteSheet: ImageBitmap, debugMode: Boolean = false): List<DrawScope.() -> Unit> {
         val topY = (_location.y - (_gap / 2)) - (SpriteFactory.PIPE_GREEN_TOP.size.height * SCALE)
         val bottomY = _location.y + (_gap / 2)
@@ -112,7 +130,9 @@ class Pipe {
         }
     }
 
-    // Check if the pipes are out of bounds (on the left side).
+    /**
+     * Check if the pipes are out of bounds (on the left side).
+     */
     fun CheckIfOffScreen(largestDimension: Int, currentScreenWidth: Int) {
 
         if (_topHitbox.x + _topHitbox.width < 0 && _bottomHitbox.x + _bottomHitbox.width < 0) {
@@ -120,7 +140,9 @@ class Pipe {
         }
     }
 
-    // Check if something collides with the pipes (like the bird)
+    /**
+     * Check if something collides with the pipes (like the bird)
+     */
     fun CheckIfCollides(hitbox: Hitbox): Boolean {
         return _topHitbox.intersects(hitbox) || _bottomHitbox.intersects((hitbox))
     }

@@ -47,7 +47,13 @@ class GameViewModel: ViewModel() {
     // The function to call when the game is over
     var onGameOver: ((score: Int) -> Unit)? = null
 
-    // Update the logic of the game. dt is the amount of time passed since the last update, rest are screen dimensions
+    /**
+     * Update the logic of the game.
+     *
+     * @param dt float representing the time passed since the last update. 1.0 = 1 second
+     * @param screenX Width of the screen, changes with orientation
+     * @param screenY Height of the screen, changes with orientation
+     */
     fun update(dt: Float, screenX: Int, screenY: Int) {
         // If the game is not paused
         if (_pauseTimer <= 0f) {
@@ -104,8 +110,13 @@ class GameViewModel: ViewModel() {
         }
     }
 
-    // If the bird is not initialized (incorrect x value, which doesn't change), initialize it
-
+    /**
+     * If the bird is not initialized (incorrect x value, which doesn't change), initialize it
+     *
+     * @param screenX Width of the screen, changes with orientation
+     * @param screenY Height of the screen, changes with orientation
+     * @param birdColor The color of the bird
+     */
     fun initializeBird(screenX: Int, screenY: Int, birdColor: BirdColor){
         if (_bird.location.x != 200f){
             _bird = Bird(Location(
@@ -118,7 +129,11 @@ class GameViewModel: ViewModel() {
         }
     }
 
-    // Get the current things to be rendered by the canvas
+    /**
+     * Get the current things to be rendered by the canvas. Returns a list
+     *
+     * @param spriteSheet The spritesheet (image) to be used to get what to draw
+     */
     fun GetCurrentFrame(spriteSheet: ImageBitmap): List<DrawScope.() -> Unit> {
         // Create a new list of functions that draw stuff
         val output = mutableListOf<DrawScope.() -> Unit>()
@@ -139,14 +154,18 @@ class GameViewModel: ViewModel() {
         return output
     }
 
-    // Function called when the screen is tapped. Makes the bird jump, if possible
+    /**
+     * Function called when the screen is tapped. Makes the bird jump, if possible
+     */
     fun HandleScreenTap() {
         if (!_isGameOver &&  !_isFalling) {
             _bird.jump()
         }
     }
 
-    // Check if the bird collides with any of the pipes.
+    /**
+     * Check if the bird collides with any of the pipes.
+     */
     fun CheckBirdCollision() {
         if (_isGameOver || _isFalling) return
         _pipes.forEach { pipe ->
@@ -158,7 +177,9 @@ class GameViewModel: ViewModel() {
         }
     }
 
-    // Check if the bird is off-screen
+    /**
+     * Check if the bird is off-screen
+     */
     fun CheckIfBirdOutOfBounds(screenHeight: Int) {
         if (_isGameOver) return
         if (_bird.hitbox.y < 0) {
@@ -167,7 +188,9 @@ class GameViewModel: ViewModel() {
         }
     }
 
-    // Check if the bird is colliding with the ground
+    /**
+     * Check if the bird is colliding with the ground
+     */
     fun CheckIfBirdHitsTheGround(screenWidth: Int, screenHeight: Int){
         if  (_isGameOver && !_isFalling) return
 
@@ -189,7 +212,9 @@ class GameViewModel: ViewModel() {
         }
     }
 
-    // Reset the game variables to start a new game, if it's over
+    /**
+     * Reset the game variables to start a new game, if it's over
+     */
     fun resetGame(){
         if (_isGameOver) {
             _bird = Bird(Location(0f, 0f))
@@ -204,7 +229,9 @@ class GameViewModel: ViewModel() {
         }
     }
 
-    // Pause the game by setting the pause timer to ~3 seconds
+    /**
+     * Pause the game by setting the pause timer to ~3 seconds
+     */
     fun pause() {
         _pauseTimer = 3f
     }
