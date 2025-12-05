@@ -55,6 +55,7 @@ import com.example.emptyactivity.items.CoinsWithViewModel
 import com.example.emptyactivity.sealedClasses.BirdColor
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import com.example.emptyactivity.sprites.SpriteFactory.renderSprite
 import com.example.emptyactivity.viewModels.AuthViewModel
 import kotlin.math.abs
 import kotlin.random.Random
@@ -77,6 +78,12 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
 
     // To see if the screen is currently rolling or not.
     var isRolling by rememberSaveable { mutableStateOf(false) }
+
+    val weightedBirdColors = listOf(
+        WeightedBirdColor(BirdColor.Red, 6.5),
+        WeightedBirdColor(BirdColor.Blue, 3.4),
+        WeightedBirdColor(BirdColor.Yellow, 0.1)
+    )
 
     // List of all possible bird colors to roll at the moment.
     // Add more colors to this list if we add more colors later
@@ -127,7 +134,7 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
             birdsToRoll.addAll( makeRandomBirds(
                     amountOfBirdsInList,
                     screenHeight,
-                    possibleBirdColors
+                    weightedBirdColors
                 )
             )
         }
@@ -221,6 +228,8 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
             }
 
             birdsToRoll.clear()
+
+            thingsToDraw = emptyList()
 
             stoppedRolling = false
         } else {
@@ -318,10 +327,10 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
                             }
                         }
                         .align(Alignment.CenterHorizontally)
-                        .width(75.dp)
-                        .height(30.dp),
+                        .width(200.dp)
+                        .height(80.dp),
                     colors = cardColors(
-                        containerColor = Color.White.copy(alpha = 0.5f)
+                        containerColor = Color(0xFF4CAF50).copy(alpha = 0.5f)
                     )
                 ) {
                     // Box to align the coins in the center of the card
@@ -329,7 +338,125 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
                         Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        CoinDisplay(coinsToRoll)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = "TAP TO ROLL",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                            CoinDisplay(coinsToRoll)
+                        }
+                    }
+                }
+
+                Card(
+                    Modifier
+                        .padding(10.dp)
+                        .align(Alignment.CenterHorizontally)
+                        .fillMaxWidth(0.9f),
+                    colors = cardColors(
+                        containerColor = Color.White.copy(alpha = 0.9f)
+                    )
+                ) {
+                    Column(
+                        Modifier.padding(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Bird Chances",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black
+                        )
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp)
+                        ) {
+                            Canvas(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .align(Alignment.CenterStart)
+                            ) {
+                                val scale = 3f
+                                val spriteWidth = BirdColor.Red.sprite1.size.width * scale
+                                val spriteHeight = BirdColor.Red.sprite1.size.height * scale
+                                renderSprite(
+                                    spriteSheet = spriteSheet,
+                                    sprite = BirdColor.Red.sprite1,
+                                    x = 0f,
+                                    y = 0f,
+                                    width = spriteWidth,
+                                    height = spriteHeight
+                                )
+                            }
+                            Text(
+                                text = "Red Bird: ${calculatePercentage(weightedBirdColors, BirdColor.Red)}",
+                                fontSize = 16.sp,
+                                color = Color.Black,
+                                modifier = Modifier.align(Alignment.Center)
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp)
+                        ) {
+                            Canvas(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .align(Alignment.CenterStart)
+                            ) {
+                                val scale = 3f
+                                val spriteWidth = BirdColor.Blue.sprite1.size.width * scale
+                                val spriteHeight = BirdColor.Blue.sprite1.size.height * scale
+                                renderSprite(
+                                    spriteSheet = spriteSheet,
+                                    sprite = BirdColor.Blue.sprite1,
+                                    x = 0f,
+                                    y = 0f,
+                                    width = spriteWidth,
+                                    height = spriteHeight
+                                )
+                            }
+                            Text(
+                                text = "Blue Bird: ${calculatePercentage(weightedBirdColors, BirdColor.Blue)}",
+                                fontSize = 16.sp,
+                                color = Color.Black,
+                                modifier = Modifier.align(Alignment.Center)
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp)
+                        ) {
+                            Canvas(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .align(Alignment.CenterStart)
+                            ) {
+                                val scale = 3f
+                                val spriteWidth = BirdColor.Yellow.sprite1.size.width * scale
+                                val spriteHeight = BirdColor.Yellow.sprite1.size.height * scale
+                                renderSprite(
+                                    spriteSheet = spriteSheet,
+                                    sprite = BirdColor.Yellow.sprite1,
+                                    x = 0f,
+                                    y = 0f,
+                                    width = spriteWidth,
+                                    height = spriteHeight
+                                )
+                            }
+                            Text(
+                                text = "Yellow Bird: ${calculatePercentage(weightedBirdColors, BirdColor.Yellow)}",
+                                fontSize = 16.sp,
+                                color = Color.Black,
+                                modifier = Modifier.align(Alignment.Center)
+                            )
+                        }
                     }
                 }
             }
@@ -389,7 +516,7 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
 }
 
 // Method that makes a list of a random amount of birds to roll
-fun makeRandomBirds(amountOfBirds: Int, screenHeight: Int, possibleBirdColors: List<BirdColor>): SnapshotStateList<Bird> {
+fun makeRandomBirds(amountOfBirds: Int, screenHeight: Int, weightedBirdColors: List<WeightedBirdColor>): SnapshotStateList<Bird> {
     // Initialize a bird list to add to
     val birdList: SnapshotStateList<Bird> = mutableStateListOf<Bird>()
 
@@ -405,12 +532,7 @@ fun makeRandomBirds(amountOfBirds: Int, screenHeight: Int, possibleBirdColors: L
                 jumpVelocity = 0f,
                 // The "until" parameter for Random.nextInt is exclusive, so we don't need
                 // to remove 1 from the size of a list even if it is an index.
-                birdColor = possibleBirdColors[
-                    Random.nextInt(
-                        from = 0,
-                        until = possibleBirdColors.size
-                    )
-                ],
+                birdColor = selectWeightedRandomBird(weightedBirdColors),
                 isGambleBird = true
             )
         )
@@ -446,4 +568,28 @@ fun findClosestBirdToValue(bird1: Bird, bird2: Bird, targetValue: Int): Bird {
     } else {
         bird2
     }
+}
+
+data class WeightedBirdColor(val color: BirdColor, val weight: Double)
+
+fun calculatePercentage(weightedColors: List<WeightedBirdColor>, targetColor: BirdColor): String {
+    val totalWeight = weightedColors.sumOf { it.weight }
+    val colorWeight = weightedColors.find { it.color == targetColor }?.weight ?: 0.0
+    val percentage = (colorWeight / totalWeight) * 100
+    return "%.1f%%".format(percentage)
+}
+
+fun selectWeightedRandomBird(weightedColors: List<WeightedBirdColor>): BirdColor {
+    val totalWeight = weightedColors.sumOf { it.weight }
+    val randomValue = Random.nextDouble(0.0, totalWeight)
+
+    var cumulativeWeight = 0.0
+    for (weightedColor in weightedColors) {
+        cumulativeWeight += weightedColor.weight
+        if (randomValue <= cumulativeWeight) {
+            return weightedColor.color
+        }
+    }
+
+    return weightedColors.first().color
 }
