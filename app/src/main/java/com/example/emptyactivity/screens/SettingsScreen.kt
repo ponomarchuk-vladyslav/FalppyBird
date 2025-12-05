@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.LocalNavController
-import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
 import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.factories.SoundViewModelFactory
@@ -63,27 +62,37 @@ fun SettingsScreen(
     authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory()),
     soundViewModel: SoundViewModel = viewModel(factory = SoundViewModelFactory(LocalContext.current)),
     enableLogin: Boolean = true){
+    // Current navcontroller, for navigation
     val nav = LocalNavController.current
 
+    // The state of the current user
     val userState = authViewModel.currentUser().collectAsState()
 
+    // Savable field for the new username
     var username by rememberSaveable { mutableStateOf("") }
 
+    // The state for the sign out result
     val signOutResult by authViewModel.signOutResult.collectAsState(ResultAuth.Inactive)
+    // The state for the snackbar (little pop-up at the bottom of the screen)
     val snackbarHostState = remember { SnackbarHostState() }
 
+    // When a sign out result is received
     LaunchedEffect(signOutResult) {
         signOutResult?.let {
+            // If there's nothing happening, return
             if (it is ResultAuth.Inactive) {
                 return@LaunchedEffect
             }
 
+            // If the logout is in progress, show a snackbar message and return
             if (it is ResultAuth.InProgress) {
                 snackbarHostState.showSnackbar("Sign-out In Progress")
 
                 return@LaunchedEffect
             }
 
+            // If the logout is successful, show a snackbar message and navigate to main screen
+            // Else, show a failure message
             if (it is ResultAuth.Success && it.data) {
                 snackbarHostState.showSnackbar("Sign-out Successful")
 
@@ -95,23 +104,29 @@ fun SettingsScreen(
         }
     }
 
+    // The brush for the background
     val bgGradiant = Brush.verticalGradient(listOf(Color(0xFF1E3A8A), Color(0xFF2563EB), Color(0xFF3B82F6)))
 
+    // The current configuration, for screen orientation
     val configuration = LocalConfiguration.current
 
+    // Width of the content display
     var width = 1f
 
+    // Halves the width if it's in landscape, preventing the content from being too large.
     when (configuration.orientation) {
         Configuration.ORIENTATION_LANDSCAPE -> {
             width = 0.5f
         }
     }
 
+    // Box with a background
     Box(modifier = Modifier.fillMaxSize().background(bgGradiant)) {
         Column(
             modifier = Modifier.padding(15.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Title of the page with the 'go back' button
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -134,6 +149,7 @@ fun SettingsScreen(
                 Spacer(Modifier.size(48.dp))
             }
 
+            // The card with all the content in it. Also contains a lazycolumn to make sure that all content is available in both landscape and portrait
             Card(
                 Modifier.padding(vertical = 20.dp).fillMaxWidth(width),
                 shape = RoundedCornerShape(16.dp),
@@ -149,6 +165,7 @@ fun SettingsScreen(
                             modifier = Modifier.padding(10.dp)
                         )
                     }
+                    // Sound volume slider, with label and percentage
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
@@ -175,6 +192,7 @@ fun SettingsScreen(
                             )
                         }
                     }
+                    // Music volume slider, with label and percentage
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
@@ -210,6 +228,7 @@ fun SettingsScreen(
                             modifier = Modifier.padding(10.dp)
                         )
                     }
+                    // About Us navigation button
                     item {
                         Button(
                             modifier = Modifier.padding(2.dp),
@@ -225,6 +244,7 @@ fun SettingsScreen(
                             )
                         }
                     }
+                    // Gamble navigation button
                     item {
                         Button(
                             modifier = Modifier.padding(5.dp),
@@ -248,8 +268,9 @@ fun SettingsScreen(
                             modifier = Modifier.padding(10.dp)
                         )
                     }
-
+                    // If the user is logged in and has no username
                     if (userState.value != null && userState.value!!.email != "" && userState.value!!.username == "Anonymous") {
+                        // An inputrow and confirmation button for setting a username
                         item {
                             InputRowString(
                                 "Username",
@@ -280,8 +301,10 @@ fun SettingsScreen(
                         }
                     }
 
+                    // If login is enabled (not game pause menu mode)
                     if (enableLogin) {
                         item {
+                            // Login / Logout button
                             Button(
                                 modifier = Modifier.padding(5.dp),
                                 onClick = {

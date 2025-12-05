@@ -55,7 +55,7 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
                     _soundsVolume.floatValue = user.soundVolume
                     _musicVolume.floatValue = user.musicVolume
                 } else{
-                    // user is not logged in, progress not saved
+                    // user is not logged in, volume not saved
                     _isLoggedIn.value = false
                     _soundsVolume.floatValue = 1f
                     _musicVolume.floatValue = 1f
@@ -63,12 +63,15 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
             }
         }
 
+        // Load the jump sound
         _jumpSoundId.intValue = soundPool.load(context, R.raw.flap, 1)
 
+        // Make the music loop and start it
         MusicPlayer.isLooping = true
         MusicPlayer.start()
     }
 
+    // Update the sound volume
     fun setSoundVolume(volume: Float){
         var temp = volume
 
@@ -78,6 +81,7 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
             temp = 0f
         }
 
+        // set the volume in database and sound pool
         _soundsVolume.floatValue = temp
         //SoundPool.setVolume(_jumpSoundId.intValue, temp, temp)
 
@@ -85,6 +89,7 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
         if(isLoggedIn.value) authRepository.updateSoundVolume(temp)
     }
 
+    // Update the music volume
     fun setMusicVolume(volume: Float){
         var temp = volume
 
@@ -94,6 +99,7 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
             temp = 0f
         }
 
+        // set the volume in database and music player
         _musicVolume.floatValue = temp
         MusicPlayer.setVolume(temp, temp)
 
@@ -101,10 +107,12 @@ class SoundViewModel(private  val authRepository: AuthRepository, context: Conte
         if(isLoggedIn.value) authRepository.updateMusicVolume(temp)
     }
 
+    // Play the jump sound
     fun playJumpSound() {
         soundPool.play(_jumpSoundId.intValue, SoundsVolume, SoundsVolume, 1, 0, 1.0f)
     }
 
+    // When the viewmodel is de-referenced, stop the music and release the player
     override fun onCleared() {
         MusicPlayer.stop()
         MusicPlayer.release()
