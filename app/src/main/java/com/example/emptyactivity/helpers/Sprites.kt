@@ -1,5 +1,5 @@
 package com.example.emptyactivity.helpers
-
+// Main Code: Greg
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.example.emptyactivity.sprites.Sprite

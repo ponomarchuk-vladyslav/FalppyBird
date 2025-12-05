@@ -1,5 +1,5 @@
 package com.example.emptyactivity.entities
-
+// Main Code: Greg
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
@@ -11,8 +11,6 @@ import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.sealedClasses.BirdColor
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithState
-import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
-import java.util.Collections.rotate
 
 data class Bird(
     val location: Location,

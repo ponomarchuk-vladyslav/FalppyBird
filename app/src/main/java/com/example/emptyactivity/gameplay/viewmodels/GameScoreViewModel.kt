@@ -2,9 +2,7 @@ package com.example.emptyactivity.gameplay.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.emptyactivity.data.User
 import com.example.emptyactivity.interfaces.AuthRepository
-import com.example.emptyactivity.viewModels.AuthViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest

@@ -1,5 +1,5 @@
 package com.example.emptyactivity.screens
-
+// Main Code: Greg & Vlad
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable

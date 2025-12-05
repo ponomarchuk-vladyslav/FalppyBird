@@ -1,5 +1,5 @@
 package com.example.emptyactivity
-
+// Main Code: Greg
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
@@ -13,7 +13,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
-import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.factories.CoinsViewModelFactory
 import com.example.emptyactivity.factories.SoundViewModelFactory
 import com.example.emptyactivity.gameplay.GameViewModel
@@ -29,8 +28,6 @@ import com.example.emptyactivity.screens.LibraryScreen
 import com.example.emptyactivity.screens.MainScreen
 import com.example.emptyactivity.screens.RegisterScreen
 import com.example.emptyactivity.screens.SettingsScreen
-import com.example.emptyactivity.viewModels.AuthViewModel
-import androidx.compose.runtime.collectAsState
 import com.example.emptyactivity.factories.GameScoreViewModelFactory
 import com.example.emptyactivity.viewModels.CoinsViewModel
 import com.example.emptyactivity.viewModels.SoundViewModel

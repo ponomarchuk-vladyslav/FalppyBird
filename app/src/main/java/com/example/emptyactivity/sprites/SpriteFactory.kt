@@ -1,19 +1,13 @@
 package com.example.emptyactivity.sprites
-
-import android.R.attr.x
-import android.R.attr.y
-import android.icu.number.Scale
-import androidx.compose.ui.geometry.Offset
+// Main Code: Greg
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.example.emptyactivity.helpers.Sprites
 import kotlin.math.roundToInt
-import kotlin.time.Duration
 
 data class Sprite(val offset: IntOffset, val size: IntSize)
 
@@ -71,7 +65,7 @@ object SpriteFactory {
             srcSize = sprite.size)
     }
 
-    fun DrawScope.renderBackgroundFill(spriteSheet: ImageBitmap, sprite: Sprite, ){
+    fun DrawScope.renderBackgroundFill(spriteSheet: ImageBitmap, sprite: Sprite){
         val renderInfo = getBackgroundFillRender(sprite = sprite, canvasWidth = size.width, canvasHeight = size.height)
 
         drawImage(image = spriteSheet, srcOffset = renderInfo.sourceOffset, srcSize = renderInfo.sourceSize, dstOffset = renderInfo.drawOffset,  dstSize = renderInfo.drawSize)

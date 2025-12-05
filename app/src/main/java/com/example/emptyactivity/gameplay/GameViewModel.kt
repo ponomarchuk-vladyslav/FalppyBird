@@ -1,15 +1,8 @@
 package com.example.emptyactivity.gameplay
-
-import android.content.Context
-import android.graphics.BitmapFactory
-import android.system.Os.pipe
+// Main Code: Greg & Vlad
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.imageResource
 import androidx.lifecycle.ViewModel
-import com.example.emptyactivity.R
 import com.example.emptyactivity.entities.Bird
 import com.example.emptyactivity.entities.Pipe
 import com.example.emptyactivity.helpers.Location
@@ -22,32 +15,52 @@ import com.example.emptyactivity.sprites.SpriteFactory.renderGroundFill
 import kotlin.collections.plusAssign
 
 class GameViewModel: ViewModel() {
+    // The list of pipes that are currently existing
     private var _pipes: MutableList<Pipe> = mutableListOf()
+    // The player bird
     private var _bird: Bird = Bird(Location(0f, 0f))
 
+    // The time delay between the creation of new pipe sets
     var CurrentPipeSpawnDelay: Float = 2f
+    // The speed at which the pipes go from right to left
     var CurrentPipeSpeed: Int = 350
+    // The current time left before the next pipe needs to be created
     private var _pipeSpawnDelay: Float = 0f
 
+    // Is the game over? (Bird hit pipe, etc.)
     private var _isGameOver: Boolean = false
-    private var _isPaused: Boolean = false
+
+    // The score for the current game (number of pipes successfully passed/avoided)
     private var _score: Int = 0
-    private var _groundOffset: Float = 0f
-    private var _isFalling: Boolean = false
-
-    private var _pauseTimer: Float = 0f
-    val PauseTimer: Float
-        get() = _pauseTimer
-
     val Score: Int
         get() = _score
 
-    val GroundOffset: Float
-        get() = _groundOffset
+
+    // Horizontal scroll offset for the ground sprite.
+    // This gets more and more negative over time so the ground appears
+    // to move to the left, matching the pipe movement speed.
+    private var _groundOffset: Float = 0f
+    // Is the bird falling down?
+    private var _isFalling: Boolean = false
+
+    // How much time is left before the game should resume (it's for the countdown after returning back to the game after pausing)
+    private var _pauseTimer: Float = 0f
+    val PauseTimer: Float
+        get() = _pauseTimer
+    // The function to call when the game is over
     var onGameOver: ((score: Int) -> Unit)? = null
 
+    /**
+     * Update the logic of the game.
+     *
+     * @param dt float representing the time passed since the last update. 1.0 = 1 second
+     * @param screenX Width of the screen, changes with orientation
+     * @param screenY Height of the screen, changes with orientation
+     */
     fun update(dt: Float, screenX: Int, screenY: Int) {
+        // If the game is not paused
         if (_pauseTimer <= 0f) {
+            // If the bird is falling, push it down
             if (_isFalling) {
                 _bird.velocity += 3000f * dt
                 _bird.update(dt)
@@ -55,7 +68,10 @@ class GameViewModel: ViewModel() {
                 _bird.update(dt)
 
             }
+
+            // If the bird is not falling
             if (!_isFalling) {
+                // Move each pipe, and if the bird passed it, add to the score and mark it as passed
                 _pipes.forEach { pipe ->
                     pipe.SCALE = (screenY / 300).toInt()
                     pipe.update(dt, screenWidth = screenX, screenHeight = screenY)
@@ -66,10 +82,12 @@ class GameViewModel: ViewModel() {
                     }
                 }
 
+                // Remove all the pipes that went off the left side of the screen
                 _pipes = _pipes.filter { pipe ->
                     !pipe.Remove
                 }.toMutableList()
 
+                // If the timer to spawn the new pipe reaches zero, spawn a pipe and reset the timer
                 if (_pipeSpawnDelay <= 0f) {
                     _pipes.add(
                         Pipe(
@@ -81,17 +99,28 @@ class GameViewModel: ViewModel() {
                     _pipeSpawnDelay = CurrentPipeSpawnDelay
                 }
 
-                _pipeSpawnDelay -= dt;
+                // Decrement the pipe creation timer
+                _pipeSpawnDelay -= dt
+                // Move the ground to the left at the same speed as the pipes
                 _groundOffset -= CurrentPipeSpeed * dt
             }
+
             CheckBirdCollision()
             CheckIfBirdOutOfBounds(screenY)
             CheckIfBirdHitsTheGround(screenX, screenY)
         } else {
+            // Decrement pause timer if paused
             _pauseTimer -= dt
         }
     }
-    
+
+    /**
+     * If the bird is not initialized (incorrect x value, which doesn't change), initialize it
+     *
+     * @param screenX Width of the screen, changes with orientation
+     * @param screenY Height of the screen, changes with orientation
+     * @param birdColor The color of the bird
+     */
     fun initializeBird(screenX: Int, screenY: Int, birdColor: BirdColor){
         if (_bird.location.x != 200f){
             _bird = Bird(Location(
@@ -104,27 +133,43 @@ class GameViewModel: ViewModel() {
         }
     }
 
+    /**
+     * Get the current things to be rendered by the canvas. Returns a list
+     *
+     * @param spriteSheet The spritesheet (image) to be used to get what to draw
+     */
     fun GetCurrentFrame(spriteSheet: ImageBitmap): List<DrawScope.() -> Unit> {
-        var output = mutableListOf<DrawScope.() -> Unit>()
+        // Create a new list of functions that draw stuff
+        val output = mutableListOf<DrawScope.() -> Unit>()
 
+        // Add the background
         output.add { renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT, UseGround = false) }
+        // Add the bird.
         _bird.render(spriteSheet).forEach { thing ->
             output += thing
         }
+        // Add the pipes
         _pipes.forEach { pipe ->
             output += pipe.render(spriteSheet)
         }
+        // Add the ground
         output.add { renderGroundFill(spriteSheet = spriteSheet, sprite = Sprites.FLOOR, offset = _groundOffset) }
 
         return output
     }
 
+    /**
+     * Function called when the screen is tapped. Makes the bird jump, if possible
+     */
     fun HandleScreenTap() {
         if (!_isGameOver &&  !_isFalling) {
             _bird.jump()
         }
     }
 
+    /**
+     * Check if the bird collides with any of the pipes.
+     */
     fun CheckBirdCollision() {
         if (_isGameOver || _isFalling) return
         _pipes.forEach { pipe ->
@@ -136,6 +181,9 @@ class GameViewModel: ViewModel() {
         }
     }
 
+    /**
+     * Check if the bird is off-screen
+     */
     fun CheckIfBirdOutOfBounds(screenHeight: Int) {
         if (_isGameOver) return
         if (_bird.hitbox.y < 0) {
@@ -144,6 +192,9 @@ class GameViewModel: ViewModel() {
         }
     }
 
+    /**
+     * Check if the bird is colliding with the ground
+     */
     fun CheckIfBirdHitsTheGround(screenWidth: Int, screenHeight: Int){
         if  (_isGameOver && !_isFalling) return
 
@@ -165,6 +216,9 @@ class GameViewModel: ViewModel() {
         }
     }
 
+    /**
+     * Reset the game variables to start a new game, if it's over
+     */
     fun resetGame(){
         if (_isGameOver) {
             _bird = Bird(Location(0f, 0f))
@@ -179,7 +233,11 @@ class GameViewModel: ViewModel() {
         }
     }
 
+    /**
+     * Pause the game by setting the pause timer to ~3 seconds
+     */
     fun pause() {
         _pauseTimer = 3f
     }
+        
 }
