@@ -55,6 +55,7 @@ import kotlin.jvm.java
 
 data class LeaderboardEntry(val rank: Int, val playerName: String, val score: Int)
 
+// Main Coder: Greg did the design, Tristan did the logic
 @SuppressLint("RestrictedApi")
 @Composable
 fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())){
@@ -65,6 +66,8 @@ fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = 
 
     val activity = localContext as ComponentActivity
 
+    // Initialize a list of data to display
+    // If enough users get high enough scores, these will not be on the leaderboard
     val leaderboardData = remember {
         mutableStateListOf(
             LeaderboardEntry(1, "Ian", 10),
@@ -80,15 +83,17 @@ fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = 
         )
     }
 
+    // Get a reference to where the users are in the database
     val usersRef = FirebaseDatabase
         .getInstance()
         .getReference("users")
 
+    // Get the data for all users from the database
     usersRef.addListenerForSingleValueEvent(object: ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) {
-            // For each user
+            // For each user in our database
             snapshot.children.forEach { databaseUser ->
-                // Get the user data into a User object
+                // Get the user data into our custom User object
                 val user = databaseUser.getValue(User::class.java)
 
                 // Variable used to shift the placements if needed
@@ -137,67 +142,77 @@ fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = 
 
 
 
+    // Box to show the background
     Box(modifier = Modifier.fillMaxSize()){
         Canvas(Modifier.fillMaxSize()){
             renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = Sprites.BG_NIGHT)
         }
 
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        IconButton(onClick = {
-            if (placement != null) {
-                val resultIntent = activity.intent
+        Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+            // Button to go back
+            IconButton(onClick = {
+                // Placement is the sent placement from the leaderboard launcher
+                if (placement != null) {
+                    val resultIntent = activity.intent
 
-                resultIntent.putExtra("leaderboardResult", "---")
+                    // Add the result to a result intent
+                    resultIntent.putExtra("leaderboardResult", "---")
 
-                localContext.setResult(Activity.RESULT_OK, resultIntent)
+                    // Add the result to the context to send it back to the leaderboard launcher
+                    localContext.setResult(Activity.RESULT_OK, resultIntent)
 
-                localContext.finish()
-            }
-            else {
-                nav.popBackStack()
-            }
-        }) {
-            Icon(imageVector = Icons.Filled.ArrowBack,
-                contentDescription = "Back",
-                tint = Color.White,
-                modifier = Modifier.size(32.dp))
-        }
-
-        Text(text = "Leaderboard", fontSize = 46.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center)
-        Spacer(modifier = Modifier.height(16.dp))
-
-        if (placement != null) {
-            Button(
-                onClick = {
-                    val resultIntent = Intent().apply {
-                        putExtra("leaderboardResult", leaderboardData[placement.toInt() - 1].score.toString())
-                    }
-
-                    activity.setResult(Activity.RESULT_OK, resultIntent)
-
-                    activity.finish()
+                    localContext.finish()
                 }
-            ) {
-                Text("Get Placement #${placement} highscore")
+                else {
+                    nav.popBackStack()
+                }
+            }) {
+                Icon(imageVector = Icons.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color.White,
+                    modifier = Modifier.size(32.dp))
             }
-        }
 
-        Card(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFD700)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
-            ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "🏆${leaderboardData.firstOrNull()?.rank ?: "-"}: ${leaderboardData.firstOrNull()?.playerName ?: "---"} | ${leaderboardData.firstOrNull()?.score ?: "---"}",
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black
-                )
+            Text(text = "Leaderboard", fontSize = 46.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center)
+            Spacer(modifier = Modifier.height(16.dp))
+
+            if (placement != null) {
+                // Button to get the score of the placement that was sent from the leaderboard launcher
+                Button(
+                    onClick = {
+                        // Create a result intent to send back to the launcher app and add
+                        // the highscore of the passed placement to it
+                        val resultIntent = Intent().apply {
+                            putExtra("leaderboardResult", leaderboardData[placement.toInt() - 1].score.toString())
+                        }
+
+                        // Add the result intent to the activity
+                        activity.setResult(Activity.RESULT_OK, resultIntent)
+
+                        activity.finish()
+                    }
+                ) {
+                    Text("Get Placement #${placement} highscore")
+                }
             }
-        }
+
+            // Card that holds the top placed person
+            Card(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFD700)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+                ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "🏆${leaderboardData.firstOrNull()?.rank ?: "-"}: ${leaderboardData.firstOrNull()?.playerName ?: "---"} | ${leaderboardData.firstOrNull()?.score ?: "---"}",
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black
+                    )
+                }
+            }
             Spacer(modifier = Modifier.padding(8.dp))
 
             Card(
@@ -206,6 +221,7 @@ fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = 
                 colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.95f)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
             ) {
+                // Column that holds all the leaderboard placements
                 LazyColumn(
                     modifier = Modifier.fillMaxSize().padding(8.dp),
                     verticalArrangement = Arrangement.spacedBy(space = 8.dp)

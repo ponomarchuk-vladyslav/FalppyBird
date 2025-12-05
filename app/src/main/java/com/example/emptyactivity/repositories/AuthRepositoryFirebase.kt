@@ -16,67 +16,90 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.tasks.await
 import kotlin.reflect.typeOf
 
+
+// Main Coder: Tristan
+// But everyone added methods to update different fields in the database
 class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
+    // The state flow for our current user as our custom class
     private val currentUserStateFlow = MutableStateFlow(auth.currentUser?.toUser())
 
+    // Initialize the class with the current user flow as the firebase authentication user
     init {
         auth.addAuthStateListener { firebaseAuth ->
             currentUserStateFlow.value = firebaseAuth.currentUser?.toUser()
         }
     }
 
+    // Get the current user flow
+    // Must collect from the flow to get the user
     override fun currentUser(): StateFlow<User?> {
         return currentUserStateFlow
     }
 
+    // Sign up with the firebase authentication service
+    // Username can be empty
     override suspend fun signUp(
         email: String,
         password: String,
         confirmPassword: String,
         username: String
     ): Boolean {
+        // If their passwords don't match, give them a warning
         if (password != confirmPassword) {
             return false
         }
 
         try {
+            // Use the firebase authentication service to create a new user
             auth.createUserWithEmailAndPassword(email, password).await()
 
+            // Method to create a new user or load their data from the database
             this.loadOrCreateDatabaseUser(username)
 
+            // Tell the user it was successful
             return true
         } catch (e: Exception) {
+            // There was an error, tell the user something went wrong
             return false
         }
     }
 
+    // Sign in with the firebase authentication service
     override suspend fun signIn(email: String, password: String): Boolean {
         try {
+            // Use the firebase authentication service to check if that
+            // email and password combination is linked to an account
             auth.signInWithEmailAndPassword(email, password).await()
 
+            // Method to load the user's data from the database
             this.loadOrCreateDatabaseUser()
 
+            // Tell the user it was successful
             return true
         }
         catch (e: Exception) {
+            // There was an error, tell the user something went wrong
             return false
         }
     }
 
+    // Sign out with the firebase authentication service
     override fun signOut() {
         // Reset the current user flow
         currentUserStateFlow.value = User()
-        
-        return auth.signOut()
+
+        // Use the firebase authentication service to sign the current user out
+        auth.signOut()
     }
 
+    // Delete the user from our database and the authenticator
     // Database interaction made with help from AI
     override suspend fun delete() {
         // Get the user's id
         val userId = auth.currentUser?.uid
 
         if (userId != null) {
-            // delete the user from the database
+            // delete the user from the realtime database
             FirebaseDatabase
                 .getInstance()
                 .getReference("users")
@@ -92,6 +115,7 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
         currentUserStateFlow.value = User()
     }
 
+    // Set the current user's username in our realtime database
     // Database interaction made with help from AI
     override fun setUsername(username: String) {
         if (auth.currentUser != null) {
@@ -118,6 +142,7 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
         currentUserStateFlow.value = User()
     }
 
+    // Update the current user's highscore in our realtime database
     override fun updateHighScore(highScore: Int) {
         if (auth.currentUser != null) {
             // Get the current user's id
@@ -190,12 +215,15 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
         }
     }
 
+    // Update the current user's unlocked skins with a new skin in our realtime database
     override fun updateUnlockedSkins(newSkin: BirdColor) {
         if (auth.currentUser != null) {
             // Get current User's Id
             val userId = auth.currentUser!!.uid
 
             // Get the key of a new pushed item for the skins
+            // I got the key for this push so that I could set the same key
+            // for the current user flow new skin push, just for consistency
             // Update the database with a new unlocked skin
             val newItemKey = FirebaseDatabase
                 .getInstance()
@@ -205,6 +233,7 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
                 .push()
                 .key
 
+            // Edit the new pushed skin with the skin info
             FirebaseDatabase
                 .getInstance()
                 .getReference("users")
@@ -227,11 +256,13 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
         }
     }
 
+    // Update the current user's currently equipped skin in our realtime database
     override fun updateCurrentSkin(newCurrentSkin: BirdColor) {
         if (auth.currentUser != null) {
             // Get current User's Id
             val userId = auth.currentUser!!.uid
 
+            // Update the database with the new current skin
             FirebaseDatabase
                 .getInstance()
                 .getReference("users")
@@ -244,6 +275,7 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
         }
     }
 
+    // Method to load user data into our app or create a new user from our realtime database
     // Database interaction made with help from AI
     private fun loadOrCreateDatabaseUser(username: String = "") {
         // Get the user's ID from the realtime database
@@ -260,13 +292,13 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
             override fun onDataChange(snapshot: DataSnapshot) {
                 // If user has data
                 if (snapshot.exists()) {
-                    // Get the users data
+                    // Get the user's data into our custom User class
                     val userData = snapshot.getValue(User::class.java)
 
                     // Make the current user flow have the users data
                     currentUserStateFlow.value = userData
 
-                    // If the user does not exist
+                // If the user does not exist
                 } else {
                     // Create the new user
                     val newUser = User(email = auth.currentUser?.email ?: "")
@@ -279,7 +311,6 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
                             currentUserStateFlow.value = newUser
 
                             // Set their username if they added one
-
                             if (username.isNotEmpty()) {
                                 setUsername(username)
                             }
@@ -295,6 +326,7 @@ class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
     }
 }
 
+// Method to turn a firebase user object into our custom user object
 private fun FirebaseUser?.toUser(): User? {
     return this?.let {
         if (it.email == null)

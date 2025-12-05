@@ -60,16 +60,20 @@ import com.example.emptyactivity.viewModels.AuthViewModel
 import kotlin.math.abs
 import kotlin.random.Random
 
+// Main Coder: Tristan
 @Composable
 fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())) {
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     val coinsViewModel = LocalCoinsViewModel.current
 
+    // The amount of coins needed to roll for a new skin
     val coinsToRoll = 150
 
+    // Whether or not to show the insufficient coins error message
     var showInsufficientCoinsMessage by rememberSaveable { mutableStateOf(false) }
 
+    // Whether or not to show a message about how the user already has the bird that they rolled
     var showAlreadyHaveBirdMessage by rememberSaveable { mutableStateOf(false) }
 
     // To see if the screen is currently rolling or not.
@@ -89,19 +93,25 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
         BirdColor.Blue
     )
 
+    // The amount of birds in the roll list
+    // Essentially, how many birds are scrolled past when rolling.
+    // Noticed an issue that laggier devices take longer to roll, thus going past
+    // the end of the list, so might need to make the list longer
     val amountOfBirdsInList: Int = 19
 
     // Generate a list of random Birds to roll
     val birdsToRoll: SnapshotStateList<Bird> = remember { mutableStateListOf<Bird>() }
 
-
+    // Context variable grabbed to get the height and width of the screen
     val displayMetrics = LocalContext.current.resources.displayMetrics
 
+    // The height of the screen
     val screenHeight = displayMetrics.heightPixels
 
+    // The width of the screen
     val screenWidth = displayMetrics.widthPixels
 
-    // A list of DrawScopes used to render the background and the birds
+    // A list of DrawScopes used to render the birds
     var thingsToDraw by remember {
         mutableStateOf(
             listOf<DrawScope.() -> Unit>()
@@ -109,7 +119,9 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
     }
 
     // Keeps track of whether the rolled stopped or not, meaning stuff needs to happen after
-    // the roll stopped
+    // the roll stopped.
+    // This can NOT be !isRolling, because this variable is set to false after
+    // all the logic after rolling is done, but isRolling can not go back to True.
     var stoppedRolling by rememberSaveable { mutableStateOf(false) }
 
     // Copied from GameScreen
@@ -157,8 +169,9 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
                     // If the birds reached a high enough speed, slow them down
                     if (shouldSlowDown) {
                         birdsToRoll.forEach { bird ->
-                            // I played around with this number until I got one that stops
-                            // perfectly in the center of the bordered card
+                            // I tried to play around with this number to get one that stops
+                            // perfectly in the center of the bordered card, but it is very
+                            // inconsistent, and this value looked good, so I kept it this way
                             bird.velocity -= 2.5f
                         }
                     }
@@ -185,6 +198,7 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
                         }
                     }
 
+                    // After all the birds are added to a render list, add them to the things to draw
                     thingsToDraw = output
                 }
 
@@ -209,6 +223,7 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
                 // If we choose to give them a different reward later, this is where it would go
                 showAlreadyHaveBirdMessage = true
             } else {
+                // Add the bird to the database and current user flow
                 authViewModel.updateUnlockedSkins(closestBird.birdColor)
             }
 
@@ -234,9 +249,10 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
             }
         }
 
+        // These three composables before the Column are the things to see at the top of the screen.
+        // I tried making them a Row, but then they would not align correctly.
         if (!isRolling) {
-            // These three composables before the Column are the things to see at the top of the screen.
-            // I tried making them a Row, but then they would not align correctly.
+            // Button to go back
             IconButton(onClick = {
                 nav.popBackStack()
             }, modifier = Modifier.padding(8.dp)) {
@@ -247,11 +263,13 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
             }
         }
 
+        // Card to show the current coins the user has
         Card(modifier = Modifier.align(Alignment.TopCenter).padding(16.dp)){
             CoinsWithViewModel(coinsViewModel = coinsViewModel, animate = true, animationDuration = 800)
         }
 
         if (!isRolling) {
+            // Button to go to the settings page
             IconButton(
                 onClick = {
                     // Navigate to settings
@@ -301,6 +319,7 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
                             showInsufficientCoinsMessage = false
                             showAlreadyHaveBirdMessage = false
 
+                            // If the user has enough coins to roll
                             if (coinsViewModel.substractCoins(coinsToRoll)) {
                                 isRolling = true
                             } else {
@@ -460,6 +479,8 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
         if (!isRolling) {
             // These 2 composables are buttons that appear at the bottom of the screen. As explained
             // above, it can not be a Row since it messes up the alignments.
+
+            // Button to go to the Main screen
             IconButton(
                 onClick = {
                     nav.navigate(Routes.Main)
@@ -472,6 +493,7 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
                 )
             }
 
+            // Clickable box to go to the library screen
             Box(
                 modifier = Modifier
                     .size(64.dp)
@@ -493,12 +515,18 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
     }
 }
 
+// Method that makes a list of a random amount of birds to roll
 fun makeRandomBirds(amountOfBirds: Int, screenHeight: Int, weightedBirdColors: List<WeightedBirdColor>): SnapshotStateList<Bird> {
+    // Initialize a bird list to add to
     val birdList: SnapshotStateList<Bird> = mutableStateListOf<Bird>()
 
+    // Add amountOfBirds birds to the list
     for (i in 0..amountOfBirds - 1) {
         birdList.add(
             Bird(
+                // Location.x starts at 0 and goes more and more off screen for the rest
+                // Location.y is at the center of the screen, just high enough to fit well
+                // in the box
                 Location(0f - 500f * i, (screenHeight / 2).toFloat() - 75f),
                 gravity = 50f,
                 jumpVelocity = 0f,
@@ -513,20 +541,28 @@ fun makeRandomBirds(amountOfBirds: Int, screenHeight: Int, weightedBirdColors: L
     return birdList
 }
 
+// Method to find the closest bird to a certain value in terms of x coordinates
 fun findClosestBird(birds: List<Bird>, targetValue: Int): Bird {
+    // Set the closest bird to the first bird to compare later
     var closestBird = birds[0]
 
+    // For each bird in the list
     birds.forEach { bird ->
+        // Set the closest bird to the target value to be either the current closest
+        // or the current bird in the list
         closestBird = findClosestBirdToValue(closestBird, bird, targetValue)
     }
 
     return closestBird
 }
 
+// Method to compare 2 birds to see which is closer to a certain value in terms of x coordinates
 fun findClosestBirdToValue(bird1: Bird, bird2: Bird, targetValue: Int): Bird {
+    // Get the distances between the birds and the target value
     val difference1: Float = abs(targetValue - bird1.location.x)
     val difference2: Float = abs(targetValue - bird2.location.x)
 
+    // Return which bird is closest to the value
     return if (difference1 < difference2) {
         bird1
     } else {
