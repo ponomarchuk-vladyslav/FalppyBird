@@ -214,6 +214,8 @@ fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewMode
 
             birdsToRoll.clear()
 
+            thingsToDraw = emptyList()
+
             stoppedRolling = false
         } else {
             return@LaunchedEffect
