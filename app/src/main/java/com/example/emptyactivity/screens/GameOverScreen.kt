@@ -1,5 +1,5 @@
 package com.example.emptyactivity.screens
-
+// Main Code: Greg
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -146,19 +146,19 @@ fun GameOverScreen(score: Int = 0){
  *
  * Reward tiers:
  * - 100+  →  score * 3
- * - 40–99 →  score * 2
- * - 20–39 →  score
- * - 10–19 →  score / 2
- * - < 10  →  0 coins
+ * - 35–99 →  score * 2
+ * - 14–34 →  score * 1.25 (rounded to int)
+ * - 5–14 →  score
+ * - < 5  →  0 coins
  *
  * Result is clamped to be at least 0.
  */
 private fun calculateCoinReward(score: Int): Int {
     return when {
         score >= 100 -> score * 3
-        score >= 40 -> score * 2
-        score >= 20 -> score
-        score >= 10 -> score / 2
+        score >= 35 -> score * 2
+        score >= 14 -> (score * 1.5).toInt()
+        score >= 5 -> score
         else -> 0
     }.coerceAtLeast(0)
 }

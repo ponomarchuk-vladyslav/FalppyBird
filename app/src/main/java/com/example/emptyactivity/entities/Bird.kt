@@ -1,5 +1,5 @@
 package com.example.emptyactivity.entities
-
+// Main Code: Greg
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap

@@ -1,5 +1,5 @@
 package com.example.emptyactivity.screens
-
+// Main Code: Greg
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable

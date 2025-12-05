@@ -1,5 +1,5 @@
 package com.example.emptyactivity
-
+// Main Code: Greg
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
