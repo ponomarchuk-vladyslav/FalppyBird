@@ -1,0 +1,15 @@
+package com.example.emptyactivity.data
+
+import com.example.emptyactivity.sealedClasses.BirdColor
+
+data class User(
+    var email: String = "",
+    var username: String = "Anonymous",
+    var highScore: Int = 0,
+    var coins: Int = 0,
+    var currentSkin: String = BirdColor.Red.javaClass.name,
+    // I used a 
+    var unlockedSkins: Map<String, String> = mapOf(Pair("-----",  BirdColor.Red.javaClass.name)),
+    var soundVolume: Float = 1f,
+    var musicVolume: Float = 1f
+)

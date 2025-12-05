@@ -244,19 +244,22 @@ fun SettingsScreen(
                             )
                         }
                     }
-                    // Gamble navigation button
-                    item {
-                        Button(
-                            modifier = Modifier.padding(5.dp),
-                            onClick = {
-                            nav.navigate(Routes.Gamble)
-                        } /* You can also set your color or paddings etc */) {
-                            Text(
-                                "Gamble",
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(vertical = 8.dp)
-                            )
+
+                    // If the user is not logged in, do not allow them to gamble
+                    if (userState.value != null && userState.value!!.email != "") {
+                        item {
+                            Button(
+                                modifier = Modifier.padding(5.dp),
+                                onClick = {
+                                    nav.navigate(Routes.Gamble)
+                                } /* You can also set your color or paddings etc */) {
+                                Text(
+                                    "Gamble",
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(vertical = 8.dp)
+                                )
+                            }
                         }
                     }
                     item {
@@ -268,9 +271,8 @@ fun SettingsScreen(
                             modifier = Modifier.padding(10.dp)
                         )
                     }
-                    // If the user is logged in and has no username
-                    if (userState.value != null && userState.value!!.email != "" && userState.value!!.username == "Anonymous") {
-                        // An inputrow and confirmation button for setting a username
+
+                    if (userState.value != null && userState.value!!.email != "") {
                         item {
                             InputRowString(
                                 "Username",
@@ -284,18 +286,13 @@ fun SettingsScreen(
                             Button(
                                 modifier = Modifier.padding(5.dp),
                                 onClick = {
-                                authViewModel.setUsername(username)
-                            }) {
+                                    authViewModel.setUsername(username)
+
+                                    username = ""
+                                }
+                            ) {
                                 Column {
-                                    Text("Set Username")
-
-                                    Spacer(Modifier.height(2.dp))
-
-                                    Text(
-                                        "(Make sure it is the one you want, " +
-                                                "you will not be able to change it!)",
-                                        fontSize = 10.sp
-                                    )
+                                    Text("Change Username")
                                 }
                             }
                         }

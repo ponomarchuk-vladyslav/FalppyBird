@@ -7,6 +7,8 @@ import com.example.emptyactivity.entities.Bird
 import com.example.emptyactivity.entities.Pipe
 import com.example.emptyactivity.helpers.Location
 import com.example.emptyactivity.helpers.Sprites
+import com.example.emptyactivity.sealedClasses.BirdColor
+import com.example.emptyactivity.sealedClasses.birdColorNameToBirdColor
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderGroundFill
@@ -27,7 +29,7 @@ class GameViewModel: ViewModel() {
 
     // Is the game over? (Bird hit pipe, etc.)
     private var _isGameOver: Boolean = false
-    
+
     // The score for the current game (number of pipes successfully passed/avoided)
     private var _score: Int = 0
     val Score: Int
@@ -92,7 +94,7 @@ class GameViewModel: ViewModel() {
                 _pipeSpawnDelay -= dt
                 _groundOffset -= CurrentPipeSpeed * dt
             }
-            
+
             CheckBirdCollision()
             CheckIfBirdOutOfBounds(screenY)
             CheckIfBirdHitsTheGround(screenX, screenY)
@@ -104,8 +106,16 @@ class GameViewModel: ViewModel() {
 
     // If the bird is not initialized (incorrect x value, which doesn't change), initialize it
     fun initializeBird(screenX: Int, screenY: Int){
+
+    fun initializeBird(screenX: Int, screenY: Int, birdColor: BirdColor){
         if (_bird.location.x != 200f){
-            _bird = Bird(Location(200f, (screenY / 2).toFloat()), gravity = 1200f, jumpVelocity = -10650f)
+            _bird = Bird(Location(
+                200f,
+                (screenY / 2).toFloat()),
+                gravity = 1200f,
+                jumpVelocity = -10650f,
+                birdColor = birdColor
+            )
         }
     }
 
@@ -126,7 +136,7 @@ class GameViewModel: ViewModel() {
         }
         // Add the ground
         output.add { renderGroundFill(spriteSheet = spriteSheet, sprite = Sprites.FLOOR, offset = _groundOffset) }
-        
+
         return output
     }
 

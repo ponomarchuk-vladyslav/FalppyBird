@@ -50,6 +50,12 @@ import com.example.emptyactivity.factories.SoundViewModelFactory
 import com.example.emptyactivity.gameplay.GameViewModel
 import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
 import com.example.emptyactivity.helpers.Sprites
+import com.example.emptyactivity.sealedClasses.BirdColor
+import com.example.emptyactivity.sealedClasses.birdColorNameToBirdColor
+import com.example.emptyactivity.sprites.Sprite
+import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
 import com.example.emptyactivity.viewModels.AuthViewModel
 import com.example.emptyactivity.viewModels.SoundViewModel
 import kotlinx.coroutines.delay
@@ -93,10 +99,16 @@ fun GameScreen(
     val width = displayMetrics.widthPixels
     val height = displayMetrics.heightPixels
 
+    // If it gets to the game screen, the user is definitely not null, since it is set in
+    // the login screen no matter which option they pick
+    val currentUser = authViewModel.currentUser().collectAsState().value!!
+
+    val currentBirdColor: BirdColor = birdColorNameToBirdColor( currentUser.currentSkin )
+
     // When the screen is launched, reset the game, reinitialize the bird and make the game navigate to the gameover screen when it's over
     LaunchedEffect(Unit) {
         gameViewModel.resetGame()
-        gameViewModel.initializeBird(width, height)
+        gameViewModel.initializeBird(width, height, currentBirdColor)
         gameViewModel.onGameOver = { score ->
             nav.navigate(Routes.GameOver)
         }

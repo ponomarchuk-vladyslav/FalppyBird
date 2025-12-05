@@ -26,7 +26,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -40,34 +47,94 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.R
 import com.example.emptyactivity.Routes
+import com.example.emptyactivity.factories.AuthViewModelFactory
+import com.example.emptyactivity.helpers.DisplayGivenList
+import com.example.emptyactivity.helpers.rememberMutableStateListOf
+import com.example.emptyactivity.sealedClasses.BirdColor
+import com.example.emptyactivity.sealedClasses.allBirdColors
+import com.example.emptyactivity.sealedClasses.birdColorNameToBirdColor
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
+import com.example.emptyactivity.viewModels.AuthViewModel
 
 @Composable
-fun LibraryScreen() {
+fun LibraryScreen(
+    authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())
+) {
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
     val configuration = LocalConfiguration.current
 
-    val skinsList: List<Pair<Painter, SkinStatus>> = listOf(
-        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.LOCKED),
-        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.LOCKED),
-        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.LOCKED),
-        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.LOCKED),
-        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.UNLOCKED),
-        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.UNLOCKED),
-        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.UNLOCKED),
-        Pair(SpriteFactory.getPainterForSprite(spriteSheet, SpriteFactory.FLAPPYBIRD), SkinStatus.SELECTED),
+    // The current user is set no matter what in the login screen, so it is not null
+    val currentUser = authViewModel.currentUser().collectAsState().value!!
+
+    // A list of the user's unlocked skins
+    val userSkinList: MutableList<BirdColor> = mutableListOf()
+    // Add the user's skins to the list
+    currentUser.unlockedSkins.values.forEach {birdColorName ->
+        userSkinList.add( birdColorNameToBirdColor(birdColorName) )
+    }
+
+    // The skin the user is currently using
+    var currentUserSkin: BirdColor = birdColorNameToBirdColor(
+        currentUser.currentSkin
     )
+
+    val skinsList: MutableList<Pair<BirdColor, SkinStatus>> = mutableListOf()
+
+    allBirdColors.forEach { birdColor ->
+        var status: SkinStatus = SkinStatus.LOCKED
+
+        if (userSkinList.contains(birdColor)) {
+            status = SkinStatus.UNLOCKED
+        }
+
+        if (birdColor == currentUserSkin) {
+            status = SkinStatus.SELECTED
+        }
+
+        skinsList.add(
+            Pair(
+                birdColor,
+                status
+            )
+        )
+    }
 
     var columns = GridCells.Fixed(4)
 
+    LaunchedEffect(currentUser.currentSkin) {
+        currentUserSkin = birdColorNameToBirdColor(
+            currentUser.currentSkin
+        )
+
+        allBirdColors.forEach { birdColor ->
+            var status: SkinStatus = SkinStatus.LOCKED
+
+            if (userSkinList.contains(birdColor)) {
+                status = SkinStatus.UNLOCKED
+            }
+
+            if (birdColor == currentUserSkin) {
+                status = SkinStatus.SELECTED
+            }
+
+            skinsList.add(
+                Pair(
+                    birdColor,
+                    status
+                )
+            )
+        }
+    }
+
     when (configuration.orientation) {
         Configuration.ORIENTATION_LANDSCAPE -> {
-            columns = GridCells.Fixed(6)
+            columns = GridCells.Fixed(10)
         }
     }
 
@@ -98,7 +165,7 @@ fun LibraryScreen() {
             LazyVerticalGrid(columns,
                 modifier = Modifier.fillMaxSize()) {
                 items(skinsList) { item ->
-                    LibraryGridCell(item.first, item.second)
+                    LibraryGridCell(item.first, item.second, spriteSheet, authViewModel)
                 }
             }
         }
@@ -123,10 +190,19 @@ fun LibraryScreen() {
 }
 
 @Composable
-fun LibraryGridCell(image: Painter, status: SkinStatus = SkinStatus.LOCKED) {
-    var color: Color = Color.Transparent
-    var mod1: Modifier = Modifier.alpha(0f)
-    var mod2: Modifier = Modifier.alpha(0f)
+fun LibraryGridCell(
+    birdColor: BirdColor,
+    status: SkinStatus = SkinStatus.LOCKED,
+    spriteSheet: ImageBitmap,
+    authViewModel: AuthViewModel
+) {
+    val image: Painter = SpriteFactory.getPainterForSprite(
+        spriteSheet,
+        birdColor.sprite1)
+
+    var color: Color = Color.Transparent;
+    var mod1: Modifier = Modifier.alpha(0f);
+    var mod2: Modifier = Modifier.alpha(0f);
 
     if (status == SkinStatus.LOCKED) {
         color = Color.Black
@@ -140,7 +216,12 @@ fun LibraryGridCell(image: Painter, status: SkinStatus = SkinStatus.LOCKED) {
         Modifier
             .aspectRatio(1f)
             .fillMaxSize()
-            .padding(5.dp),
+            .padding(5.dp)
+            .clickable {
+                if (status.onClick != null) {
+                    status.onClick(authViewModel, birdColor)
+                }
+            },
         colors = CardDefaults.cardColors(
             containerColor = Color.White.copy(alpha = 0.3f)
         )
@@ -177,11 +258,14 @@ fun LibraryGridCell(image: Painter, status: SkinStatus = SkinStatus.LOCKED) {
             )
         }
     }
-    
 }
 
-enum class SkinStatus(val displayName: String, val status: Int) {
-    LOCKED("Locked", 0),
-    UNLOCKED("Unlocked", 1),
-    SELECTED("Selected", 1)
+enum class SkinStatus(val displayName: String, val status: Int, val onClick: ((AuthViewModel, BirdColor) -> Unit)?) {
+    LOCKED("Locked", 0, null),
+    UNLOCKED("Unlocked", 1, ::onClickWithSkin),
+    SELECTED("Selected", 1, null)
+}
+
+fun onClickWithSkin(authViewModel: AuthViewModel, skin: BirdColor) {
+    authViewModel.updateCurrentSkin(skin)
 }

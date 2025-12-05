@@ -1,0 +1,280 @@
+package com.example.emptyactivity.screens
+
+import android.R.attr.gravity
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults.cardColors
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.emptyactivity.LocalCoinsViewModel
+import com.example.emptyactivity.helpers.DisplayGivenList
+import com.example.emptyactivity.helpers.rememberMutableStateListOf
+import com.example.emptyactivity.LocalNavController
+import com.example.emptyactivity.R
+import com.example.emptyactivity.Routes
+import com.example.emptyactivity.entities.Bird
+import com.example.emptyactivity.helpers.Location
+import com.example.emptyactivity.items.CoinDisplay
+import com.example.emptyactivity.items.CoinsWithViewModel
+import com.example.emptyactivity.sealedClasses.BirdColor
+import com.example.emptyactivity.sprites.SpriteFactory
+import kotlin.collections.iterator
+import kotlin.random.Random
+
+@Composable
+fun GambleScreen() {
+    val nav = LocalNavController.current
+    val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird)
+    val coinsViewModel = LocalCoinsViewModel.current
+
+    val coinsToRoll = 150
+
+    // The current amount of coins the user has
+    val currentCoins by coinsViewModel.targetCoins.collectAsState()
+
+    var showInsufficientCoinsMessage by rememberSaveable { mutableStateOf(false) }
+
+    // To see if the screen is  currently rolling or not.
+    var isRolling by rememberSaveable { mutableStateOf(false) }
+
+    // List of all possible bird colors to roll at the moment.
+    // Add more colors to this list if we add more colors later
+    val possibleBirdColors: List<BirdColor> = listOf(
+        BirdColor.Red,
+        BirdColor.Yellow,
+        BirdColor.Blue
+    )
+
+    val amountOfBirdsInList: Int = 20
+
+    // Generate a list of random Birds to roll
+    val birdsToRoll: SnapshotStateList<Bird> = remember { mutableStateListOf<Bird>() }
+
+    // Add a certain amount of birds to the list
+    for (i in 0..amountOfBirdsInList - 1) {
+        birdsToRoll.add(
+            Bird(
+                Location(200f, 200f - 100f * i),
+                jumpVelocity = 0f,
+                // The "until" parameter for Random.nextInt is exclusive, so we don't need
+                // to remove 1 from the size of a list even if it is an index.
+                birdColor = possibleBirdColors[
+                    Random.nextInt(
+                        from = 0,
+                        until = possibleBirdColors.size
+                    )
+                ],
+                isGambleBird = true
+            )
+        )
+    }
+
+    // A list of DrawScopes used to render the birds
+    var thingsToDraw by remember { mutableStateOf(listOf<DrawScope.() -> Unit>()) }
+
+    // Copied from GameScreen
+    // Basically, updates and renders all the birds from the rolling
+    LaunchedEffect(isRolling) {
+        if (!isRolling) return@LaunchedEffect
+
+        var lastTime = 0L
+
+        while (true) {
+            withFrameNanos { time ->
+                if (lastTime != 0L) {
+                    // Get the difference between now and the last time this was run.
+                    // Basically, it compensates for lower-end machines, making everything
+                    // look relatively smooth no matter how performant the machine.
+                    val deltaTime = (time - lastTime) / 1_000_000_000f // seconds
+
+                    // Update each bird in the roll list
+                    birdsToRoll.forEach { bird ->
+                        bird.update(deltaTime)
+                    }
+
+                    // After updating each bird, now render each bird in the roll list
+                    // I decided not to include both the update and render one after the other,
+                    // because I think it might work weird if the update takes a bit long and not
+                    // all birds are rendered at the same time because of it.
+                    birdsToRoll.forEach { bird ->
+                        thingsToDraw = bird.render(spriteSheet)
+                    }
+                }
+
+                lastTime = time
+            }
+        }
+    }
+
+    Box (modifier = Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()){
+            val background = SpriteFactory.BG_NIGHT
+            val backgroundRatio = background.size.width.toFloat() / background.size.height
+            val backgroundHeight = size.height
+            val backgroundWidth = backgroundHeight * backgroundRatio
+            val horizontalOffset = ((size.width - backgroundWidth) / 2f).toInt()
+
+            drawImage(image = spriteSheet, srcOffset = background.offset, srcSize = background.size, dstOffset = IntOffset(horizontalOffset, 0), dstSize = IntSize(backgroundWidth.toInt(), backgroundHeight.toInt()))
+        
+            thingsToDraw.for
+        }
+
+        // These three composables before the Column are the things to see at the top of the screen.
+        // I tried making them a Row, but then they would not align correctly.
+        IconButton(onClick = {
+            nav.popBackStack()
+        }, modifier = Modifier.padding(8.dp)) {
+            Icon(
+                Icons.Default.ArrowBack,
+                contentDescription = "Back"
+            )
+        }
+
+        Card(modifier = Modifier.align(Alignment.TopCenter).padding(16.dp)){
+            CoinsWithViewModel(coinsViewModel = coinsViewModel, animate = true, animationDuration = 800)
+        }
+
+        IconButton(onClick = {
+                // Navigate to settings
+                nav.navigate(Routes.Settings)
+            },
+            modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
+        ) {
+            Icon(Icons.Default.Settings, contentDescription = "Settings")
+        }
+
+
+        // Column to hold the whole screen. Probably turn into a row when rotating
+        Column(Modifier.padding(start = 5.dp, end = 5.dp).align(Alignment.Center)) {
+            // Card that holds what you got from your roll.
+            // Maybe add animation when time permits in the project.
+            Card(
+                Modifier.fillMaxWidth(),
+                colors = cardColors(
+                    containerColor = Color.White.copy(alpha = 0.5f)
+                )
+            ) {
+                Text(
+                    text = "",
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally),
+                    fontSize = 100.sp
+                )
+            }
+
+            // Button to roll a new item
+            // Changed to a clickable card because a button would not let me modify its colors.
+            Card(
+                Modifier
+                    .padding(10.dp)
+                    .clickable {
+
+                        showInsufficientCoinsMessage = false
+
+                        if (currentCoins >= coinsToRoll) {
+                            isRolling = true
+                        } else {
+                            showInsufficientCoinsMessage = true
+                        }
+                    }
+                    .align(Alignment.CenterHorizontally)
+                    .width(75.dp)
+                    .height(30.dp),
+                colors = cardColors(
+                    containerColor = Color.White.copy(alpha = 0.5f)
+                )
+            ) {
+                // Box to align the coins in the center of the card
+                Box(
+                    Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CoinDisplay(coinsToRoll)
+                }
+            }
+
+            if (showInsufficientCoinsMessage) {
+                Text(
+                    text = "You do not have enough coins to roll.",
+                    color = Color.Red,
+                    fontSize = 23.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        // These 2 composables are buttons that appear at the bottom of the screen. As explained
+        // above, it can not be a Row since it messes up the alignments.
+        IconButton(
+            onClick = {
+                nav.navigate(Routes.Main)
+            },
+            modifier = Modifier.align(Alignment.BottomStart).padding(16.dp)
+        ) {
+            Icon(
+                Icons.Default.Home,
+                "Main"
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() }
+                ) {
+                    nav.navigate(Routes.Library)
+                }
+                .align(Alignment.BottomEnd)
+        ) {
+            Text(
+                text = "\uD83D\uDCD6",
+                fontSize = 48.sp,
+                modifier = Modifier.align(Alignment.Center)
+            )
+        }
+    }
+}

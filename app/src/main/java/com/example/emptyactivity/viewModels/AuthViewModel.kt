@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.emptyactivity.data.User
 import com.example.emptyactivity.interfaces.AuthRepository
+import com.example.emptyactivity.sealedClasses.BirdColor
 import com.example.emptyactivity.sealedClasses.ResultAuth
 import com.google.firebase.auth.FirebaseAuthException
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +31,7 @@ class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
         return authRepository.currentUser()
     }
 
-    fun signUp(email: String, password: String, confirmPassword: String) {
+    fun signUp(email: String, password: String, confirmPassword: String, username: String) {
         _signUpResult.value = ResultAuth.InProgress
 
         viewModelScope.launch(Dispatchers.IO) {
@@ -60,7 +61,7 @@ class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
                 }
 
 
-                val success = authRepository.signUp(email, password, confirmPassword)
+                val success = authRepository.signUp(email, password, confirmPassword, username)
 
                 _signUpResult.value = ResultAuth.Success(success)
 
@@ -148,5 +149,13 @@ class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
 
     fun updateHighScore(highScore: Int) {
         authRepository.updateHighScore(highScore)
+    }
+
+    fun updateUnlockedSkins(newSkin: BirdColor) {
+        authRepository.updateUnlockedSkins(newSkin)
+    }
+
+    fun updateCurrentSkin(newCurrentSkin: BirdColor) {
+        authRepository.updateCurrentSkin(newCurrentSkin)
     }
 }

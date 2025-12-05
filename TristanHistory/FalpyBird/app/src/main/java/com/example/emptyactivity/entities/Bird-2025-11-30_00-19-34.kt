@@ -1,0 +1,112 @@
+package com.example.emptyactivity.entities
+
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.rotate
+import com.example.emptyactivity.helpers.Hitbox
+import com.example.emptyactivity.helpers.Location
+import com.example.emptyactivity.helpers.Sprites
+import com.example.emptyactivity.sealedClasses.BirdColor
+import com.example.emptyactivity.sprites.SpriteFactory
+import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithState
+import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
+import java.util.Collections.rotate
+
+data class Bird(
+    val location: Location,
+    var velocity: Float = 0f,
+    val scale: Float = 8.0f,
+    val gravity: Float = 0.0015f,
+    val jumpVelocity: Float = -0.85f,
+    var isDead: Boolean = false,
+    val birdColor: BirdColor = BirdColor.Red,
+    val animationState: SpriteFactory.AnimationState = SpriteFactory.AnimationState(
+        frames = listOf(
+            birdColor.sprite1,
+            birdColor.sprite2,
+            birdColor.sprite3
+        ),
+        frameDuration = 100
+    )
+) {
+
+    // Calculate sprite dimensions
+    private val spriteWidth: Float get() = Sprites.FLAPPYBIRD.size.width * scale - 35
+    private val spriteHeight: Float get() = Sprites.FLAPPYBIRD.size.height * scale
+
+
+    // Hitbox padding
+    private val hitboxPaddingX: Float = 20f
+    private val hitboxPaddingY: Float = -6.25f
+
+    // Calculate hitbox dimensions
+    private val hitboxWidth: Float get() = spriteWidth - (hitboxPaddingX * 2)
+    private val hitboxHeight: Float get() = spriteHeight - (hitboxPaddingY * 2)
+
+    // Create hitbox centered on the sprite using offsets
+    val hitbox: Hitbox = Hitbox(
+        location = location,
+        width = hitboxWidth,
+        height = hitboxHeight,
+        offsetX = hitboxPaddingX,
+        offsetY = hitboxPaddingY
+    )
+
+    val rotation: Float get() {
+        if (isDead){
+            return 90f
+        }
+        val maxRotation = 25f
+        val velocityRange = 1.5f
+        return (velocity / velocityRange * maxRotation).coerceIn(-maxRotation, maxRotation)
+    }
+
+    fun update(deltaTime: Float) {
+        velocity += gravity * deltaTime
+        velocity = velocity.coerceIn(-900f, 950f)
+        location.update(addX = 0f, addY = (velocity * deltaTime))
+
+        animationState.updateFrame(currentTime = System.currentTimeMillis())
+    }
+
+    fun jump(){
+        velocity = jumpVelocity
+    }
+
+    fun render(spriteSheet: ImageBitmap, debugMode: Boolean = false): List<DrawScope.() -> Unit> {
+        val spriteWidth = Sprites.FLAPPYBIRD.size.width * scale
+        val spriteHeight = Sprites.FLAPPYBIRD.size.height * scale
+
+        val output: MutableList<DrawScope.() -> Unit> = mutableListOf()
+
+        output.add {
+            rotate(
+                degrees = rotation,
+                pivot = Offset(
+                    x = location.x + spriteWidth / 2,
+                    y = location.y + spriteHeight / 2
+                )
+            ) {
+                renderSpriteWithState(
+                    spriteSheet = spriteSheet,
+                    animationState = animationState,
+                    x = location.x,
+                    y = location.y,
+                    scale = scale
+                )
+            }
+        }
+
+        if (debugMode){
+            output.add {
+                with(hitbox) {
+                    renderDebug()
+                }
+            }
+        }
+
+        return output
+    }
+}
