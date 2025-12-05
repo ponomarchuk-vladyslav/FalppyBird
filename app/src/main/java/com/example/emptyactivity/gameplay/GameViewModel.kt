@@ -105,7 +105,6 @@ class GameViewModel: ViewModel() {
     }
 
     // If the bird is not initialized (incorrect x value, which doesn't change), initialize it
-    fun initializeBird(screenX: Int, screenY: Int){
 
     fun initializeBird(screenX: Int, screenY: Int, birdColor: BirdColor){
         if (_bird.location.x != 200f){
@@ -209,4 +208,5 @@ class GameViewModel: ViewModel() {
     fun pause() {
         _pauseTimer = 3f
     }
+        
 }
