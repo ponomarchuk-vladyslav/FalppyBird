@@ -50,7 +50,6 @@ import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.items.CoinsWithViewModel
 import com.example.emptyactivity.sealedClasses.BirdColor
 import com.example.emptyactivity.sealedClasses.birdColorNameToBirdColor
-import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundFill
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.viewModels.AuthViewModel
 
@@ -60,6 +59,8 @@ fun MainScreen(
 ) {
     val nav = LocalNavController.current
     val spriteSheet = ImageBitmap.imageResource(R.drawable.flappybird) // to change into sprites class
+
+    // Global coin viewmodel from CompositionLocal
     val coinsViewModel = LocalCoinsViewModel.current
 
     val currentUser: User = authViewModel.currentUser().collectAsState().value!!
@@ -70,12 +71,14 @@ fun MainScreen(
 
     Box(modifier = Modifier
         .fillMaxSize()
+        // Clicking anywhere starts the game
         .clickable{ nav.navigate(Routes.Game)}
     ){
         Canvas(Modifier.fillMaxSize()){
             renderBackgroundHorizontalFill(spriteSheet = spriteSheet, sprite = SpriteFactory.BG_NIGHT)
         }
 
+        // SETTINGS BUTTON (top-right)
         IconButton(onClick = {
             // Navigate to settings
             nav.navigate(Routes.Settings)
@@ -88,6 +91,7 @@ fun MainScreen(
             CoinsWithViewModel(coinsViewModel = coinsViewModel, animate = true, animationDuration = 800)
         }
 
+        // BIRD SPRITE PREVIEW
         Box(modifier = Modifier
             .align(Alignment.CenterStart)
             .padding(start = 10.dp)
@@ -96,10 +100,23 @@ fun MainScreen(
 
             Canvas(Modifier.fillMaxSize()){
                 val flappyBird = currentBirdColor.sprite1
+                // dynamically selected skin
                 drawImage(image = spriteSheet, srcOffset = flappyBird.offset, srcSize = flappyBird.size, dstOffset = IntOffset(0,0), dstSize = IntSize(size.width.toInt(), size.height.toInt()))
             }
         }
 
+        // Infinite animation that cycles a float from 0f → 360f.
+        // Used to animate the hue of the rainbow text.
+        //
+        // - rememberInfiniteTransition() creates an endless animation loop.
+        // - animateFloat() produces a smoothly changing float value.
+        // - initialValue to targetValue (0→360) maps perfectly to hue degrees on the HSL color wheel.
+        // - tween() controls animation speed (1250ms) and smoothing (LinearEasing).
+        //
+        // The result is a rainbow color effect that continuously cycles.
+        //
+        // `label = "colorShift"` is only for debugging/inspection in Android Studio.
+        // It makes the animation show up with a readable name in tools; it does not affect behavior.
         val infiniteTransition = rememberInfiniteTransition(label = "colorShift")
         val colorShift by infiniteTransition.animateFloat(
             initialValue = 0f,
@@ -109,7 +126,9 @@ fun MainScreen(
         )
         
         val rainbowColor = Color.hsl(colorShift, 1f, 0.37f)
+        // Center animated title ("TAP TO START")
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            // 4 rainbow shadow offsets to create a glowing effect
             Text(
                 text = "TAP TO START",
                 style = TextStyle(
@@ -147,6 +166,7 @@ fun MainScreen(
                 ), modifier = Modifier.offset(x = 3.dp, y = 3.dp)
             )
 
+            // Main centered white text on top
             Text(
                 text = "TAP TO START",
                 style = TextStyle(
@@ -157,13 +177,6 @@ fun MainScreen(
                 )
             )
         }
-//        Text(
-//            "Tap to start",
-//            color = Color.White,
-//            fontSize = 28.sp,
-//            fontWeight = FontWeight.Bold,
-//            modifier = Modifier.align(Alignment.Center)
-//        )
 
         Row (horizontalArrangement = Arrangement.spacedBy(48.dp), modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)) {
             Box(
