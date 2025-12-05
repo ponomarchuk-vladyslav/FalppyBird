@@ -1,5 +1,5 @@
 package com.example.emptyactivity.gameplay
-
+// Main Code: Greg & Vlad
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.lifecycle.ViewModel
@@ -36,6 +36,9 @@ class GameViewModel: ViewModel() {
         get() = _score
 
 
+    // Horizontal scroll offset for the ground sprite.
+    // This gets more and more negative over time so the ground appears
+    // to move to the left, matching the pipe movement speed.
     private var _groundOffset: Float = 0f
     // Is the bird falling down?
     private var _isFalling: Boolean = false
@@ -98,6 +101,7 @@ class GameViewModel: ViewModel() {
 
                 // Decrement the pipe creation timer
                 _pipeSpawnDelay -= dt
+                // Move the ground to the left at the same speed as the pipes
                 _groundOffset -= CurrentPipeSpeed * dt
             }
 

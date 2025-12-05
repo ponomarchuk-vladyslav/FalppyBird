@@ -1,5 +1,5 @@
 package com.example.emptyactivity.sprites
-
+// Main Code: Greg
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.BitmapPainter

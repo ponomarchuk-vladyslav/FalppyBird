@@ -1,5 +1,5 @@
 package com.example.emptyactivity.helpers
-
+// Main Code: Greg
 data class Location(var x: Float, var y: Float)
 {
     /**
