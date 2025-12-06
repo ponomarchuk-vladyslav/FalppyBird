@@ -1,5 +1,5 @@
 package com.example.emptyactivity.screens
-
+// Main Code: Vlad & Greg
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut

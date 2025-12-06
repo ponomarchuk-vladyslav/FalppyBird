@@ -1,5 +1,5 @@
 package com.example.emptyactivity.screens
-
+// Main Code: Vlad & Tristan
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent

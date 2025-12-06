@@ -1,5 +1,5 @@
 package com.example.emptyactivity.screens
-
+// Main Code: Vlad
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
