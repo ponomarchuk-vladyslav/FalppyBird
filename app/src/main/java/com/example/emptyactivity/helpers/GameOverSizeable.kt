@@ -36,6 +36,21 @@ import com.example.emptyactivity.Routes
 import com.example.emptyactivity.gameplay.viewmodels.GameScoreViewModel
 import com.example.emptyactivity.sprites.Sprite
 
+/** Comment Assisted by ChatrGpt
+ * Draws the "GAME OVER" banner using the sprite sheet.
+ *
+ * The banner is taken from a fixed region inside the sprite sheet (Sprites.GAME_OVER)
+ * and scaled to fit a small Canvas whose size depends on orientation:
+ *
+ *  • Portrait → wider and taller (192×42 dp)
+ *  • Landscape → more compact (144×32 dp)
+ *
+ * Only the specific "GAME OVER" sprite segment is rendered. The function simply
+ * crops that region and draws it stretched to fill the entire canvas area.
+ *
+ * @param spriteSheet The full game sprite sheet containing all UI assets.
+ * @param isLandscape Whether the device is currently in landscape orientation.
+ */
 @Composable
 fun GameOverSprite(spriteSheet: ImageBitmap, isLandscape: Boolean){
     // Canvas size changes depending on orientation

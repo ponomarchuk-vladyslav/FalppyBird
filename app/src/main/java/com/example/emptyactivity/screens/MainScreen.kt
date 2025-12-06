@@ -53,6 +53,49 @@ import com.example.emptyactivity.sealedClasses.birdColorNameToBirdColor
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.viewModels.AuthViewModel
 
+/** Comment Assisted by ChatGPT
+ * MainScreen
+ * -------------------------
+ * The game's title/home screen. Displays the animated "TAP TO START" prompt,
+ * the currently selected bird skin, coin balance, settings button, and
+ * navigation shortcuts to Leaderboard and Skin Library.
+ *
+ * Responsibilities:
+ *  - Render the animated main menu background using the sprite sheet.
+ *  - Display user-specific information:
+ *        • Current logged-in user
+ *        • Selected bird skin (preview sprite)
+ *        • Coin balance (animated counter)
+ *  - Provide simple navigation:
+ *        • Tap anywhere → start the game
+ *        • Settings button → settings screen
+ *        • Leaderboard button → leaderboard screen
+ *        • Library button → open skin library (only if user is logged in)
+ *
+ * Visual/Animation Features:
+ *  - Uses `rememberInfiniteTransition()` + `animateFloat()` to generate a
+ *    continuously looping value from 0°–360°, mapped to HSL hue → rainbow effect.
+ *  - The rainbow hue is applied to four offset shadows behind the main title
+ *    to create a glowing neon-style animated text.
+ *
+ * Architecture Notes:
+ *  - AuthViewModel is provided using a custom factory, then used to read the
+ *    current user and determine which skin to preview.
+ *  - Coin balance is provided via CompositionLocal (LocalCoinsViewModel).
+ *  - BirdColor and its sprite offsets are selected dynamically based on the
+ *    user's saved skin setting.
+ *  - SpriteFactory is used to draw background and sprite regions efficiently.
+ *
+ * User Interaction:
+ *  - Full-screen tap navigates directly to the gameplay (Routes.Game).
+ *  - Settings and footer navigation buttons are individually clickable, with
+ *    disabled states where appropriate (e.g., Library disabled when not logged in).
+ *
+ * Overall:
+ *  This composable is the visual and interactive entry point of the game—
+ *  combining user account data, animation, navigation, and sprite rendering
+ *  into a centralized “Start Menu” experience.
+ */
 @Composable
 fun MainScreen(
     authViewModel: AuthViewModel = viewModel(factory= AuthViewModelFactory())

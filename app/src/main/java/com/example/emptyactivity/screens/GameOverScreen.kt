@@ -40,6 +40,48 @@ import com.example.emptyactivity.items.CoinsWithViewModel
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import kotlinx.coroutines.delay
 
+/** Comment Assisted By ChatGPT
+ * GameOverScreen
+ * -------------------------
+ * A full-screen composable that displays the Game Over UI, handles rewards,
+ * updates score-related view models, and provides navigation back into the game.
+ *
+ * Responsibilities:
+ *  - Render the animated Game Over interface with background, dim overlay,
+ *    score card, medal display, coin count, and action buttons.
+ *  - Apply a smooth "pop-in" scale animation when the screen appears.
+ *  - Update the player's final score inside GameScoreViewModel.
+ *  - Calculate and grant coin rewards based on performance (only once).
+ *  - Adapt its layout depending on device orientation (portrait vs landscape).
+ *
+ * Key Behaviors:
+ *  - Uses LaunchedEffect(Unit) to run entry animations, update score,
+ *    and asynchronously award coins after slight delays.
+ *  - Uses animateFloatAsState() to animate UI scale from 0.8 → 1.0.
+ *  - Conditionally displays different medal sprites depending on score tier.
+ *  - Renders a responsive layout:
+ *        • Landscape → side-by-side (sprite/buttons left, score card right)
+ *        • Portrait  → vertically stacked arrangement
+ *
+ * ViewModels Used:
+ *  - LocalGameScoreViewModel → stores current & high scores.
+ *  - LocalCoinsViewModel → manages coin balance and reward increments.
+ *
+ * Parameters:
+ *  @param score An optional final score passed in from the game scene.
+ *               If non-zero, it overrides the GameScoreViewModel’s stored score.
+ *
+ * Related Helpers:
+ *  - GameOverSprite      → displays “Game Over” banner.
+ *  - GameOverButtons     → shows retry, home, etc.
+ *  - ScoreCard           → displays score, high score, medal, and coin reward.
+ *  - CoinsWithViewModel  → animated coin counter UI.
+ *
+ * Overall:
+ *  This composable acts as the transition point between gameplay and UI interaction
+ *  after a run ends, providing feedback, rewards, and navigation options.
+ */
+
 @Composable
 fun GameOverScreen(score: Int = 0){
     val nav = LocalNavController.current

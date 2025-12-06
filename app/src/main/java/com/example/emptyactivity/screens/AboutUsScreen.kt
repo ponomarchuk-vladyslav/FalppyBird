@@ -56,6 +56,17 @@ data class TeamMember(val name: String, val role: String, val emoji: String)
  */
 data class Achievement(val title: String, val description: String, val icon: String)
 
+/**
+ * About / credits screen for the game.
+ *
+ * Shows:
+ * - Back button and title
+ * - Studio name & short tagline
+ * - Story card
+ * - Team members
+ * - Fun achievements
+ * - Footer with contact + version info
+ */
 @Composable
 fun AboutUsScreen() {
     val nav = LocalNavController.current
