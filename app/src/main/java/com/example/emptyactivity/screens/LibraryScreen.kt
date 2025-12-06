@@ -60,8 +60,42 @@ import com.example.emptyactivity.sealedClasses.birdColorNameToBirdColor
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizontalFill
 import com.example.emptyactivity.viewModels.AuthViewModel
-
 // Main Coder: Vlad did the design, Tristan did the logic
+
+/** Comment assisted by AI
+ * LibraryScreen
+ * -------------------------
+ * A full-screen composable that displays all available bird skins in a responsive
+ * grid, indicating which skins are locked, unlocked, or currently equipped.
+ *
+ * Core Concepts:
+ *  - Reads the authenticated user from `AuthViewModel.currentUser()` and derives:
+ *      • `unlockedSkins` from the user's stored skin IDs.
+ *      • `currentSkin` to mark the equipped skin.
+ *  - Builds a list of `(BirdColor, SkinStatus)` pairs for every skin in `allBirdColors`,
+ *    mapping each to LOCKED, UNLOCKED, or SELECTED.
+ *  - Adapts the grid density (`GridCells.Fixed`) based on screen orientation so
+ *    cells stay visually consistent on portrait vs landscape devices.
+ *
+ * Main Behaviors:
+ *  - Uses `LazyVerticalGrid` to render a scrollable cosmetic inventory grid where
+ *    each cell is a `LibraryGridCell`.
+ *  - Each cell shows the bird sprite and overlays:
+ *      • A dark lock layer for locked skins.
+ *      • A light checkmark layer for the currently selected skin.
+ *  - Tapping an UNLOCKED skin triggers `SkinStatus.onClick`, which calls
+ *    `authViewModel.updateCurrentSkin()` to equip it and update backend state.
+ *
+ * UI Responsibilities:
+ *  - Render a shared game background using the sprite sheet.
+ *  - Show a top app bar area with a back button and "Library" title.
+ *  - Present the skin grid as the main content and a bottom button that navigates
+ *    to the Gamble screen, where players can earn additional skins.
+ *
+ * Helper Components:
+ *  - `LibraryGridCell` → Renders a single skin tile with lock/selected overlays.
+ *  - `SkinStatus` enum → Encodes visual state and click behavior for each skin.
+ */
 @Composable
 fun LibraryScreen(
     authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())

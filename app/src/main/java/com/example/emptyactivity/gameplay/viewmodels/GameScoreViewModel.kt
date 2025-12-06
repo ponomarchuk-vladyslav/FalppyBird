@@ -7,7 +7,31 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+// Main Coder: Vlad & Tristan
 
+/** Comment assisted by AI
+ * ViewModel responsible for managing the player's current and highest scores during gameplay.
+ *
+ * This ViewModel handles both transient gameplay state (through the current score) and persistent
+ * user data (through high score) via AuthRepository
+ *
+ * Core responsibilities:
+ *  - Maintain the current in-session score (`currentScore`)
+ *  - Track and update the highest recorded score (`highScore`)
+ *  - Reactively monitor login status through `isLoggedIn`
+ *  - Persist new high scores to the authenticated user’s record
+ *
+ * Behavior overview:
+ *  - When a user logs in → Fetch and display their stored high score.
+ *  - When a user logs out → Reset high score and mark the session as guest.
+ *  - During gameplay → Continuously update `currentScore`, promoting it to `highScore`
+ *    when a new record is achieved.
+ *
+ * Data flow summary:
+ *  - Observes `AuthRepository.currentUser()` via `collectLatest` to sync user state.
+ *  - Updates are dispatched on `viewModelScope` to ensure lifecycle-safe execution.
+ *
+ */
 class GameScoreViewModel(private  val authRepository: AuthRepository): ViewModel() {
     var currentScore: Int = 0
         private  set

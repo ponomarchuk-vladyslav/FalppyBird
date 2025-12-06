@@ -51,7 +51,38 @@ import com.example.emptyactivity.factories.AuthViewModelFactory
 import com.example.emptyactivity.helpers.InputRowString
 import com.example.emptyactivity.sealedClasses.ResultAuth
 import com.example.emptyactivity.viewModels.AuthViewModel
+// Main Coder: Tristan
 
+/** Comment assisted by AI
+ * RegisterScreen
+ * ----------------------------
+ * A full-screen composable that lets new users create an account, choose an
+ * optional username, and observes registration status via Snackbars.
+ *
+ * Core Concepts:
+ *  - Uses `AuthViewModel` and a `signUpResult` state (`ResultAuth`) to represent
+ *    inactive, in‑progress, success, and failure outcomes for the sign‑up flow.
+ *  - Collects email, optional username, password, and confirm password, then
+ *    calls `authViewModel.signUp(...)` when the user taps Register.
+ *  - Adapts the width of the registration card based on orientation so the form
+ *    appears compact in landscape and full-width in portrait.
+ *
+ * Main Behaviors:
+ *  - `LaunchedEffect(signUpResult)`:
+ *      • Shows a "Sign‑up In Progress" Snackbar while the request is running.
+ *      • On success → shows "Sign‑up Successful" and navigates to `Routes.Main`.
+ *      • On failure → displays either the backend error message or a generic
+ *        hint about invalid email format or existing account.
+ *  - Keeps registration state in local `remember` variables, which are read and
+ *    updated by `InputRowString` fields within a `LazyColumn`.
+ *
+ * UI Responsibilities:
+ *  - Render a vertical gradient background and a centered registration card.
+ *  - Show labeled input rows for email, optional username, password, and confirm
+ *    password fields.
+ *  - Provide a primary "Register" button and a bottom‑anchored SnackbarHost to
+ *    surface sign‑up feedback to the user.
+ */
 @ExperimentalMaterial3Api
 @Composable
 fun RegisterScreen(

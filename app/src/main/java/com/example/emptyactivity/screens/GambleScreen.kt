@@ -61,6 +61,43 @@ import kotlin.math.abs
 import kotlin.random.Random
 
 // Main Coder: Tristan
+
+/** Comment assisted by AI
+ * GambleScreen
+ * ------------------
+ * A full-screen composable that lets the player spend coins to roll for a new
+ * unlockable bird skin using a weighted random probability system.
+ *
+ * Core Concepts:
+ *  - Uses a coin cost (`coinsToRoll`) that is deducted through `CoinsViewModel`
+ *    before starting a roll.
+ *  - Renders a horizontal scrolling list of Bird instances on a Canvas, simulating
+ *    a slot-machine style roll animation.
+ *  - Uses weighted probabilities (`WeightedBirdColor`) so some bird colors are
+ *    rarer than others, and displays their odds in the UI.
+ *
+ * Main Behaviors:
+ *  - Uses `LaunchedEffect(isRolling)` with `withFrameNanos` to update bird physics,
+ *    accelerate to a target speed, then gradually slow down until stopping.
+ *  - Once the roll stops, finds the bird closest to the screen center to determine
+ *    the "winning" skin (`findClosestBird`).
+ *  - Checks the authenticated user's unlocked skins via `AuthViewModel` and either:
+ *      • grants the new skin and updates backend state, or
+ *      • shows a message if the user already owns it.
+ *  - Shows error messaging when the user has insufficient coins to roll.
+ *
+ * UI Responsibilities:
+ *  - Draw animated background and rolling birds on a Canvas.
+ *  - Display current coin balance, roll button, bird odds card, and status messages.
+ *  - Provide navigation controls to go back, open settings, return home, or
+ *    open the library screen.
+ *
+ * Helper Functions:
+ *  - `makeRandomBirds`            → builds the scrolling list of gamble birds.
+ *  - `findClosestBird` / helpers  → determine the selected bird at roll end.
+ *  - `calculatePercentage`        → formats percentage odds from weights.
+ *  - `selectWeightedRandomBird`   → chooses a bird color using weighted randomness.
+ */
 @Composable
 fun GambleScreen(authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())) {
     val nav = LocalNavController.current
