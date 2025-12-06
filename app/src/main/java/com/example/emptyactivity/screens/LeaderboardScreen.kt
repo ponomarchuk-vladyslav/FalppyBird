@@ -54,8 +54,38 @@ import kotlin.apply
 import kotlin.jvm.java
 
 data class LeaderboardEntry(val rank: Int, val playerName: String, val score: Int)
-
 // Main Coder: Greg did the design, Tristan did the logic
+
+/** Comment assisted by AI
+ * LeaderboardScreen
+ * --------------------------------
+ * A full-screen composable that shows the global top scores, pulls user data
+ * from Firebase Realtime Database, and renders a styled leaderboard list.
+ *
+ * Core Concepts:
+ *  - Uses a `SnapshotStateList<LeaderboardEntry>` seeded with default entries,
+ *    then updates it with user data fetched from the "users" node in Firebase.
+ *  - Maintains a local in-memory top‑10 leaderboard by walking the list and
+ *    inserting higher scores while shifting existing entries down.
+ *  - Highlights the top player in a dedicated "champion" card and renders the
+ *    remaining entries in a scrollable `LazyColumn`.
+ *
+ * Main Behaviors:
+ *  - Uses a single‑value Firebase listener to load all users, map them to our custom User class,
+ *    and update the leaderboard list in place so Compose recomposes correctly.
+ *  - Provides two navigation modes:
+ *      • In‑app mode → back navigation via `NavController`.
+ *      • External "launcher" mode → returns a selected placement’s score as an
+ *        `Activity` result when `placement` is non‑null.
+ *  - Shows a special action button when `placement` is provided, allowing another
+ *    app/activity to query a specific rank’s high score.
+ *
+ * UI Responsibilities:
+ *  - Draw a game background using the shared sprite sheet.
+ *  - Render a large header, trophy card for rank 1, and a styled list of ranks.
+ *  - Delegate individual row rendering to `LeaderboardItem`, which colors the
+ *    top 3 ranks (gold, silver, bronze) and centers the "rank | name | score" text.
+ */
 @SuppressLint("RestrictedApi")
 @Composable
 fun LeaderboardScreen(placement: String? = null, authViewModel: AuthViewModel = viewModel(factory = AuthViewModelFactory())){

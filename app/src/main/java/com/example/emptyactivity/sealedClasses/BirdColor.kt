@@ -3,7 +3,20 @@ package com.example.emptyactivity.sealedClasses
 import com.example.emptyactivity.entities.Bird
 import com.example.emptyactivity.helpers.Sprites
 import com.example.emptyactivity.sprites.Sprite
+// Main Coder: Tristan
 
+/** Comment assisted by AI
+ * A sealed class representing the available bird skin colors, each bound to
+ * three animation sprites from the shared sprite sheet.
+ *
+ * Core Concepts:
+ *  - Declares each color as a singleton object so they can
+ *    be referenced type-safely throughout the app.
+ *  - Provides `birdColorNameToBirdColor` to map a stored class name string back
+ *    to its corresponding `BirdColor` instance when loading from persistence.
+ *  - Exposes `allBirdColors` as a canonical list of every available bird color
+ *    for use in UIs such as the Library and Gamble screens.
+ */
 sealed class BirdColor(val sprite1: Sprite, val sprite2: Sprite, val sprite3: Sprite) {
     object Red : BirdColor(Sprites.FLAPPYBIRD, Sprites.FLAPPYBIRD2, Sprites.FLAPPYBIRD3)
     object Yellow : BirdColor(Sprites.YELLOWBIRD, Sprites.YELLOWBIRD2, Sprites.YELLOWBIRD3)

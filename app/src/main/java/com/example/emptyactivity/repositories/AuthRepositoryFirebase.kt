@@ -15,10 +15,23 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.tasks.await
 import kotlin.reflect.typeOf
-
-
 // Main Coder: Tristan
 // But everyone added methods to update different fields in the database
+
+/** Comment assisted by AI
+ * Repository implementation that wraps FirebaseAuth and Realtime Database to provide
+ * a single source of truth for authenticated user state and profile data.
+ *
+ * Exposes the currently signed-in user as a `StateFlow<User?>`, kept in sync with
+ * Firebase via `FirebaseAuth.AuthStateListener`.
+ *
+ * Responsibilities:
+ *  - Handle sign up, sign in, and sign out with Firebase Authentication
+ *  - Create, load, and update the user's data in Realtime Database
+ *  - Keep in-memory `User` state synchronized with remote changes
+ *  - Provide helper methods for updating gameplay-related fields
+ *    (coins, scores, skins, and settings)
+ */
 class AuthRepositoryFirebase(private val auth: FirebaseAuth): AuthRepository {
     // The state flow for our current user as our custom class
     private val currentUserStateFlow = MutableStateFlow(auth.currentUser?.toUser())

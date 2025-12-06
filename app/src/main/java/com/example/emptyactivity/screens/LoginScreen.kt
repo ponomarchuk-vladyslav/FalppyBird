@@ -59,6 +59,41 @@ import com.example.emptyactivity.helpers.InputRowString
 import com.example.emptyactivity.sealedClasses.ResultAuth
 import com.example.emptyactivity.viewModels.AuthViewModel
 
+/** Comment assisted by AI
+ * LoginScreen
+ * ------------------------
+ * A full-screen composable that handles user authentication, supports optional
+ * prefilled credentials, and exposes clear feedback via Snackbars.
+ *
+ * Core Concepts:
+ *  - Uses `AuthViewModel` to drive a `signInResult` state (`ResultAuth`) that
+ *    reflects inactive, in‑progress, success, or failure states.
+ *  - Accepts optional `prefilledUsername` and `prefilledPassword` to allow
+ *    external callers (e.g., another Activity/app) to auto-trigger a sign‑in
+ *    attempt when both are non‑blank.
+ *  - Adapts layout width based on orientation so the card stays compact in
+ *    landscape and full-width in portrait.
+ *
+ * Main Behaviors:
+ *  - `LaunchedEffect(prefilledUsername, prefilledPassword)` auto‑calls `signIn`
+ *    when credentials are provided.
+ *  - `LaunchedEffect(signInResult)`:
+ *      • Shows progress, success, or failure Snackbars.
+ *      • On success with prefilled credentials → returns a result string to the
+ *        caller Activity instead of navigating.
+ *      • On success without prefill → navigates into the Main screen.
+ *      • On failure → reports a generic “incorrect password or account” message
+ *        and optionally returns an error result to the caller.
+ *  - "Continue without account" sets an anonymous user in `AuthViewModel` and
+ *    navigates to the main screen without persisting any account data.
+ *
+ * UI Responsibilities:
+ *  - Render a vertical gradient background and centered login card.
+ *  - Display input fields for email and password using `InputRowString`.
+ *  - Provide primary actions: Login, Register, and Continue without account.
+ *  - Show a persistent note that anonymous users cannot gamble for or change
+ *    bird skins, plus a bottom‑anchored SnackbarHost for auth feedback.
+ */
 @SuppressLint("RestrictedApi")
 @ExperimentalMaterial3Api
 @Composable

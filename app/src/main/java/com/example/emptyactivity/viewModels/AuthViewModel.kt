@@ -11,8 +11,38 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+// Main Coder: Tristan
 
-// View model to talk with the authentication repository
+/** Comment assisted by AI
+ * ViewModel responsible for coordinating all authentication-related actions and
+ * exposing their results as reactive state to the UI.
+ *
+ * Core Concepts:
+ *  - Wraps an AuthRepository and exposes the current user via currentUser() as
+ *    a StateFlow<User?>.
+ *  - Tracks four separate operations with ResultAuth state flows:
+ *      • signUpResult        → email/password registration
+ *      • signInResult        → email/password login
+ *      • signOutResult       → logout of the current user
+ *      • deleteAccountResult → account deletion
+ *  - Applies basic client-side validation for sign up (empty fields, minimum
+ *    password length, matching confirmation) before delegating to the repository.
+ *
+ * Main Behaviors:
+ *  - Runs sign-up, sign-in, and delete operations on Dispatchers.IO using
+ *    viewModelScope, and updates the corresponding ResultAuth flow to drive
+ *    Snackbars or navigation in the UI.
+ *  - Ensures that when one operation finishes, the other auth result flows are
+ *    reset back to ResultAuth.Inactive to avoid stale UI states.
+ *  - Provides convenience methods that forward profile/game-related updates to
+ *    the repository:
+ *      • setUsername, setUserAnonymous
+ *      • updateHighScore, updateUnlockedSkins, updateCurrentSkin
+ *
+ * Intended Use:
+ *  - Attach to login, registration, settings, and gameplay screens to observe
+ *    auth status and trigger navigation or messages based on ResultAuth.
+ */
 class AuthViewModel(private val authRepository: AuthRepository): ViewModel() {
     val minPasswordLength = 6
 

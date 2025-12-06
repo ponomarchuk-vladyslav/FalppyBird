@@ -55,7 +55,42 @@ import com.example.emptyactivity.sealedClasses.ResultAuth
 import com.example.emptyactivity.viewModels.AuthViewModel
 import kotlin.math.roundToInt
 import com.example.emptyactivity.viewModels.SoundViewModel
+// Main Coder: Vlad & Tristan
 
+/** Comment assisted by AI
+ * SettingsScreen
+ * --------------------------
+ * A full-screen composable that centralizes audio settings, navigation links,
+ * and basic account management (login, logout, username change, and gambling access).
+ *
+ * Core Concepts:
+ *  - Uses `AuthViewModel` to observe the current user and a `signOutResult`
+ *    `ResultAuth` state to drive sign‑out feedback and navigation.
+ *  - Uses `SoundViewModel` to control sound and music volumes, exposing them
+ *    through sliders that display live percentage values.
+ *  - Adapts the width of the settings card based on screen orientation so the
+ *    content remains comfortable in both portrait and landscape.
+ *
+ * Main Behaviors:
+ *  - `LaunchedEffect(signOutResult)`:
+ *      • Shows progress, success, or failure Snackbars for sign‑out.
+ *      • On successful sign‑out → navigates back to `Routes.Main`.
+ *  - Allows navigation to:
+ *      • About Us screen.
+ *      • Gamble screen (only when a logged‑in user exists).
+ *  - For authenticated users:
+ *      • Provides a username change field that calls `authViewModel.setUsername`.
+ *      • Shows a Login/Sign Out button whose label and behavior depend on
+ *        whether a user is currently logged in.
+ *
+ * UI Responsibilities:
+ *  - Render a vertical gradient background with a top app bar row (back button
+ *    and "SETTINGS" title).
+ *  - Present a card containing volume sliders, links, and user controls inside
+ *    a `LazyColumn` to keep content scrollable on smaller screens.
+ *  - Show a bottom‑anchored `SnackbarHost` to surface sign‑out status and other
+ *    brief feedback messages.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
