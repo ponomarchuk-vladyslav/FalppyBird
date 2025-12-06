@@ -1,5 +1,5 @@
 package com.example.emptyactivity.helpers
-
+// Main Code: Vlad
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize

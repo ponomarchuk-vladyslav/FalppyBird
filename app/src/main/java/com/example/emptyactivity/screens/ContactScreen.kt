@@ -1,5 +1,5 @@
 package com.example.emptyactivity.screens
-
+// Main Code: Vlad
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +39,12 @@ import androidx.compose.ui.unit.sp
 import com.example.emptyactivity.LocalNavController
 import com.example.emptyactivity.helpers.InputRowString
 
+/**
+ * Contact Us screen
+ *
+ * Displays a field for the email of the sender, a field for the phone number of the sender and a field for the message itself.
+ * Also a 'send' button that does nothing. We didn't implement the feedback collection.
+ */
 @ExperimentalMaterial3Api
 @Composable
 fun ContactScreen() {
