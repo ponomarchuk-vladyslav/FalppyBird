@@ -7,7 +7,10 @@ import com.example.emptyactivity.helpers.Location
 import com.example.emptyactivity.sprites.SpriteFactory
 import com.example.emptyactivity.sprites.SpriteFactory.renderSpriteWithoutState
 
-// A pipe object. Effectively two pipes, one on top of another, with a gap between them, going from the right to left of the screen at a given speed.
+/**
+ * A pipe object. Effectively two pipes, one on top of another, with a gap between them, going from the right to left of the screen at a given speed.
+ * Has two hitboxes for checking collisions.
+ */
 class Pipe {
     private var _location: Location = Location(0f, 0f)
     // How much is the middle point of the gap between the two pipes offset from the vertical middle of the screen.

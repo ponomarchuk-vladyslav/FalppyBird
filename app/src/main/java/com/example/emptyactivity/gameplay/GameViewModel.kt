@@ -14,6 +14,11 @@ import com.example.emptyactivity.sprites.SpriteFactory.renderBackgroundHorizonta
 import com.example.emptyactivity.sprites.SpriteFactory.renderGroundFill
 import kotlin.collections.plusAssign
 
+/**
+ * The viewmodel with most of the logic for the gameplay.
+ * Stores and processes all the pipes and the bird, along with collisions, things going out of bounds and the screen rotating.
+ * Can be paused using the appropriate function, and also reset, restarting the game.
+ */
 class GameViewModel: ViewModel() {
     // The list of pipes that are currently existing
     private var _pipes: MutableList<Pipe> = mutableListOf()

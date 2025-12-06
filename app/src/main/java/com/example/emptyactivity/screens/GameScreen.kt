@@ -62,7 +62,13 @@ import com.example.emptyactivity.viewModels.SoundViewModel
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
-// The screen for the actual game
+/**
+ * The heart of this app.
+ * Contains the actual game itself.
+ *
+ * Has a canvas for displaying the bird, pipes and ground, along with capturing the user taps.
+ * Also has a 'pause' button, which navigates to the settings screen without the login stuff and pauses the game.
+ */
 @Composable
 fun GameScreen(
     gameViewModel: GameViewModel = viewModel(),

@@ -15,6 +15,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
+/**
+ * The viewmodel for playing sounds and music.
+ * Has a looping MediaPlayer for playing music, and a SoundPool for playing the jump sounds
+ * Has functions to change the volume of music and sounds, along with playing the jump sound.
+ * When the volume is modified, it stores the new volume in the Firebase Realtime Database, not only locally.
+ */
 class SoundViewModel(private  val authRepository: AuthRepository, context: Context) : ViewModel() {
     // Actual sound and music volumes from database/user state
     private val _soundsVolume = mutableFloatStateOf(0f)
