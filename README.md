@@ -1,17 +1,10 @@
-# Flappy Bird
+# <div align='center'>Falppy Bird</div>
 
-## Goal
-Flappy bird style game build using Jetpack Compose in Kotlin. The app will showcase modern android UI patterns, while delivering a replayable game (tapping to fly). The purpose of the game is fun, pass hours on it. It's targetted audience... Gamers!
+## <div align='center'>Context</div>
+Done as a project for our Application Development class, this app is the result of around 2 months of work with a language we didn't know (Kotlin + Compose), in a team of 3. We faced a lot of issues, both technical and team-related, but we managed to deliver a quality product, with all our planned features, and even some extras!
 
-## Quick-start
-### Open and sync
-1. Open the project in Android Studio
-2. Select to clone and clone https://github.com/Tristoon1/FalpyBird.git 
-3. Let Gradle sync and finish setup
-4. Select elumated device and run device
-5. Press Run on project
-
-
+## <div align='center'>Description</div>
+This is a Flappy Bird clone, but with some added features, such as skins (different sprites for your bird), a "gambling" section where you can use your currency (that you earn by playing) to roll for skins, high score/leaderboard and accounts using FireBase. Most of my work was on the game part itself (which presented many challenges, from sounds to sprites display), along with the settings screen and parts of the design of many pages. I also created the initial design sketches for all the screens.
 
 ### Login Page
 <img width="385" height="833" alt="image" src="https://github.com/user-attachments/assets/a4146730-bb0c-4561-8978-066f28965581" />
